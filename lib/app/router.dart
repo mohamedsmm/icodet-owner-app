@@ -7,10 +7,15 @@ import '../core/ui/tokens.dart';
 import '../features/approvals/ui/approvals_screen.dart';
 import '../features/auth/ui/login_screen.dart';
 import '../features/devices/ui/devices_screen.dart';
+import '../features/devices/ui/pair_scan_screen.dart';
 import '../features/home/ui/home_screen.dart';
+import '../features/license/ui/license_screen.dart';
 import '../features/menu/ui/menu_screen.dart';
 import '../features/reports/ui/reports_screen.dart';
 import '../features/shell/ui/app_shell.dart';
+import '../features/settings/ui/settings_screen.dart';
+import '../features/settings/ui/restaurant_settings_screen.dart';
+import '../features/settings/ui/settings_section_screen.dart';
 import '../features/shell/ui/more_screen.dart';
 import '../features/shifts/ui/shift_detail_screen.dart';
 import '../features/staff/ui/staff_screen.dart';
@@ -88,8 +93,35 @@ final routerProvider = Provider<GoRouter>((ref) {
                 builder: (context, state) => const MoreScreen(),
                 routes: [
                   GoRoute(
+                    path: 'settings',
+                    builder: (context, state) => const SettingsScreen(),
+                    routes: [
+                      GoRoute(
+                        path: 'restaurant',
+                        builder: (context, state) =>
+                            const RestaurantSettingsScreen(),
+                      ),
+                      GoRoute(
+                        path: ':section',
+                        builder: (context, state) => SettingsSectionScreen(
+                          section: state.pathParameters['section'] ?? 'approvals',
+                        ),
+                      ),
+                    ],
+                  ),
+                  GoRoute(
+                    path: 'license',
+                    builder: (context, state) => const LicenseScreen(),
+                  ),
+                  GoRoute(
                     path: 'devices',
                     builder: (context, state) => const DevicesScreen(),
+                    routes: [
+                      GoRoute(
+                        path: 'pair',
+                        builder: (context, state) => const PairScanScreen(),
+                      ),
+                    ],
                   ),
                   GoRoute(
                     path: 'staff',

@@ -80,6 +80,27 @@ class DevicesController extends AsyncNotifier<DevicesState> {
   Future<bool> sync(PosDevice device) =>
       _run(() => ref.read(devicesRepositoryProvider).sync(device.id));
 
+  /// POST /owner/devices/pair — pairs the device that showed the QR code.
+  Future<bool> pair({
+    required String requestUuid,
+    required String challenge,
+    required int branchId,
+    required String name,
+  }) async {
+    try {
+      await ref.read(devicesRepositoryProvider).pair(
+            requestUuid: requestUuid,
+            challenge: challenge,
+            branchId: branchId,
+            name: name,
+          );
+      await refresh();
+      return true;
+    } on ApiError {
+      return false;
+    }
+  }
+
   Future<DeviceActivationCode> activationCode(int branchId) =>
       ref.read(devicesRepositoryProvider).activationCode(branchId);
 }

@@ -53,6 +53,21 @@ class DevicesRepository {
 
   Future<void> sync(int id) => _api.post('/owner/devices/$id/sync');
 
+  /// POST /owner/devices/pair — approve the device behind a scanned QR.
+  Future<void> pair({
+    required String requestUuid,
+    required String challenge,
+    required int branchId,
+    required String name,
+  }) async {
+    await _api.post('/owner/devices/pair', body: {
+      'request_uuid': requestUuid,
+      'challenge': challenge,
+      'branch_id': branchId,
+      'name': name,
+    });
+  }
+
   /// POST /owner/devices/activation-codes — one-time code for a branch.
   Future<DeviceActivationCode> activationCode(int branchId) async {
     final result = await _api.post(

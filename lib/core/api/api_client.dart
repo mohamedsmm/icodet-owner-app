@@ -103,7 +103,13 @@ class ApiClient {
 
     final status = response.statusCode ?? 0;
     final payload = response.data;
-    final map = payload is Map ? Map<String, dynamic>.from(payload) : <String, dynamic>{};
+    // Some POS endpoints answer with a bare array (`GET /pos/branches`); wrap it
+    // so callers keep one return type.
+    final map = payload is Map
+        ? Map<String, dynamic>.from(payload)
+        : payload is List
+            ? <String, dynamic>{'data': payload}
+            : <String, dynamic>{};
 
     if (status >= 200 && status < 300) return map;
 

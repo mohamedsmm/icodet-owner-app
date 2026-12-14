@@ -1,3 +1,6 @@
+@Tags(['golden'])
+library;
+
 import 'dart:io';
 
 import 'package:flutter/services.dart';
@@ -16,9 +19,15 @@ import 'package:owner/core/ui/tokens.dart';
 import 'package:owner/features/approvals/ui/approvals_screen.dart';
 import 'package:owner/features/auth/ui/login_screen.dart';
 import 'package:owner/features/reports/controllers/report_sections_controller.dart';
+import 'package:owner/features/devices/domain/pair_payload.dart';
 import 'package:owner/features/devices/ui/devices_screen.dart';
+import 'package:owner/features/devices/ui/pair_scan_screen.dart';
+import 'package:owner/features/license/ui/license_screen.dart';
 import 'package:owner/features/menu/ui/menu_screen.dart';
 import 'package:owner/features/reports/ui/reports_screen.dart';
+import 'package:owner/features/settings/ui/settings_screen.dart';
+import 'package:owner/features/settings/ui/restaurant_settings_screen.dart';
+import 'package:owner/features/settings/ui/settings_section_screen.dart';
 import 'package:owner/features/shifts/ui/shifts_screen.dart';
 import 'package:owner/features/staff/ui/staff_screen.dart';
 import 'package:owner/features/home/ui/home_screen.dart';
@@ -46,6 +55,7 @@ class _DemoAuthController extends AuthController {
         userName: 'أحمد محمود',
         restaurantName: 'مطعم الريف',
         role: 'Admin',
+        branchId: 1,
         branches: [
           Branch(id: 1, name: 'المعادي'),
           Branch(id: 2, name: 'مدينة نصر'),
@@ -249,6 +259,82 @@ void main() {
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/devices_light.png'),
+    );
+  });
+
+  testWidgets('settings light', (tester) async {
+    await pumpScreen(tester, const SettingsScreen(), dark: false);
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/settings_light.png'),
+    );
+  });
+
+  testWidgets('settings approvals light', (tester) async {
+    await pumpScreen(
+      tester,
+      const SettingsSectionScreen(section: 'approvals'),
+      dark: false,
+    );
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/settings_approvals_light.png'),
+    );
+  });
+
+  testWidgets('license light', (tester) async {
+    await pumpScreen(tester, const LicenseScreen(), dark: false);
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/license_light.png'),
+    );
+  });
+
+  testWidgets('restaurant settings light', (tester) async {
+    await pumpScreen(tester, const RestaurantSettingsScreen(), dark: false);
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/restaurant_settings_light.png'),
+    );
+    await tester.tap(find.text('الضرائب'));
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/restaurant_tax_light.png'),
+    );
+    await tester.tap(find.text('الإيصال'));
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/restaurant_receipt_light.png'),
+    );
+    await tester.tap(find.text('الفروع'));
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/restaurant_branches_light.png'),
+    );
+    await tester.tap(find.text('تعديل').first);
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/branch_edit_light.png'),
+    );
+  });
+
+  testWidgets('pair device sheet light', (tester) async {
+    await pumpScreen(
+      tester,
+      const Scaffold(
+        body: PairDeviceSheet(
+          payload: PairPayload(requestUuid: 'r1', challenge: 'AB12CD34'),
+        ),
+      ),
+      dark: false,
+    );
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/pair_device_light.png'),
     );
   });
 

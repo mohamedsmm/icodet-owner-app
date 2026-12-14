@@ -50,6 +50,16 @@ class OwnerApi {
     return OwnerResult(_unwrap(response), mocked: false);
   }
 
+  Future<OwnerResult> delete(String path) async {
+    if (_useMock) {
+      final mock = MockOwnerApi.handle(path, null);
+      if (mock != null) return OwnerResult(mock, mocked: true);
+      throw const ApiError(message: 'demo_read_only', code: 'demo_read_only');
+    }
+    final response = await _client.delete(path);
+    return OwnerResult(_unwrap(response), mocked: false);
+  }
+
   Future<OwnerResult> post(
     String path, {
     Object? body,

@@ -737,4 +737,320 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get passwordError => 'Password must be at least 8 characters';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get settingsApprovals => 'Approvals';
+
+  @override
+  String get settingsCash => 'Cash';
+
+  @override
+  String get settingsNotifications => 'Notifications';
+
+  @override
+  String get settingsRestaurant => 'Restaurant & branches';
+
+  @override
+  String get settingsSecurity => 'Security & managers';
+
+  @override
+  String get settingsLook => 'Look & language';
+
+  @override
+  String get discountThreshold => 'Discount that needs approval';
+
+  @override
+  String get waitMinutes => 'Answer window';
+
+  @override
+  String get cancelNeedsApproval => 'Cancelling a paid order needs approval';
+
+  @override
+  String get refundNeedsApproval => 'Refunds need approval';
+
+  @override
+  String get biometricForBig => 'Biometrics for big approvals';
+
+  @override
+  String get shortageTolerance => 'Allowed shortage';
+
+  @override
+  String get blindCount => 'Blind count';
+
+  @override
+  String get forceDayClose => 'Force day close';
+
+  @override
+  String get notifShortage => 'Drawer shortage';
+
+  @override
+  String get notifFraud => 'Fraud';
+
+  @override
+  String get notifDeviceOffline => 'Device offline';
+
+  @override
+  String get notifStock => 'Stock';
+
+  @override
+  String get notifDailyReport => 'End of day report';
+
+  @override
+  String get quietHours => 'Quiet hours';
+
+  @override
+  String get unsavedTitle => 'Discard changes?';
+
+  @override
+  String get unsavedBody => 'There are unsaved changes.';
+
+  @override
+  String get discard => 'Discard';
+
+  @override
+  String get savedToDevices => 'Saved and sent to the devices';
+
+  @override
+  String get settingsLoadFailed => 'Could not load the settings';
+
+  @override
+  String get scanQrTitle => 'Scan device code';
+
+  @override
+  String get scanQrHint => 'Point the camera at the code on the cashier screen';
+
+  @override
+  String get scanQrInvalid => 'This is not an iCodet device code';
+
+  @override
+  String get scanQrFound => 'Device found';
+
+  @override
+  String get cameraDenied =>
+      'The app needs camera permission to scan the code.';
+
+  @override
+  String get openSettings => 'Open phone settings';
+
+  @override
+  String get pairDeviceTitle => 'Add device';
+
+  @override
+  String get pairDeviceName => 'Device name';
+
+  @override
+  String get pairAction => 'Add device';
+
+  @override
+  String get toastDeviceAdded => 'Device added';
+
+  @override
+  String get pairCameraRequired => 'Camera not available';
+
+  @override
+  String get rsTabInfo => 'Restaurant';
+
+  @override
+  String get rsTabTax => 'Taxes';
+
+  @override
+  String get rsTabReceipt => 'Receipt';
+
+  @override
+  String get rsTabBranches => 'Branches';
+
+  @override
+  String get rsName => 'Restaurant name';
+
+  @override
+  String get rsAddress => 'Address';
+
+  @override
+  String get rsPhone => 'Phone';
+
+  @override
+  String get rsEmail => 'Email';
+
+  @override
+  String get rsTimezone => 'Timezone';
+
+  @override
+  String get rsDateFormat => 'Date format';
+
+  @override
+  String get rsTimeFormat => 'Time format';
+
+  @override
+  String get rsShowVeg => 'Show veg icon';
+
+  @override
+  String get rsShowHalal => 'Show halal icon';
+
+  @override
+  String get rsTaxMode => 'Tax mode';
+
+  @override
+  String get rsTaxModeInclusive => 'Price includes tax';
+
+  @override
+  String get rsTaxModeExclusive => 'Tax added to price';
+
+  @override
+  String get rsTaxInclusive => 'Prices include tax';
+
+  @override
+  String get rsIncludeCharges => 'Include service charge in tax base';
+
+  @override
+  String get rsTaxPercent => 'Tax percent';
+
+  @override
+  String get rsServicePercent => 'Service charge percent';
+
+  @override
+  String get rsReadOnly => 'Read-only here; edit from the web dashboard.';
+
+  @override
+  String get rsFooter => 'Receipt footer text';
+
+  @override
+  String get rsLanguages => 'Receipt languages';
+
+  @override
+  String get rsQr => 'QR code on receipt';
+
+  @override
+  String get rsExtras => 'Receipt extras';
+
+  @override
+  String get branchesEmpty => 'No branches';
+
+  @override
+  String get rsQrNone => 'None';
+
+  @override
+  String get rsQrMenu => 'Menu';
+
+  @override
+  String get rsQrPayment => 'Payment';
+
+  @override
+  String get licenseTitle => 'Subscription';
+
+  @override
+  String get licenseStateActive => 'Active';
+
+  @override
+  String get licenseStateExpiring => 'Expiring soon';
+
+  @override
+  String get licenseStateGrace => 'Grace period';
+
+  @override
+  String get licenseStateLocked => 'Suspended';
+
+  @override
+  String get licenseLockedAccount =>
+      'The account is suspended. Contact support.';
+
+  @override
+  String get licenseLockedPlan => 'The plan expired. Renew from the dashboard.';
+
+  @override
+  String get licenseMonthly => 'Monthly plan';
+
+  @override
+  String get licenseYearly => 'Yearly plan';
+
+  @override
+  String get licenseExpires => 'Ends on';
+
+  @override
+  String get licenseNoExpiry => 'No end date';
+
+  @override
+  String get licenseEndsToday => 'Ends today';
+
+  @override
+  String licenseDaysLeft(int days) {
+    return '$days days left';
+  }
+
+  @override
+  String licenseDaysOverdue(int days) {
+    return '$days days overdue';
+  }
+
+  @override
+  String licenseGrace(int days) {
+    return '$days-day grace period';
+  }
+
+  @override
+  String get licenseGraceBody =>
+      'You are in the grace period. Renew before the account stops.';
+
+  @override
+  String get licenseUsage => 'Usage';
+
+  @override
+  String get licenseBranches => 'Branches';
+
+  @override
+  String get licenseDevices => 'Devices';
+
+  @override
+  String get licenseStaff => 'Staff';
+
+  @override
+  String get licenseNoLimit => 'No limit';
+
+  @override
+  String get licenseMode => 'Run mode';
+
+  @override
+  String get licenseModeOnline => 'Online';
+
+  @override
+  String get licenseModeOffline => 'Offline';
+
+  @override
+  String get licensePos => 'Point of sale';
+
+  @override
+  String get licensePosOn => 'Enabled';
+
+  @override
+  String get licensePosOff => 'Disabled';
+
+  @override
+  String get licenseRestaurantStatus => 'Restaurant status';
+
+  @override
+  String get licenseRenew =>
+      'Renewal happens on the web dashboard, not in the app.';
+
+  @override
+  String get branchEditTitle => 'Edit branch';
+
+  @override
+  String get branchNameLabel => 'Branch name';
+
+  @override
+  String get branchAddressLabel => 'Address';
+
+  @override
+  String get branchCrLabel => 'Commercial registration';
+
+  @override
+  String get branchVatLabel => 'VAT number';
+
+  @override
+  String get branchEditCurrent => 'Edit';
+
+  @override
+  String get branchCurrent => 'Current branch';
 }

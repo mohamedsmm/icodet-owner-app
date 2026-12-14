@@ -734,4 +734,318 @@ class AppL10nAr extends AppL10n {
 
   @override
   String get passwordError => 'كلمة المرور 8 أحرف على الأقل';
+
+  @override
+  String get settingsTitle => 'الإعدادات';
+
+  @override
+  String get settingsApprovals => 'الموافقات';
+
+  @override
+  String get settingsCash => 'الخزنة';
+
+  @override
+  String get settingsNotifications => 'التنبيهات';
+
+  @override
+  String get settingsRestaurant => 'المطعم والفروع';
+
+  @override
+  String get settingsSecurity => 'الأمان والمديرين';
+
+  @override
+  String get settingsLook => 'الشكل واللغة';
+
+  @override
+  String get discountThreshold => 'حد الخصم الذي يحتاج موافقة';
+
+  @override
+  String get waitMinutes => 'مهلة الرد';
+
+  @override
+  String get cancelNeedsApproval => 'إلغاء المدفوع يحتاج موافقة';
+
+  @override
+  String get refundNeedsApproval => 'الاسترجاع يحتاج موافقة';
+
+  @override
+  String get biometricForBig => 'البصمة للموافقات الكبيرة';
+
+  @override
+  String get shortageTolerance => 'العجز المسموح';
+
+  @override
+  String get blindCount => 'العدّ الأعمى';
+
+  @override
+  String get forceDayClose => 'قفل اليوم الإجباري';
+
+  @override
+  String get notifShortage => 'عجز الخزنة';
+
+  @override
+  String get notifFraud => 'التلاعب';
+
+  @override
+  String get notifDeviceOffline => 'جهاز غير متصل';
+
+  @override
+  String get notifStock => 'المخزون';
+
+  @override
+  String get notifDailyReport => 'تقرير آخر اليوم';
+
+  @override
+  String get quietHours => 'وقت الهدوء';
+
+  @override
+  String get unsavedTitle => 'تجاهل التغييرات؟';
+
+  @override
+  String get unsavedBody => 'هناك تغييرات لم تُحفظ.';
+
+  @override
+  String get discard => 'تجاهل';
+
+  @override
+  String get savedToDevices => 'تم الحفظ ووصل للأجهزة';
+
+  @override
+  String get settingsLoadFailed => 'تعذّر تحميل الإعدادات';
+
+  @override
+  String get scanQrTitle => 'مسح رمز الجهاز';
+
+  @override
+  String get scanQrHint => 'وجّه الكاميرا نحو الرمز الظاهر على شاشة الكاشير';
+
+  @override
+  String get scanQrInvalid => 'هذا الرمز ليس رمز جهاز iCodet';
+
+  @override
+  String get scanQrFound => 'تم العثور على الجهاز';
+
+  @override
+  String get cameraDenied => 'التطبيق محتاج إذن الكاميرا عشان يمسح الرمز.';
+
+  @override
+  String get openSettings => 'افتح إعدادات الموبايل';
+
+  @override
+  String get pairDeviceTitle => 'إضافة الجهاز';
+
+  @override
+  String get pairDeviceName => 'اسم الجهاز';
+
+  @override
+  String get pairAction => 'إضافة الجهاز';
+
+  @override
+  String get toastDeviceAdded => 'تمت إضافة الجهاز';
+
+  @override
+  String get pairCameraRequired => 'الكاميرا مش متاحة';
+
+  @override
+  String get rsTabInfo => 'بيانات المطعم';
+
+  @override
+  String get rsTabTax => 'الضرائب';
+
+  @override
+  String get rsTabReceipt => 'الإيصال';
+
+  @override
+  String get rsTabBranches => 'الفروع';
+
+  @override
+  String get rsName => 'اسم المطعم';
+
+  @override
+  String get rsAddress => 'العنوان';
+
+  @override
+  String get rsPhone => 'الهاتف';
+
+  @override
+  String get rsEmail => 'البريد الإلكتروني';
+
+  @override
+  String get rsTimezone => 'المنطقة الزمنية';
+
+  @override
+  String get rsDateFormat => 'صيغة التاريخ';
+
+  @override
+  String get rsTimeFormat => 'صيغة الوقت';
+
+  @override
+  String get rsShowVeg => 'إظهار أيقونة نباتي';
+
+  @override
+  String get rsShowHalal => 'إظهار أيقونة حلال';
+
+  @override
+  String get rsTaxMode => 'طريقة حساب الضريبة';
+
+  @override
+  String get rsTaxModeInclusive => 'السعر شامل الضريبة';
+
+  @override
+  String get rsTaxModeExclusive => 'الضريبة تُضاف على السعر';
+
+  @override
+  String get rsTaxInclusive => 'الأسعار شاملة الضريبة';
+
+  @override
+  String get rsIncludeCharges => 'إدخال رسوم الخدمة في وعاء الضريبة';
+
+  @override
+  String get rsTaxPercent => 'نسبة الضريبة';
+
+  @override
+  String get rsServicePercent => 'نسبة رسوم الخدمة';
+
+  @override
+  String get rsReadOnly => 'القيم دي للعرض فقط، بتتعدل من لوحة الويب.';
+
+  @override
+  String get rsFooter => 'نص أسفل الإيصال';
+
+  @override
+  String get rsLanguages => 'لغات الإيصال';
+
+  @override
+  String get rsQr => 'كود QR على الإيصال';
+
+  @override
+  String get rsExtras => 'إضافات الإيصال';
+
+  @override
+  String get branchesEmpty => 'لا توجد فروع';
+
+  @override
+  String get rsQrNone => 'بدون';
+
+  @override
+  String get rsQrMenu => 'المنيو';
+
+  @override
+  String get rsQrPayment => 'الدفع';
+
+  @override
+  String get licenseTitle => 'الاشتراك';
+
+  @override
+  String get licenseStateActive => 'نشط';
+
+  @override
+  String get licenseStateExpiring => 'ينتهي قريبًا';
+
+  @override
+  String get licenseStateGrace => 'فترة سماح';
+
+  @override
+  String get licenseStateLocked => 'موقوف';
+
+  @override
+  String get licenseLockedAccount => 'الحساب موقوف، تواصل مع الدعم.';
+
+  @override
+  String get licenseLockedPlan => 'الاشتراك انتهى، جدد من لوحة التحكم.';
+
+  @override
+  String get licenseMonthly => 'باقة شهرية';
+
+  @override
+  String get licenseYearly => 'باقة سنوية';
+
+  @override
+  String get licenseExpires => 'ينتهي في';
+
+  @override
+  String get licenseNoExpiry => 'بلا تاريخ انتهاء';
+
+  @override
+  String get licenseEndsToday => 'ينتهي النهاردة';
+
+  @override
+  String licenseDaysLeft(int days) {
+    return 'باقي $days يوم';
+  }
+
+  @override
+  String licenseDaysOverdue(int days) {
+    return 'متأخر $days يوم';
+  }
+
+  @override
+  String licenseGrace(int days) {
+    return 'فترة سماح $days يوم';
+  }
+
+  @override
+  String get licenseGraceBody =>
+      'الاشتراك في فترة السماح، جدد قبل ما الحساب يتوقف.';
+
+  @override
+  String get licenseUsage => 'الاستخدام';
+
+  @override
+  String get licenseBranches => 'الفروع';
+
+  @override
+  String get licenseDevices => 'الأجهزة';
+
+  @override
+  String get licenseStaff => 'الموظفين';
+
+  @override
+  String get licenseNoLimit => 'بلا حد';
+
+  @override
+  String get licenseMode => 'وضع التشغيل';
+
+  @override
+  String get licenseModeOnline => 'أونلاين';
+
+  @override
+  String get licenseModeOffline => 'أوفلاين';
+
+  @override
+  String get licensePos => 'نقاط البيع';
+
+  @override
+  String get licensePosOn => 'مفعّلة';
+
+  @override
+  String get licensePosOff => 'موقوفة';
+
+  @override
+  String get licenseRestaurantStatus => 'حالة المطعم';
+
+  @override
+  String get licenseRenew =>
+      'التجديد بيتم من لوحة التحكم على الويب، مش من التطبيق.';
+
+  @override
+  String get branchEditTitle => 'تعديل الفرع';
+
+  @override
+  String get branchNameLabel => 'اسم الفرع';
+
+  @override
+  String get branchAddressLabel => 'العنوان';
+
+  @override
+  String get branchCrLabel => 'السجل التجاري';
+
+  @override
+  String get branchVatLabel => 'الرقم الضريبي';
+
+  @override
+  String get branchEditCurrent => 'تعديل';
+
+  @override
+  String get branchCurrent => 'الفرع الحالي';
 }

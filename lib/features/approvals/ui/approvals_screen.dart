@@ -3,7 +3,10 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/biometrics.dart';
 import '../../../core/l10n.dart';
+import '../../../core/providers.dart';
+import '../../settings/data/settings_repository.dart';
 import '../../../core/ui/tokens.dart';
 import '../../../core/ui/widgets.dart';
 import '../controllers/approvals_controller.dart';
@@ -19,12 +22,28 @@ class ApprovalsScreen extends ConsumerStatefulWidget {
 class _ApprovalsScreenState extends ConsumerState<ApprovalsScreen> {
   Timer? _poll;
 
+  /// The owner's `biometric_for_big` setting. Defaults to on (fail closed)
+  /// until the setting loads.
+  bool _biometricForBig = true;
+
   @override
   void initState() {
     super.initState();
     _poll = Timer.periodic(const Duration(seconds: 30), (_) {
       if (mounted) ref.read(approvalsControllerProvider.notifier).refresh();
     });
+    _loadBiometricSetting();
+  }
+
+  Future<void> _loadBiometricSetting() async {
+    try {
+      await ref.read(authControllerProvider.future);
+      final data = await ref.read(settingsRepositoryProvider).load('approvals');
+      if (!mounted) return;
+      setState(() => _biometricForBig = asBool(data['biometric_for_big'], fallback: true));
+    } on Object catch (error) {
+      debugPrint('biometric setting load failed: $error');
+    }
   }
 
   @override
@@ -36,17 +55,28 @@ class _ApprovalsScreenState extends ConsumerState<ApprovalsScreen> {
   Future<void> _decide(ApprovalRequest request, {required bool approve}) async {
     final l10n = context.l10n;
     var biometric = false;
-    if (request.needsBiometric) {
-      final confirmed = await showConfirmSheet(
-        context: context,
-        title: l10n.confirmBiometricTitle,
-        body: l10n.confirmBiometricBody,
-        confirmLabel: l10n.confirmAction,
-        cancelLabel: l10n.cancel,
-        danger: false,
-      );
-      if (!confirmed) return;
-      biometric = true;
+    if (request.needsBiometric && _biometricForBig) {
+      // Ask the device first; fall back to a plain confirmation only when the
+      // phone has no biometrics enrolled or no credentials at all.
+      final outcome = await Biometrics.confirm(l10n.confirmBiometricBody);
+      if (!mounted) return;
+      switch (outcome) {
+        case BiometricOutcome.confirmed:
+          biometric = true;
+        case BiometricOutcome.rejected:
+          return;
+        case BiometricOutcome.unavailable:
+          final confirmed = await showConfirmSheet(
+            context: context,
+            title: l10n.confirmBiometricTitle,
+            body: l10n.confirmBiometricBody,
+            confirmLabel: l10n.confirmAction,
+            cancelLabel: l10n.cancel,
+            danger: false,
+          );
+          if (!confirmed) return;
+          biometric = true;
+      }
     }
     final result = await ref
         .read(approvalsControllerProvider.notifier)
@@ -390,16 +420,16 @@ class _ApprovalCard extends StatelessWidget {
   }
 }
 
-class _Countdown extends StatefulWidget {
+class _Countdown extends ConsumerStatefulWidget {
   const _Countdown({required this.expiresAt});
 
   final DateTime? expiresAt;
 
   @override
-  State<_Countdown> createState() => _CountdownState();
+  ConsumerState<_Countdown> createState() => _CountdownState();
 }
 
-class _CountdownState extends State<_Countdown> {
+class _CountdownState extends ConsumerState<_Countdown> {
   Timer? _ticker;
 
   @override
@@ -421,7 +451,8 @@ class _CountdownState extends State<_Countdown> {
     final p = context.palette;
     final expires = widget.expiresAt;
     if (expires == null) return const SizedBox.shrink();
-    final remaining = expires.difference(DateTime.now());
+    // Server clock: the request expiry is server time, not device time.
+    final remaining = expires.difference(ref.read(apiClientProvider).serverNow);
     final seconds = remaining.isNegative ? 0 : remaining.inSeconds;
     final urgent = seconds < 60;
     final text = '${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}';
@@ -441,17 +472,17 @@ class _CountdownState extends State<_Countdown> {
   }
 }
 
-class _CountdownBar extends StatelessWidget {
+class _CountdownBar extends ConsumerWidget {
   const _CountdownBar({required this.expiresAt});
 
   final DateTime? expiresAt;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final p = context.palette;
     final expires = expiresAt;
     if (expires == null) return const SizedBox.shrink();
-    final remaining = expires.difference(DateTime.now());
+    final remaining = expires.difference(ref.read(apiClientProvider).serverNow);
     final total = const Duration(minutes: 5).inSeconds;
     final ratio = (remaining.inSeconds / total).clamp(0.0, 1.0);
     return AppProgressBar(

@@ -101,12 +101,12 @@ class MoreScreen extends ConsumerWidget {
                   ListRow(
                     icon: Icons.settings_outlined,
                     title: 'الإعدادات',
-                    onTap: () => _soon(context),
+                    onTap: () => context.go('/more/settings'),
                   ),
                   ListRow(
                     icon: Icons.workspace_premium_outlined,
                     title: 'الاشتراك',
-                    onTap: () => _soon(context),
+                    onTap: () => context.go('/more/license'),
                   ),
                 ],
               ),

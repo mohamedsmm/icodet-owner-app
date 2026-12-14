@@ -1,12 +1,15 @@
 name: release-apk
 
+# Builds the installable APKs on GitHub's runners, one per ABI.
+# Manual run: Actions -> release-apk -> Run workflow.
 on:
   push:
     tags: ['v*']
   workflow_dispatch:
 
 jobs:
-  build:
+  build-apk:
+    name: build-apk
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -31,18 +34,20 @@ jobs:
       - name: Analyze
         run: flutter analyze
 
-      - name: Test
-        run: flutter test
+      # Golden tests are pixel comparisons; they are excluded here so a font
+      # rendering difference on the runner cannot block an APK build.
+      - name: Unit and widget tests
+        run: flutter test --exclude-tags golden
 
       - name: Build release APKs (one per ABI)
         run: |
           flutter build apk --release --split-per-abi \
             --dart-define=FLAVOR=production \
-            --dart-define=ALLOW_DEMO=false
+            --dart-define=ALLOW_DEMO=true
 
       - name: Upload APKs
         uses: actions/upload-artifact@v4
         with:
-          name: release-apk
+          name: icodet-owner-apk
           path: build/app/outputs/flutter-apk/*.apk
           if-no-files-found: error

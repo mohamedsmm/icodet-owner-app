@@ -6,8 +6,72 @@ class MockOwnerApi {
   const MockOwnerApi._();
 
   static Map<String, dynamic>? handle(String path, Map<String, dynamic>? query) {
+    if (path == '/platform/config') {
+      return {
+        'branch': {
+          'id': 1,
+          'name': 'المعادي',
+          'address': '١٢ شارع ٩، المعادي، القاهرة',
+        },
+        'restaurant': {
+          'cr_number': '123456',
+          'vat_number': '300123456700003',
+        },
+      };
+    }
+    if (path == '/platform/branch') {
+      return {
+        'success': true,
+        'branch': {'id': 1, 'name': 'فرع المعادي'},
+      };
+    }
+    if (path == '/owner/license') {
+      return _license;
+    }
+    if (path == '/pos/restaurant') {
+      return {'restaurant': _restaurant};
+    }
+    if (path == '/pos/tax-settings') {
+      return _taxSettings;
+    }
+    if (path == '/receipt-settings') {
+      return _receiptSettings;
+    }
+    if (path == '/pos/branches') {
+      return {'branches': _branchesMock};
+    }
     if (path == '/owner/overview') {
       return overview(branchId: _int(query?['branch_id']));
+    }
+    if (path.startsWith('/owner/settings/')) {
+      final section = path.split('/').last;
+      return _settings[section] ?? const {};
+    }
+    if (path == '/owner/sessions') {
+      return {
+        'sessions': [
+          {
+            'id': '1',
+            'name': 'iPhone 15 Pro',
+            'last_used_at': DateTime.now().toIso8601String(),
+            'current': true,
+          },
+          {
+            'id': '2',
+            'name': 'iPad Air',
+            'last_used_at': DateTime.now()
+                .subtract(const Duration(days: 2))
+                .toIso8601String(),
+            'current': false,
+          },
+        ],
+      };
+    }
+    if (RegExp(r'^/owner/sessions/[^/]+$').hasMatch(path)) {
+      return {'status': 'ok'};
+    }
+    if (path == '/owner/devices/pair') {
+      return {'status': 'ok'};
     }
     if (path == '/owner/devices') {
       return {'devices': _devices, 'plan': _plan};
@@ -246,6 +310,108 @@ class MockOwnerApi {
       },
     ];
   }
+
+  static const Map<String, Map<String, Object?>> _settings = {
+    'approvals': {
+      'discount_threshold_percent': 15,
+      'approval_wait_minutes': 5,
+      'cancel_paid_requires_approval': true,
+      'refund_requires_approval': true,
+      'biometric_for_big': true,
+    },
+    'cash': {
+      'shortage_tolerance': 200.0,
+      'blind_count': false,
+      'force_day_close': true,
+    },
+    'notifications': {
+      'shortage': true,
+      'fraud': true,
+      'device_offline': true,
+      'stock': true,
+      'daily_report': true,
+      'daily_report_at': '23:00',
+      'quiet': true,
+      'quiet_from': '01:00',
+      'quiet_to': '08:00',
+    },
+    'approvers': {
+      'approvers': [
+        {'user_id': 4, 'branch_id': 2, 'can_approve': true, 'name': 'منى سمير'},
+        {'user_id': 2, 'branch_id': 1, 'can_approve': false, 'name': 'محمود علي'},
+      ],
+    },
+  };
+
+  static Map<String, Object?> get _license => {
+        'state': 'expiring_soon',
+        'locked_reason': null,
+        'restaurant_status': 'active',
+        'package': 'Pro',
+        'package_type': 'monthly',
+        'expires_at': DateTime.now()
+            .add(const Duration(days: 9, hours: 12))
+            .toUtc()
+            .toIso8601String(),
+        'grace_days': 7,
+        'pos_enabled': true,
+        'mode': 'online',
+        'renewal_url_hint': 'dashboard',
+        'usage': {
+          'branches': 3,
+          'devices': 4,
+          'devices_limit': 6,
+          'staff': 12,
+        },
+      };
+
+  static const Map<String, Object?> _restaurant = {
+    'id': 1,
+    'name': 'مطعم الريف',
+    'address': '١٢ شارع ٩، المعادي، القاهرة',
+    'phone_code': '+20',
+    'phone_number': '1001234567',
+    'email': 'hello@icodet.net',
+    'timezone': 'Africa/Cairo',
+    'date_format': 'd/m/Y',
+    'time_format': '12',
+    'show_veg': true,
+    'show_halal': false,
+  };
+
+  static const Map<String, Object?> _taxSettings = {
+    'tax_mode': 'inclusive',
+    'tax_inclusive': true,
+    'include_charges_in_tax_base': false,
+    'tax_percent': 14,
+    'service_charge_percent': 12,
+  };
+
+  static const Map<String, Object?> _receiptSettings = {
+    'show_logo': true,
+    'show_qr': true,
+    'show_cashier': true,
+    'show_table': true,
+    'show_tax_number': false,
+    'footer_text': 'شكرًا لزيارتكم، نتشرف بخدمتكم تاني.',
+    'receipt_languages': 'ar, en',
+    'receipt_extras': {
+      'qr': 'payment',
+      'greeting': true,
+      'savings': true,
+      'best_seller': false,
+      'signature': false,
+      'daily_lines': ['عرض الغداء', 'خصم 10% على الحلو'],
+      'coupon': 'WELCOME10',
+      'loyalty': 'اجمع 10 نقاط مع كل طلب',
+    },
+  };
+
+  static const List<Map<String, Object?>> _branchesMock = [
+    {'id': 1, 'name': 'المعادي'},
+    {'id': 2, 'name': 'مدينة نصر'},
+    {'id': 3, 'name': 'الشيخ زايد'},
+  ];
 
   static const Map<String, Object?> _plan = {
     'devices_used': 4,

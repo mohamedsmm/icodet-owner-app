@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/api/api_error.dart';
 import '../../../core/l10n.dart';
+import '../../../core/providers.dart';
 import '../../../core/money.dart';
 import '../../../core/ui/tokens.dart';
 import '../../../core/ui/widgets.dart';
@@ -26,16 +27,18 @@ class _ShiftDetailScreenState extends ConsumerState<ShiftDetailScreen> {
   @override
   void initState() {
     super.initState();
-    _future = ref.read(shiftsRepositoryProvider).detail(widget.id).then((r) => r.shift);
+    _future = _load();
+  }
+
+  Future<ShiftSession> _load() async {
+    // Wait for the session so the request carries the owner token.
+    await ref.read(authControllerProvider.future);
+    final result = await ref.read(shiftsRepositoryProvider).detail(widget.id);
+    return result.shift;
   }
 
   void _reload() {
-    setState(() {
-      _future = ref
-          .read(shiftsRepositoryProvider)
-          .detail(widget.id)
-          .then((r) => r.shift);
-    });
+    setState(() => _future = _load());
   }
 
   Future<void> _approve() async {

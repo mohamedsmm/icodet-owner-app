@@ -1413,6 +1413,618 @@ abstract class AppL10n {
   /// In ar, this message translates to:
   /// **'كلمة المرور 8 أحرف على الأقل'**
   String get passwordError;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإعدادات'**
+  String get settingsTitle;
+
+  /// No description provided for @settingsApprovals.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموافقات'**
+  String get settingsApprovals;
+
+  /// No description provided for @settingsCash.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخزنة'**
+  String get settingsCash;
+
+  /// No description provided for @settingsNotifications.
+  ///
+  /// In ar, this message translates to:
+  /// **'التنبيهات'**
+  String get settingsNotifications;
+
+  /// No description provided for @settingsRestaurant.
+  ///
+  /// In ar, this message translates to:
+  /// **'المطعم والفروع'**
+  String get settingsRestaurant;
+
+  /// No description provided for @settingsSecurity.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأمان والمديرين'**
+  String get settingsSecurity;
+
+  /// No description provided for @settingsLook.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشكل واللغة'**
+  String get settingsLook;
+
+  /// No description provided for @discountThreshold.
+  ///
+  /// In ar, this message translates to:
+  /// **'حد الخصم الذي يحتاج موافقة'**
+  String get discountThreshold;
+
+  /// No description provided for @waitMinutes.
+  ///
+  /// In ar, this message translates to:
+  /// **'مهلة الرد'**
+  String get waitMinutes;
+
+  /// No description provided for @cancelNeedsApproval.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء المدفوع يحتاج موافقة'**
+  String get cancelNeedsApproval;
+
+  /// No description provided for @refundNeedsApproval.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسترجاع يحتاج موافقة'**
+  String get refundNeedsApproval;
+
+  /// No description provided for @biometricForBig.
+  ///
+  /// In ar, this message translates to:
+  /// **'البصمة للموافقات الكبيرة'**
+  String get biometricForBig;
+
+  /// No description provided for @shortageTolerance.
+  ///
+  /// In ar, this message translates to:
+  /// **'العجز المسموح'**
+  String get shortageTolerance;
+
+  /// No description provided for @blindCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'العدّ الأعمى'**
+  String get blindCount;
+
+  /// No description provided for @forceDayClose.
+  ///
+  /// In ar, this message translates to:
+  /// **'قفل اليوم الإجباري'**
+  String get forceDayClose;
+
+  /// No description provided for @notifShortage.
+  ///
+  /// In ar, this message translates to:
+  /// **'عجز الخزنة'**
+  String get notifShortage;
+
+  /// No description provided for @notifFraud.
+  ///
+  /// In ar, this message translates to:
+  /// **'التلاعب'**
+  String get notifFraud;
+
+  /// No description provided for @notifDeviceOffline.
+  ///
+  /// In ar, this message translates to:
+  /// **'جهاز غير متصل'**
+  String get notifDeviceOffline;
+
+  /// No description provided for @notifStock.
+  ///
+  /// In ar, this message translates to:
+  /// **'المخزون'**
+  String get notifStock;
+
+  /// No description provided for @notifDailyReport.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقرير آخر اليوم'**
+  String get notifDailyReport;
+
+  /// No description provided for @quietHours.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقت الهدوء'**
+  String get quietHours;
+
+  /// No description provided for @unsavedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تجاهل التغييرات؟'**
+  String get unsavedTitle;
+
+  /// No description provided for @unsavedBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'هناك تغييرات لم تُحفظ.'**
+  String get unsavedBody;
+
+  /// No description provided for @discard.
+  ///
+  /// In ar, this message translates to:
+  /// **'تجاهل'**
+  String get discard;
+
+  /// No description provided for @savedToDevices.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم الحفظ ووصل للأجهزة'**
+  String get savedToDevices;
+
+  /// No description provided for @settingsLoadFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحميل الإعدادات'**
+  String get settingsLoadFailed;
+
+  /// No description provided for @scanQrTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح رمز الجهاز'**
+  String get scanQrTitle;
+
+  /// No description provided for @scanQrHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'وجّه الكاميرا نحو الرمز الظاهر على شاشة الكاشير'**
+  String get scanQrHint;
+
+  /// No description provided for @scanQrInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الرمز ليس رمز جهاز iCodet'**
+  String get scanQrInvalid;
+
+  /// No description provided for @scanQrFound.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم العثور على الجهاز'**
+  String get scanQrFound;
+
+  /// No description provided for @cameraDenied.
+  ///
+  /// In ar, this message translates to:
+  /// **'التطبيق محتاج إذن الكاميرا عشان يمسح الرمز.'**
+  String get cameraDenied;
+
+  /// No description provided for @openSettings.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح إعدادات الموبايل'**
+  String get openSettings;
+
+  /// No description provided for @pairDeviceTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة الجهاز'**
+  String get pairDeviceTitle;
+
+  /// No description provided for @pairDeviceName.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم الجهاز'**
+  String get pairDeviceName;
+
+  /// No description provided for @pairAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة الجهاز'**
+  String get pairAction;
+
+  /// No description provided for @toastDeviceAdded.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمت إضافة الجهاز'**
+  String get toastDeviceAdded;
+
+  /// No description provided for @pairCameraRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكاميرا مش متاحة'**
+  String get pairCameraRequired;
+
+  /// No description provided for @rsTabInfo.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيانات المطعم'**
+  String get rsTabInfo;
+
+  /// No description provided for @rsTabTax.
+  ///
+  /// In ar, this message translates to:
+  /// **'الضرائب'**
+  String get rsTabTax;
+
+  /// No description provided for @rsTabReceipt.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإيصال'**
+  String get rsTabReceipt;
+
+  /// No description provided for @rsTabBranches.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفروع'**
+  String get rsTabBranches;
+
+  /// No description provided for @rsName.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم المطعم'**
+  String get rsName;
+
+  /// No description provided for @rsAddress.
+  ///
+  /// In ar, this message translates to:
+  /// **'العنوان'**
+  String get rsAddress;
+
+  /// No description provided for @rsPhone.
+  ///
+  /// In ar, this message translates to:
+  /// **'الهاتف'**
+  String get rsPhone;
+
+  /// No description provided for @rsEmail.
+  ///
+  /// In ar, this message translates to:
+  /// **'البريد الإلكتروني'**
+  String get rsEmail;
+
+  /// No description provided for @rsTimezone.
+  ///
+  /// In ar, this message translates to:
+  /// **'المنطقة الزمنية'**
+  String get rsTimezone;
+
+  /// No description provided for @rsDateFormat.
+  ///
+  /// In ar, this message translates to:
+  /// **'صيغة التاريخ'**
+  String get rsDateFormat;
+
+  /// No description provided for @rsTimeFormat.
+  ///
+  /// In ar, this message translates to:
+  /// **'صيغة الوقت'**
+  String get rsTimeFormat;
+
+  /// No description provided for @rsShowVeg.
+  ///
+  /// In ar, this message translates to:
+  /// **'إظهار أيقونة نباتي'**
+  String get rsShowVeg;
+
+  /// No description provided for @rsShowHalal.
+  ///
+  /// In ar, this message translates to:
+  /// **'إظهار أيقونة حلال'**
+  String get rsShowHalal;
+
+  /// No description provided for @rsTaxMode.
+  ///
+  /// In ar, this message translates to:
+  /// **'طريقة حساب الضريبة'**
+  String get rsTaxMode;
+
+  /// No description provided for @rsTaxModeInclusive.
+  ///
+  /// In ar, this message translates to:
+  /// **'السعر شامل الضريبة'**
+  String get rsTaxModeInclusive;
+
+  /// No description provided for @rsTaxModeExclusive.
+  ///
+  /// In ar, this message translates to:
+  /// **'الضريبة تُضاف على السعر'**
+  String get rsTaxModeExclusive;
+
+  /// No description provided for @rsTaxInclusive.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأسعار شاملة الضريبة'**
+  String get rsTaxInclusive;
+
+  /// No description provided for @rsIncludeCharges.
+  ///
+  /// In ar, this message translates to:
+  /// **'إدخال رسوم الخدمة في وعاء الضريبة'**
+  String get rsIncludeCharges;
+
+  /// No description provided for @rsTaxPercent.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسبة الضريبة'**
+  String get rsTaxPercent;
+
+  /// No description provided for @rsServicePercent.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسبة رسوم الخدمة'**
+  String get rsServicePercent;
+
+  /// No description provided for @rsReadOnly.
+  ///
+  /// In ar, this message translates to:
+  /// **'القيم دي للعرض فقط، بتتعدل من لوحة الويب.'**
+  String get rsReadOnly;
+
+  /// No description provided for @rsFooter.
+  ///
+  /// In ar, this message translates to:
+  /// **'نص أسفل الإيصال'**
+  String get rsFooter;
+
+  /// No description provided for @rsLanguages.
+  ///
+  /// In ar, this message translates to:
+  /// **'لغات الإيصال'**
+  String get rsLanguages;
+
+  /// No description provided for @rsQr.
+  ///
+  /// In ar, this message translates to:
+  /// **'كود QR على الإيصال'**
+  String get rsQr;
+
+  /// No description provided for @rsExtras.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافات الإيصال'**
+  String get rsExtras;
+
+  /// No description provided for @branchesEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد فروع'**
+  String get branchesEmpty;
+
+  /// No description provided for @rsQrNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدون'**
+  String get rsQrNone;
+
+  /// No description provided for @rsQrMenu.
+  ///
+  /// In ar, this message translates to:
+  /// **'المنيو'**
+  String get rsQrMenu;
+
+  /// No description provided for @rsQrPayment.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفع'**
+  String get rsQrPayment;
+
+  /// No description provided for @licenseTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاشتراك'**
+  String get licenseTitle;
+
+  /// No description provided for @licenseStateActive.
+  ///
+  /// In ar, this message translates to:
+  /// **'نشط'**
+  String get licenseStateActive;
+
+  /// No description provided for @licenseStateExpiring.
+  ///
+  /// In ar, this message translates to:
+  /// **'ينتهي قريبًا'**
+  String get licenseStateExpiring;
+
+  /// No description provided for @licenseStateGrace.
+  ///
+  /// In ar, this message translates to:
+  /// **'فترة سماح'**
+  String get licenseStateGrace;
+
+  /// No description provided for @licenseStateLocked.
+  ///
+  /// In ar, this message translates to:
+  /// **'موقوف'**
+  String get licenseStateLocked;
+
+  /// No description provided for @licenseLockedAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحساب موقوف، تواصل مع الدعم.'**
+  String get licenseLockedAccount;
+
+  /// No description provided for @licenseLockedPlan.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاشتراك انتهى، جدد من لوحة التحكم.'**
+  String get licenseLockedPlan;
+
+  /// No description provided for @licenseMonthly.
+  ///
+  /// In ar, this message translates to:
+  /// **'باقة شهرية'**
+  String get licenseMonthly;
+
+  /// No description provided for @licenseYearly.
+  ///
+  /// In ar, this message translates to:
+  /// **'باقة سنوية'**
+  String get licenseYearly;
+
+  /// No description provided for @licenseExpires.
+  ///
+  /// In ar, this message translates to:
+  /// **'ينتهي في'**
+  String get licenseExpires;
+
+  /// No description provided for @licenseNoExpiry.
+  ///
+  /// In ar, this message translates to:
+  /// **'بلا تاريخ انتهاء'**
+  String get licenseNoExpiry;
+
+  /// No description provided for @licenseEndsToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'ينتهي النهاردة'**
+  String get licenseEndsToday;
+
+  /// No description provided for @licenseDaysLeft.
+  ///
+  /// In ar, this message translates to:
+  /// **'باقي {days} يوم'**
+  String licenseDaysLeft(int days);
+
+  /// No description provided for @licenseDaysOverdue.
+  ///
+  /// In ar, this message translates to:
+  /// **'متأخر {days} يوم'**
+  String licenseDaysOverdue(int days);
+
+  /// No description provided for @licenseGrace.
+  ///
+  /// In ar, this message translates to:
+  /// **'فترة سماح {days} يوم'**
+  String licenseGrace(int days);
+
+  /// No description provided for @licenseGraceBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاشتراك في فترة السماح، جدد قبل ما الحساب يتوقف.'**
+  String get licenseGraceBody;
+
+  /// No description provided for @licenseUsage.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاستخدام'**
+  String get licenseUsage;
+
+  /// No description provided for @licenseBranches.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفروع'**
+  String get licenseBranches;
+
+  /// No description provided for @licenseDevices.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأجهزة'**
+  String get licenseDevices;
+
+  /// No description provided for @licenseStaff.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموظفين'**
+  String get licenseStaff;
+
+  /// No description provided for @licenseNoLimit.
+  ///
+  /// In ar, this message translates to:
+  /// **'بلا حد'**
+  String get licenseNoLimit;
+
+  /// No description provided for @licenseMode.
+  ///
+  /// In ar, this message translates to:
+  /// **'وضع التشغيل'**
+  String get licenseMode;
+
+  /// No description provided for @licenseModeOnline.
+  ///
+  /// In ar, this message translates to:
+  /// **'أونلاين'**
+  String get licenseModeOnline;
+
+  /// No description provided for @licenseModeOffline.
+  ///
+  /// In ar, this message translates to:
+  /// **'أوفلاين'**
+  String get licenseModeOffline;
+
+  /// No description provided for @licensePos.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقاط البيع'**
+  String get licensePos;
+
+  /// No description provided for @licensePosOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفعّلة'**
+  String get licensePosOn;
+
+  /// No description provided for @licensePosOff.
+  ///
+  /// In ar, this message translates to:
+  /// **'موقوفة'**
+  String get licensePosOff;
+
+  /// No description provided for @licenseRestaurantStatus.
+  ///
+  /// In ar, this message translates to:
+  /// **'حالة المطعم'**
+  String get licenseRestaurantStatus;
+
+  /// No description provided for @licenseRenew.
+  ///
+  /// In ar, this message translates to:
+  /// **'التجديد بيتم من لوحة التحكم على الويب، مش من التطبيق.'**
+  String get licenseRenew;
+
+  /// No description provided for @branchEditTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل الفرع'**
+  String get branchEditTitle;
+
+  /// No description provided for @branchNameLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم الفرع'**
+  String get branchNameLabel;
+
+  /// No description provided for @branchAddressLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'العنوان'**
+  String get branchAddressLabel;
+
+  /// No description provided for @branchCrLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'السجل التجاري'**
+  String get branchCrLabel;
+
+  /// No description provided for @branchVatLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرقم الضريبي'**
+  String get branchVatLabel;
+
+  /// No description provided for @branchEditCurrent.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل'**
+  String get branchEditCurrent;
+
+  /// No description provided for @branchCurrent.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفرع الحالي'**
+  String get branchCurrent;
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {

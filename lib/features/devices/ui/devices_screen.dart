@@ -356,7 +356,7 @@ class DevicesScreen extends ConsumerWidget {
     );
     if (!context.mounted || chosen == null) return;
     if (chosen == 'qr') {
-      AppToast.show(context, l10n.comingSoon);
+      context.go('/more/devices/pair');
       return;
     }
     await _showActivationCode(context, ref);
