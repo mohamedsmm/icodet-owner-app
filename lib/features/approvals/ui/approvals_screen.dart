@@ -1,0 +1,463 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/l10n.dart';
+import '../../../core/ui/tokens.dart';
+import '../../../core/ui/widgets.dart';
+import '../controllers/approvals_controller.dart';
+import '../domain/approval_request.dart';
+
+class ApprovalsScreen extends ConsumerStatefulWidget {
+  const ApprovalsScreen({super.key});
+
+  @override
+  ConsumerState<ApprovalsScreen> createState() => _ApprovalsScreenState();
+}
+
+class _ApprovalsScreenState extends ConsumerState<ApprovalsScreen> {
+  Timer? _poll;
+
+  @override
+  void initState() {
+    super.initState();
+    _poll = Timer.periodic(const Duration(seconds: 30), (_) {
+      if (mounted) ref.read(approvalsControllerProvider.notifier).refresh();
+    });
+  }
+
+  @override
+  void dispose() {
+    _poll?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _decide(ApprovalRequest request, {required bool approve}) async {
+    final l10n = context.l10n;
+    var biometric = false;
+    if (request.needsBiometric) {
+      final confirmed = await showConfirmSheet(
+        context: context,
+        title: l10n.confirmBiometricTitle,
+        body: l10n.confirmBiometricBody,
+        confirmLabel: l10n.confirmAction,
+        cancelLabel: l10n.cancel,
+        danger: false,
+      );
+      if (!confirmed) return;
+      biometric = true;
+    }
+    final result = await ref
+        .read(approvalsControllerProvider.notifier)
+        .decide(request, approve: approve, biometricConfirmed: biometric);
+    if (!mounted) return;
+    final message = switch (result) {
+      ApprovalDecisionResult.approved => l10n.toastApproved,
+      ApprovalDecisionResult.rejected => l10n.toastRejected,
+      ApprovalDecisionResult.alreadyDecided => l10n.toastAlreadyDecided,
+      ApprovalDecisionResult.expired => l10n.toastExpired,
+      ApprovalDecisionResult.failed => l10n.toastFailed,
+    };
+    AppToast.show(context, message);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final p = context.palette;
+    final async = ref.watch(approvalsControllerProvider);
+
+    return Scaffold(
+      body: SafeArea(
+        bottom: false,
+        child: RefreshIndicator(
+          onRefresh: () =>
+              ref.read(approvalsControllerProvider.notifier).refresh(),
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(
+                AppSizes.pagePadding, 6, AppSizes.pagePadding, 24),
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(l10n.tabApprovals,
+                        style: context.texts.headlineSmall),
+                  ),
+                  AppChip(
+                    label: switch (async.value?.pendingCount) {
+                      null => '—',
+                      0 => l10n.approvalsNone,
+                      final count => l10n.approvalsWaiting(count),
+                    },
+                    background: (async.value?.pendingCount ?? 0) > 0
+                        ? p.badBg
+                        : p.okBg,
+                    foreground: (async.value?.pendingCount ?? 0) > 0
+                        ? p.badText
+                        : p.okText,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 2),
+              Text(l10n.approvalsSubtitle, style: context.texts.bodySmall),
+              ...switch (async) {
+                AsyncData(:final value) => _body(context, value),
+                AsyncError() => [
+                    EmptyState(
+                      icon: Icons.cloud_off_rounded,
+                      title: l10n.toastFailed,
+                      color: p.bad,
+                    )
+                  ],
+                _ => [
+                    const Padding(
+                      padding: EdgeInsets.only(top: 16),
+                      child: SkeletonBox(height: 150),
+                    ),
+                    const Padding(
+                      padding: EdgeInsets.only(top: 12),
+                      child: SkeletonBox(height: 150),
+                    ),
+                  ],
+              },
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _body(BuildContext context, ApprovalsState state) {
+    final l10n = context.l10n;
+    final p = context.palette;
+    return [
+      if (state.mocked)
+        Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: AppChip(
+              label: l10n.mockDataBadge,
+              background: p.warnBg,
+              foreground: p.warnText,
+              icon: Icons.science_outlined,
+            ),
+          ),
+        ),
+      if (state.pending.isEmpty)
+        EmptyState(
+          icon: Icons.check_circle_outline,
+          title: l10n.approvalsEmptyTitle,
+          subtitle: l10n.approvalsEmptySub,
+        )
+      else
+        for (final request in state.pending)
+          _ApprovalCard(
+            key: ValueKey(request.uuid),
+            request: request,
+            onApprove: () => _decide(request, approve: true),
+            onReject: () => _decide(request, approve: false),
+          ),
+      if (state.decided.isNotEmpty)
+        AppCard(
+          margin: const EdgeInsets.only(top: AppSizes.cardGap),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(l10n.decidedToday, style: context.texts.titleMedium),
+              for (final request in state.decided)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Row(
+                    children: [
+                      Icon(
+                        switch (request.status) {
+                          'approved' => Icons.check_circle_outline,
+                          'rejected' => Icons.cancel_outlined,
+                          _ => Icons.timer_off_outlined,
+                        },
+                        size: 18,
+                        color: switch (request.status) {
+                          'approved' => p.ok,
+                          'rejected' => p.bad,
+                          _ => p.t2,
+                        },
+                      ),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          request.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: context.texts.bodyMedium,
+                        ),
+                      ),
+                      Text(
+                        switch (request.status) {
+                          'approved' => l10n.statusApproved,
+                          'rejected' => l10n.statusRejected,
+                          _ => l10n.statusExpired,
+                        },
+                        style: context.texts.bodySmall,
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ),
+    ];
+  }
+}
+
+class _ApprovalCard extends StatelessWidget {
+  const _ApprovalCard({
+    super.key,
+    required this.request,
+    required this.onApprove,
+    required this.onReject,
+  });
+
+  final ApprovalRequest request;
+  final VoidCallback onApprove;
+  final VoidCallback onReject;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final p = context.palette;
+    final (label, icon, bg, fg) = switch (request.type) {
+      ApprovalRequestType.discount => (
+          l10n.typeDiscount,
+          Icons.percent_rounded,
+          p.warnBg,
+          p.warnText
+        ),
+      ApprovalRequestType.cancelPaid => (
+          l10n.typeCancelPaid,
+          Icons.delete_outline,
+          p.badBg,
+          p.badText
+        ),
+      ApprovalRequestType.refund => (
+          l10n.typeRefund,
+          Icons.receipt_long_outlined,
+          p.violetBg,
+          p.violet
+        ),
+      ApprovalRequestType.other => (
+          l10n.typeOther,
+          Icons.fact_check_outlined,
+          p.soft,
+          p.t2
+        ),
+    };
+
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 250),
+      builder: (context, value, child) => Opacity(
+        opacity: value,
+        child: Transform.scale(scale: 0.98 + 0.02 * value, child: child),
+      ),
+      child: AppCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                AppChip(
+                  label: label,
+                  background: bg,
+                  foreground: fg,
+                  icon: icon,
+                ),
+                const Spacer(),
+                _Countdown(expiresAt: request.expiresAt),
+              ],
+            ),
+            const SizedBox(height: 8),
+            _CountdownBar(expiresAt: request.expiresAt),
+            const SizedBox(height: 8),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(request.title, style: context.texts.titleMedium),
+                      Text(
+                        [
+                          if (request.cashier != null) request.cashier!,
+                          if (request.branch != null) request.branch!,
+                          if (request.table != null) request.table!,
+                        ].join(' · '),
+                        style: context.texts.bodySmall,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                MoneyText(
+                  amount: request.amount,
+                  currency: l10n.currency,
+                  style: context.texts.headlineMedium,
+                  currencyStyle: context.texts.bodySmall,
+                ),
+              ],
+            ),
+            if (request.reason != null)
+              Container(
+                margin: const EdgeInsets.only(top: 8),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(
+                  color: p.soft,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.chat_bubble_outline, size: 14, color: p.t2),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        request.reason!,
+                        style: context.texts.bodySmall,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(
+                  child: SizedBox(
+                    height: AppSizes.heightButton,
+                    child: OutlinedButton.icon(
+                      onPressed: onReject,
+                      icon: Icon(Icons.close_rounded, size: 18, color: p.t1),
+                      label: Text(
+                        l10n.actionReject,
+                        style: context.texts.labelLarge?.copyWith(color: p.t1),
+                      ),
+                      style: OutlinedButton.styleFrom(
+                        side: BorderSide(color: p.line),
+                        shape: RoundedRectangleBorder(
+                          borderRadius:
+                              BorderRadius.circular(AppSizes.radiusField),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: SizedBox(
+                    height: AppSizes.heightButton,
+                    child: FilledButton.icon(
+                      onPressed: onApprove,
+                      icon: Icon(
+                        request.needsBiometric
+                            ? Icons.fingerprint
+                            : Icons.check_rounded,
+                        size: 18,
+                        color: Colors.white,
+                      ),
+                      label: Text(
+                        l10n.actionApprove,
+                        style: context.texts.labelLarge
+                            ?.copyWith(color: Colors.white),
+                      ),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: p.brand,
+                        shape: RoundedRectangleBorder(
+                          borderRadius:
+                              BorderRadius.circular(AppSizes.radiusField),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Countdown extends StatefulWidget {
+  const _Countdown({required this.expiresAt});
+
+  final DateTime? expiresAt;
+
+  @override
+  State<_Countdown> createState() => _CountdownState();
+}
+
+class _CountdownState extends State<_Countdown> {
+  Timer? _ticker;
+
+  @override
+  void initState() {
+    super.initState();
+    _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _ticker?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final expires = widget.expiresAt;
+    if (expires == null) return const SizedBox.shrink();
+    final remaining = expires.difference(DateTime.now());
+    final seconds = remaining.isNegative ? 0 : remaining.inSeconds;
+    final urgent = seconds < 60;
+    final text = '${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}';
+    return Row(
+      children: [
+        Icon(Icons.schedule, size: 14, color: urgent ? p.bad : p.t2),
+        const SizedBox(width: 3),
+        Text(
+          text,
+          style: context.texts.bodySmall?.copyWith(
+            color: urgent ? p.bad : p.t2,
+            fontWeight: urgent ? FontWeight.w600 : FontWeight.w400,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _CountdownBar extends StatelessWidget {
+  const _CountdownBar({required this.expiresAt});
+
+  final DateTime? expiresAt;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final expires = expiresAt;
+    if (expires == null) return const SizedBox.shrink();
+    final remaining = expires.difference(DateTime.now());
+    final total = const Duration(minutes: 5).inSeconds;
+    final ratio = (remaining.inSeconds / total).clamp(0.0, 1.0);
+    return AppProgressBar(
+      value: ratio,
+      height: 3,
+      color: remaining.inSeconds < 60 ? p.bad : p.brand,
+    );
+  }
+}

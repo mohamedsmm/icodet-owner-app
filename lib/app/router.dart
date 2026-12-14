@@ -1,0 +1,134 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../core/l10n.dart';
+import '../core/providers.dart';
+import '../core/ui/tokens.dart';
+import '../features/approvals/ui/approvals_screen.dart';
+import '../features/auth/ui/login_screen.dart';
+import '../features/home/ui/home_screen.dart';
+import '../features/placeholder/placeholder_screen.dart';
+import '../features/shell/ui/app_shell.dart';
+import '../features/shell/ui/more_screen.dart';
+
+final routerProvider = Provider<GoRouter>((ref) {
+  final refresh = ValueNotifier<int>(0);
+  ref.listen(authControllerProvider, (_, _) => refresh.value++);
+  ref.onDispose(refresh.dispose);
+
+  return GoRouter(
+    initialLocation: '/splash',
+    refreshListenable: refresh,
+    redirect: (context, state) {
+      final auth = ref.read(authControllerProvider);
+      final location = state.matchedLocation;
+
+      if (auth.isLoading && !auth.hasValue) {
+        return location == '/splash' ? null : '/splash';
+      }
+      final signedIn = auth.value != null;
+      if (!signedIn) return location == '/login' ? null : '/login';
+      if (location == '/login' || location == '/splash') return '/today';
+      return null;
+    },
+    routes: [
+      GoRoute(
+        path: '/splash',
+        builder: (context, state) => const _SplashScreen(),
+      ),
+      GoRoute(
+        path: '/login',
+        builder: (context, state) => const LoginScreen(),
+      ),
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) =>
+            AppShell(navigationShell: navigationShell),
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/today',
+                builder: (context, state) => const HomeScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/approvals',
+                builder: (context, state) => const ApprovalsScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/reports',
+                builder: (context, state) => PlaceholderScreen(
+                  title: context.l10n.tabReports,
+                  icon: Icons.insert_chart_outlined,
+                  description: 'المبيعات والأصناف والموظفين وساعات الذروة.',
+                ),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/menu',
+                builder: (context, state) => PlaceholderScreen(
+                  title: context.l10n.tabMenu,
+                  icon: Icons.restaurant_menu_outlined,
+                  description: 'تعديل الأسعار وإتاحة الأصناف على كل الأجهزة.',
+                ),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/more',
+                builder: (context, state) => const MoreScreen(),
+              ),
+            ],
+          ),
+        ],
+      ),
+    ],
+  );
+});
+
+class _SplashScreen extends StatelessWidget {
+  const _SplashScreen();
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return Scaffold(
+      body: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 64,
+              height: 64,
+              decoration: BoxDecoration(
+                gradient: AppPalette.heroGradient,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: const Icon(Icons.storefront_rounded,
+                  color: Colors.white, size: 32),
+            ),
+            const SizedBox(height: 14),
+            SizedBox(
+              width: 22,
+              height: 22,
+              child: CircularProgressIndicator(strokeWidth: 2, color: p.brand),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

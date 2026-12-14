@@ -1,0 +1,243 @@
+{
+  "@@locale": "en",
+  "appName": "iCodet Owner",
+  "brandName": "iCodet",
+  "loginTitle": "Sign in",
+  "loginSubtitle": "With your iCodet POS restaurant account",
+  "identifierLabel": "Mobile number or email",
+  "identifierHint": "01xxxxxxxxx or name@example.com",
+  "passwordLabel": "Password",
+  "loginAction": "Sign in",
+  "loginDemo": "Try with demo data",
+  "errInvalidCredentials": "Wrong sign-in details",
+  "errNetwork": "No internet connection",
+  "errGeneric": "Something went wrong. Try again",
+  "errIdentifierRequired": "Enter your mobile number or email",
+  "errPasswordRequired": "Enter your password",
+  "greetingMorning": "Good morning, {name}",
+  "@greetingMorning": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "greetingAfternoon": "Good afternoon, {name}",
+  "@greetingAfternoon": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "greetingEvening": "Good evening, {name}",
+  "@greetingEvening": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tabToday": "Today",
+  "tabApprovals": "Approvals",
+  "tabReports": "Reports",
+  "tabMenu": "Menu",
+  "tabMore": "More",
+  "allBranches": "All branches",
+  "liveSales": "Today's sales · live",
+  "deltaVsYesterday": "{pct}% vs yesterday",
+  "@deltaVsYesterday": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "forecastEndOfDay": "Expected close {amount}",
+  "@forecastEndOfDay": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "statOrders": "Orders",
+  "statAvgTicket": "Avg ticket",
+  "statBusyTables": "Busy tables",
+  "currency": "EGP",
+  "alertPendingApprovals": "{count} requests waiting for you",
+  "@alertPendingApprovals": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "alertPendingSub": "The cashier is waiting · nearest ends in {time}",
+  "@alertPendingSub": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "alertFraud": "{count} fraud alerts need review",
+  "@alertFraud": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "alertShortage": "Shortage {amount} in {branch} drawer",
+  "@alertShortage": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "branch": {
+        "type": "String"
+      }
+    }
+  },
+  "alertShortageSub": "{cashier}'s shift",
+  "@alertShortageSub": {
+    "placeholders": {
+      "cashier": {
+        "type": "String"
+      }
+    }
+  },
+  "alertStockLow": "{count} items will run out soon",
+  "@alertStockLow": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "alertDevicesPending": "{count} new device waiting for approval",
+  "@alertDevicesPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "alertDeviceOffline": "{branch} device is offline",
+  "@alertDeviceOffline": {
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      }
+    }
+  },
+  "alertDeviceOfflineSub": "Last sync {time}",
+  "@alertDeviceOfflineSub": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "branchesNow": "Branches now",
+  "branchesNowHint": "Tap a branch",
+  "updatedAgo": "Updated {time} ago",
+  "@updatedAgo": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "updatedNow": "Updated just now",
+  "timeSeconds": "{n}s",
+  "@timeSeconds": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "timeMinutes": "{n}m",
+  "@timeMinutes": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "timeHours": "{n}h",
+  "@timeHours": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "timeDays": "{n}d",
+  "@timeDays": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "mockDataBadge": "Demo data",
+  "retry": "Retry",
+  "comingSoon": "Coming soon",
+  "emptyApprovals": "No requests",
+  "signedOut": "Signed out",
+  "notifications": "Notifications",
+  "switchBranch": "Choose branch",
+  "cancel": "Cancel",
+  "offlineBanner": "No connection · showing last saved data",
+  "todayLoadFailed": "Could not load today",
+  "approvalsWaiting": "{count} waiting",
+  "@approvalsWaiting": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "approvalsNone": "No requests",
+  "approvalsSubtitle": "The cashier is waiting. A request expires on its own.",
+  "actionApprove": "Approve",
+  "actionReject": "Reject",
+  "toastApproved": "Approved and the cashier was told",
+  "toastRejected": "Rejected and the cashier was told",
+  "toastAlreadyDecided": "This request was already answered",
+  "toastExpired": "The request timed out",
+  "toastFailed": "Could not send the answer",
+  "decidedToday": "Today's decisions",
+  "statusApproved": "Approved",
+  "statusRejected": "Rejected",
+  "statusExpired": "Timed out",
+  "statusPending": "Waiting",
+  "approvalsEmptyTitle": "All clear",
+  "approvalsEmptySub": "You will get a notification when a cashier asks.",
+  "typeDiscount": "Discount above the limit",
+  "typeCancelPaid": "Cancel a paid order",
+  "typeRefund": "Refund",
+  "typeOther": "Approval request",
+  "confirmBiometricTitle": "Confirm request",
+  "confirmBiometricBody": "Large requests are confirmed with biometrics. Biometric confirmation lands in a coming update, so this is a temporary manual confirm.",
+  "confirmAction": "Confirm",
+  "minutesShort": "{n} min",
+  "@minutesShort": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "secondsShort": "{n}s",
+  "@secondsShort": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  }
+}

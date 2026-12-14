@@ -1,0 +1,243 @@
+{
+  "@@locale": "ar",
+  "appName": "iCodet Owner",
+  "brandName": "iCodet",
+  "loginTitle": "تسجيل الدخول",
+  "loginSubtitle": "بحساب المطعم على iCodet POS",
+  "identifierLabel": "رقم الموبايل أو البريد الإلكتروني",
+  "identifierHint": "01xxxxxxxxx أو name@example.com",
+  "passwordLabel": "كلمة المرور",
+  "loginAction": "دخول",
+  "loginDemo": "تجربة ببيانات تجريبية",
+  "errInvalidCredentials": "بيانات الدخول غير صحيحة",
+  "errNetwork": "لا يوجد اتصال بالإنترنت",
+  "errGeneric": "حدث خطأ. حاول مرة أخرى",
+  "errIdentifierRequired": "أدخل رقم الموبايل أو البريد الإلكتروني",
+  "errPasswordRequired": "أدخل كلمة المرور",
+  "greetingMorning": "صباح الخير، {name}",
+  "@greetingMorning": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "greetingAfternoon": "مساء الخير، {name}",
+  "@greetingAfternoon": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "greetingEvening": "مساء الخير، {name}",
+  "@greetingEvening": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tabToday": "اليوم",
+  "tabApprovals": "الموافقات",
+  "tabReports": "التقارير",
+  "tabMenu": "المنيو",
+  "tabMore": "المزيد",
+  "allBranches": "كل الفروع",
+  "liveSales": "مبيعات اليوم · مباشر",
+  "deltaVsYesterday": "{pct}% عن أمس",
+  "@deltaVsYesterday": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "forecastEndOfDay": "متوقع تقفل على {amount}",
+  "@forecastEndOfDay": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "statOrders": "الطلبات",
+  "statAvgTicket": "متوسط الفاتورة",
+  "statBusyTables": "طاولات مشغولة",
+  "currency": "ج.م",
+  "alertPendingApprovals": "{count} طلبات بانتظار ردك",
+  "@alertPendingApprovals": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "alertPendingSub": "الكاشير ينتظر · أقربها تنتهي بعد {time}",
+  "@alertPendingSub": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "alertFraud": "{count} تنبيه تلاعب بحاجة لمراجعة",
+  "@alertFraud": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "alertShortage": "عجز {amount} في خزنة {branch}",
+  "@alertShortage": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "branch": {
+        "type": "String"
+      }
+    }
+  },
+  "alertShortageSub": "شيفت {cashier}",
+  "@alertShortageSub": {
+    "placeholders": {
+      "cashier": {
+        "type": "String"
+      }
+    }
+  },
+  "alertStockLow": "{count} أصناف في المخزن ستنتهي قريبًا",
+  "@alertStockLow": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "alertDevicesPending": "{count} جهاز جديد بانتظار موافقتك",
+  "@alertDevicesPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "alertDeviceOffline": "جهاز {branch} غير متصل",
+  "@alertDeviceOffline": {
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      }
+    }
+  },
+  "alertDeviceOfflineSub": "آخر مزامنة {time}",
+  "@alertDeviceOfflineSub": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "branchesNow": "الفروع الآن",
+  "branchesNowHint": "اضغط على فرع",
+  "updatedAgo": "آخر تحديث منذ {time}",
+  "@updatedAgo": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "updatedNow": "تم التحديث الآن",
+  "timeSeconds": "{n} ثانية",
+  "@timeSeconds": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "timeMinutes": "{n} دقيقة",
+  "@timeMinutes": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "timeHours": "{n} ساعة",
+  "@timeHours": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "timeDays": "{n} يوم",
+  "@timeDays": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "mockDataBadge": "بيانات تجريبية",
+  "retry": "إعادة المحاولة",
+  "comingSoon": "قريبًا",
+  "emptyApprovals": "لا توجد طلبات",
+  "signedOut": "تم تسجيل الخروج",
+  "notifications": "الإشعارات",
+  "switchBranch": "اختر الفرع",
+  "cancel": "إلغاء",
+  "offlineBanner": "لا يوجد اتصال · تُعرض آخر بيانات محفوظة",
+  "todayLoadFailed": "تعذّر تحميل بيانات اليوم",
+  "approvalsWaiting": "{count} في الانتظار",
+  "@approvalsWaiting": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "approvalsNone": "لا توجد طلبات",
+  "approvalsSubtitle": "الكاشير ينتظر ردك. الطلب يُلغى تلقائيًا بعد انتهاء المهلة.",
+  "actionApprove": "موافقة",
+  "actionReject": "رفض",
+  "toastApproved": "تمت الموافقة وأُبلغ الكاشير",
+  "toastRejected": "تم الرفض وأُبلغ الكاشير",
+  "toastAlreadyDecided": "تم الرد على الطلب مسبقًا",
+  "toastExpired": "انتهت مهلة الطلب",
+  "toastFailed": "تعذر إرسال الرد",
+  "decidedToday": "قرارات اليوم",
+  "statusApproved": "وافقت",
+  "statusRejected": "رفضت",
+  "statusExpired": "انتهت المهلة",
+  "statusPending": "بانتظار الرد",
+  "approvalsEmptyTitle": "كل شيء على ما يرام",
+  "approvalsEmptySub": "عندما يطلب الكاشير موافقة سيصلك إشعار.",
+  "typeDiscount": "خصم أكبر من الحد",
+  "typeCancelPaid": "إلغاء طلب مدفوع",
+  "typeRefund": "استرجاع",
+  "typeOther": "طلب موافقة",
+  "confirmBiometricTitle": "تأكيد الطلب",
+  "confirmBiometricBody": "الطلبات الكبيرة تُؤكَّد بالبصمة. تأكيد البصمة سيُضاف في تحديث قادم، وهذه الخطوة تأكيد يدوي مؤقت.",
+  "confirmAction": "تأكيد",
+  "minutesShort": "{n} دقيقة",
+  "@minutesShort": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "secondsShort": "{n} ثانية",
+  "@secondsShort": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  }
+}
