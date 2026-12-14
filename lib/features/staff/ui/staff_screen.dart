@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n.dart';
 import '../../../core/providers.dart';
+import 'package:owner/api/models/session.dart';
+import 'package:owner/features/home/controllers/branches_controller.dart';
 import '../../../core/ui/tokens.dart';
 import '../../../core/ui/widgets.dart';
 import '../controllers/staff_controller.dart';
@@ -129,8 +131,9 @@ class _StaffScreenState extends ConsumerState<StaffScreen> {
   Future<void> _add() async {
     final l10n = context.l10n;
     final p = context.palette;
-    final session = ref.read(sessionProvider);
-    final branches = session?.branches ?? const [];
+    // The add sheet used to send branch 0 when the session carried no branches,
+    // so the server rejected the new staff member and the sheet just failed.
+    var branches = ref.read(sessionProvider)?.branches ?? const <Branch>[];
     final controller = ref.read(staffControllerProvider.notifier);
 
     List<StaffRole> roles;
@@ -140,9 +143,22 @@ class _StaffScreenState extends ConsumerState<StaffScreen> {
       if (mounted) AppToast.show(context, l10n.toastFailed);
       return;
     }
-    if (!mounted || roles.isEmpty) {
-      if (mounted) AppToast.show(context, l10n.toastFailed);
+    if (!mounted) return;
+    if (roles.isEmpty) {
+      AppToast.show(context, 'مفيش أدوار متاحة للحساب ده');
       return;
+    }
+    if (branches.isEmpty) {
+      try {
+        branches = await ref.read(branchesProvider.future);
+      } on Object {
+        branches = const <Branch>[];
+      }
+      if (!mounted) return;
+      if (branches.isEmpty) {
+        AppToast.show(context, 'مفيش فروع متاحة للحساب ده');
+        return;
+      }
     }
 
     final nameController = TextEditingController();
