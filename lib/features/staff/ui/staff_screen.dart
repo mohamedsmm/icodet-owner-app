@@ -8,8 +8,8 @@ import '../../../core/providers.dart';
 import '../../../core/ui/tokens.dart';
 import '../../../core/ui/widgets.dart';
 import '../controllers/staff_controller.dart';
-import '../data/staff_repository.dart';
-import '../domain/staff_member.dart';
+import 'package:owner/api/staff_api.dart';
+import 'package:owner/api/models/staff_member.dart';
 
 class StaffScreen extends ConsumerStatefulWidget {
   const StaffScreen({super.key});
@@ -337,7 +337,7 @@ class _StaffScreenState extends ConsumerState<StaffScreen> {
                         border: Border.all(color: p.line),
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: Icon(Icons.arrow_forward, size: 19, color: p.t1),
+                      child: Icon(Icons.arrow_forward, size: 19, color: p.t1, textDirection: TextDirection.ltr),
                     ),
                   ),
                   Expanded(
@@ -379,10 +379,10 @@ class _StaffScreenState extends ConsumerState<StaffScreen> {
               ...switch (async) {
                 AsyncData(:final value) => _list(context, value),
                 AsyncError() => [
-                    EmptyState(
-                      icon: Icons.cloud_off_rounded,
-                      title: l10n.toastFailed,
-                      color: p.bad,
+                    AppErrorCard(
+                      title: l10n.staffLoadFailed,
+                      retryLabel: l10n.retry,
+                      onRetry: () => ref.read(staffControllerProvider.notifier).refresh(),
                     )
                   ],
                 _ => [

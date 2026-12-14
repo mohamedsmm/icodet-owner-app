@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n.dart';
 import '../../../core/providers.dart';
-import '../../../core/ui/app_settings.dart';
 import '../../../core/ui/tokens.dart';
 import '../../../core/ui/widgets.dart';
 
@@ -16,7 +15,6 @@ class MoreScreen extends ConsumerWidget {
     final l10n = context.l10n;
     final p = context.palette;
     final session = ref.watch(sessionProvider);
-    final settings = ref.watch(appSettingsProvider);
     final branches = session?.branches.length ?? 0;
 
     return Scaffold(
@@ -94,9 +92,14 @@ class MoreScreen extends ConsumerWidget {
                     onTap: () => context.go('/more/devices'),
                   ),
                   ListRow(
+                    icon: Icons.phone_in_talk_outlined,
+                    title: 'المكالمات',
+                    onTap: () => context.go('/more/calls'),
+                  ),
+                  ListRow(
                     icon: Icons.notifications_none_rounded,
                     title: 'الإشعارات',
-                    onTap: () => _soon(context),
+                    onTap: () => context.go('/more/alerts'),
                   ),
                   ListRow(
                     icon: Icons.settings_outlined,
@@ -107,33 +110,6 @@ class MoreScreen extends ConsumerWidget {
                     icon: Icons.workspace_premium_outlined,
                     title: 'الاشتراك',
                     onTap: () => context.go('/more/license'),
-                  ),
-                ],
-              ),
-            ),
-            AppCard(
-              margin: const EdgeInsets.only(top: AppSizes.cardGap),
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              child: Column(
-                children: [
-                  _ToggleRow(
-                    title: 'الوضع الليلي',
-                    value: settings.darkMode,
-                    onChanged: (v) =>
-                        ref.read(appSettingsProvider.notifier).setDarkMode(v),
-                  ),
-                  _ToggleRow(
-                    title: 'الخط الأكبر',
-                    value: settings.largeFont,
-                    onChanged: (v) =>
-                        ref.read(appSettingsProvider.notifier).setLargeFont(v),
-                  ),
-                  _ToggleRow(
-                    title: 'الإنجليزية',
-                    value: !settings.isArabic,
-                    onChanged: (v) => ref
-                        .read(appSettingsProvider.notifier)
-                        .setLanguage(v ? 'en' : 'ar'),
                   ),
                 ],
               ),
@@ -184,32 +160,4 @@ class MoreScreen extends ConsumerWidget {
     return '${parts.first.characters.first}${parts[1].characters.first}';
   }
 
-  void _soon(BuildContext context) {
-    AppToast.show(context, context.l10n.comingSoon);
-  }
-}
-
-class _ToggleRow extends StatelessWidget {
-  const _ToggleRow({
-    required this.title,
-    required this.value,
-    required this.onChanged,
-  });
-
-  final String title;
-  final bool value;
-  final ValueChanged<bool> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 10),
-      child: Row(
-        children: [
-          Expanded(child: Text(title, style: context.texts.titleMedium)),
-          AppSwitch(value: value, onChanged: onChanged),
-        ],
-      ),
-    );
-  }
 }

@@ -4,15 +4,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/auth/session.dart';
-import '../../../core/api/api_error.dart';
+import 'package:owner/api/models/session.dart';
+import 'package:owner/api/api_error.dart';
+import 'package:owner/api/result.dart';
 import '../../../core/l10n.dart';
 import '../../../core/money.dart';
 import '../../../core/providers.dart';
 import '../../../core/ui/tokens.dart';
 import '../../../core/ui/widgets.dart';
 import '../controllers/overview_controller.dart';
-import '../domain/overview.dart';
+import '../data/widget_refresh.dart';
+import 'package:owner/api/models/overview.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -91,6 +93,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   List<Widget> _content(BuildContext context, OverviewState state) {
     final l10n = context.l10n;
     final overview = state.overview;
+    // Keep the home-screen widget on the same numbers this screen shows.
+    refreshOwnerWidget(
+      overview: overview,
+      branch: state.mocked
+          ? l10n.mockDataBadge
+          : ref.read(sessionProvider)?.restaurantName ?? '',
+    );
     final alerts = overview.alerts;
     final p = context.palette;
 
@@ -130,7 +139,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             Expanded(
               child: StatTile(
                 label: l10n.statBusyTables,
-                value: '${overview.tablesBusy}/${overview.tablesTotal}',
+                value: l10n.statBusyTablesValue(
+                    overview.tablesBusy, overview.tablesTotal),
               ),
             ),
           ],
@@ -218,9 +228,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Widget _errorCard(BuildContext context, Object error) {
     final l10n = context.l10n;
     final p = context.palette;
-    final message = error is ApiError
-        ? (error.isNetwork || error.isTimeout ? l10n.errNetwork : l10n.errGeneric)
-        : null;
+    final message = switch (error) {
+      ApiMessage(:final message) => message,
+      ApiError() =>
+        error.isNetwork || error.isTimeout ? l10n.errNetwork : l10n.errGeneric,
+      _ => null,
+    };
     return AppCard(
       margin: const EdgeInsets.only(top: 16),
       child: Column(
@@ -336,8 +349,8 @@ class _Header extends ConsumerWidget {
                 .select(result == -1 ? null : result);
           },
           child: Container(
-            height: 34,
-            padding: const EdgeInsets.symmetric(horizontal: 10),
+            height: 40,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
             decoration: BoxDecoration(
               color: p.soft,
               borderRadius: BorderRadius.circular(999),

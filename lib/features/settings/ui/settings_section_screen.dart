@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -6,7 +7,7 @@ import '../../../core/l10n.dart';
 import '../../../core/providers.dart';
 import '../../../core/ui/tokens.dart';
 import '../../../core/ui/widgets.dart';
-import '../data/settings_repository.dart';
+import 'package:owner/api/settings_api.dart';
 
 /// One owner settings section: approvals, cash, notifications or security.
 /// The draft is edited locally and saved with the single save button.
@@ -58,7 +59,7 @@ class _SettingsSectionScreenState extends ConsumerState<SettingsSectionScreen> {
     try {
       // Wait for the session, then read the repository so it carries the token.
       await ref.read(authControllerProvider.future);
-      final repo = ref.read(settingsRepositoryProvider);
+      final repo = ref.read(settingsApiProvider);
       final data = await repo.load(widget.section);
       final sessions =
           widget.section == 'security' ? await repo.sessions() : const <Map<String, dynamic>>[];
@@ -82,10 +83,11 @@ class _SettingsSectionScreenState extends ConsumerState<SettingsSectionScreen> {
   Future<void> _save() async {
     final draft = _draft;
     if (draft == null) return;
+    await HapticFeedback.lightImpact();
     setState(() => _busy = true);
     try {
       await ref
-          .read(settingsRepositoryProvider)
+          .read(settingsApiProvider)
           .save(widget.section, Map<String, dynamic>.from(draft));
       if (!mounted) return;
       setState(() => _saved = Map<String, dynamic>.from(draft));
@@ -159,7 +161,7 @@ class _SettingsSectionScreenState extends ConsumerState<SettingsSectionScreen> {
                         border: Border.all(color: p.line),
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: Icon(Icons.arrow_forward, size: 19, color: p.t1),
+                      child: Icon(Icons.arrow_forward, size: 19, color: p.t1, textDirection: TextDirection.ltr),
                     ),
                   ),
                   Expanded(
@@ -173,10 +175,10 @@ class _SettingsSectionScreenState extends ConsumerState<SettingsSectionScreen> {
                   child: SkeletonBox(height: 220),
                 )
               else if (_error != null)
-                EmptyState(
-                  icon: Icons.cloud_off_rounded,
+                AppErrorCard(
                   title: _error!,
-                  color: p.bad,
+                  retryLabel: l10n.retry,
+                  onRetry: _load,
                 )
               else if (draft != null) ...[
                 ..._rows(context, draft),
@@ -391,7 +393,7 @@ class _SettingsSectionScreenState extends ConsumerState<SettingsSectionScreen> {
                             onPressed: () async {
                               try {
                                 await ref
-                                    .read(settingsRepositoryProvider)
+                                    .read(settingsApiProvider)
                                     .revokeSession(asString(session['id']));
                                 await _load();
                               } on Object {

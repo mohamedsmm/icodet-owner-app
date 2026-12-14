@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Widget palette: the tinted design, light. -->
+    <color name="widget_bg">#E0F2F3</color>
+    <color name="widget_ink">#065F69</color>
+    <color name="widget_muted">#51696F</color>
+    <color name="widget_brand">#087E8B</color>
+    <color name="widget_chip_up_bg">#DCFCE7</color>
+    <color name="widget_chip_up_text">#166534</color>
+    <color name="widget_chip_down_bg">#FEE2E2</color>
+    <color name="widget_chip_down_text">#991B1B</color>
+</resources>

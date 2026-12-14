@@ -2,14 +2,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/api/api_error.dart';
+import 'package:owner/api/api_error.dart';
+import 'package:owner/api/result.dart';
 import '../../../core/l10n.dart';
 import '../../../core/providers.dart';
 import '../../../core/money.dart';
 import '../../../core/ui/tokens.dart';
 import '../../../core/ui/widgets.dart';
-import '../data/shifts_repository.dart';
-import '../domain/shift_session.dart';
+import 'package:owner/api/shifts_api.dart';
+import 'package:owner/api/models/shift_session.dart';
 
 class ShiftDetailScreen extends ConsumerStatefulWidget {
   const ShiftDetailScreen({super.key, required this.id});
@@ -33,7 +34,7 @@ class _ShiftDetailScreenState extends ConsumerState<ShiftDetailScreen> {
   Future<ShiftSession> _load() async {
     // Wait for the session so the request carries the owner token.
     await ref.read(authControllerProvider.future);
-    final result = await ref.read(shiftsRepositoryProvider).detail(widget.id);
+    final result = (await ref.read(shiftsApiProvider).detail(widget.id)).unwrap();
     return result.shift;
   }
 
@@ -54,7 +55,7 @@ class _ShiftDetailScreenState extends ConsumerState<ShiftDetailScreen> {
     if (!confirmed || !mounted) return;
     setState(() => _busy = true);
     try {
-      await ref.read(shiftsRepositoryProvider).approve(widget.id);
+      (await ref.read(shiftsApiProvider).approve(widget.id)).unwrap();
       if (!mounted) return;
       AppToast.show(context, l10n.toastShiftApproved);
       _reload();
@@ -69,7 +70,7 @@ class _ShiftDetailScreenState extends ConsumerState<ShiftDetailScreen> {
     final l10n = context.l10n;
     setState(() => _busy = true);
     try {
-      await ref.read(shiftsRepositoryProvider).requestExplanation(widget.id);
+      (await ref.read(shiftsApiProvider).requestExplanation(widget.id)).unwrap();
       if (mounted) AppToast.show(context, l10n.toastExplanationSent);
     } on ApiError {
       if (mounted) AppToast.show(context, l10n.toastFailed);
@@ -91,7 +92,7 @@ class _ShiftDetailScreenState extends ConsumerState<ShiftDetailScreen> {
     if (!confirmed || !mounted) return;
     setState(() => _busy = true);
     try {
-      await ref.read(shiftsRepositoryProvider).requestClose(widget.id);
+      (await ref.read(shiftsApiProvider).requestClose(widget.id)).unwrap();
       if (mounted) AppToast.show(context, l10n.toastCloseRequested);
     } on ApiError {
       if (mounted) AppToast.show(context, l10n.toastFailed);
@@ -128,7 +129,7 @@ class _ShiftDetailScreenState extends ConsumerState<ShiftDetailScreen> {
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child:
-                            Icon(Icons.arrow_forward, size: 19, color: p.t1),
+                            Icon(Icons.arrow_forward, size: 19, color: p.t1, textDirection: TextDirection.ltr),
                       ),
                     ),
                     Expanded(
@@ -140,10 +141,10 @@ class _ShiftDetailScreenState extends ConsumerState<ShiftDetailScreen> {
                   ],
                 ),
                 if (snapshot.hasError)
-                  EmptyState(
-                    icon: Icons.cloud_off_rounded,
-                    title: l10n.toastFailed,
-                    color: p.bad,
+                  AppErrorCard(
+                    title: l10n.shiftsLoadFailed,
+                    retryLabel: l10n.retry,
+                    onRetry: () => setState(() {}),
                   )
                 else if (shift == null)
                   const Padding(

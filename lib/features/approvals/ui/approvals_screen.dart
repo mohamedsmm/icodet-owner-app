@@ -1,16 +1,19 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart' show HapticFeedback;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:owner/api/api_error.dart';
 import '../../../core/biometrics.dart';
 import '../../../core/l10n.dart';
 import '../../../core/providers.dart';
-import '../../settings/data/settings_repository.dart';
+import 'package:owner/api/settings_api.dart';
 import '../../../core/ui/tokens.dart';
 import '../../../core/ui/widgets.dart';
 import '../controllers/approvals_controller.dart';
-import '../domain/approval_request.dart';
+import 'package:owner/api/models/approval_request.dart';
 
 class ApprovalsScreen extends ConsumerStatefulWidget {
   const ApprovalsScreen({super.key});
@@ -21,6 +24,9 @@ class ApprovalsScreen extends ConsumerStatefulWidget {
 
 class _ApprovalsScreenState extends ConsumerState<ApprovalsScreen> {
   Timer? _poll;
+
+  /// Requests already being decided, so a double tap cannot send twice.
+  final Set<String> _deciding = {};
 
   /// The owner's `biometric_for_big` setting. Defaults to on (fail closed)
   /// until the setting loads.
@@ -38,7 +44,7 @@ class _ApprovalsScreenState extends ConsumerState<ApprovalsScreen> {
   Future<void> _loadBiometricSetting() async {
     try {
       await ref.read(authControllerProvider.future);
-      final data = await ref.read(settingsRepositoryProvider).load('approvals');
+      final data = await ref.read(settingsApiProvider).load('approvals');
       if (!mounted) return;
       setState(() => _biometricForBig = asBool(data['biometric_for_big'], fallback: true));
     } on Object catch (error) {
@@ -53,7 +59,21 @@ class _ApprovalsScreenState extends ConsumerState<ApprovalsScreen> {
   }
 
   Future<void> _decide(ApprovalRequest request, {required bool approve}) async {
+    if (_deciding.contains(request.uuid)) return;
     final l10n = context.l10n;
+    setState(() => _deciding.add(request.uuid));
+    try {
+      await _runDecision(request, approve: approve, l10n: l10n);
+    } finally {
+      if (mounted) setState(() => _deciding.remove(request.uuid));
+    }
+  }
+
+  Future<void> _runDecision(
+    ApprovalRequest request, {
+    required bool approve,
+    required AppL10n l10n,
+  }) async {
     var biometric = false;
     if (request.needsBiometric && _biometricForBig) {
       // Ask the device first; fall back to a plain confirmation only when the
@@ -78,6 +98,7 @@ class _ApprovalsScreenState extends ConsumerState<ApprovalsScreen> {
           biometric = true;
       }
     }
+    await HapticFeedback.lightImpact();
     final result = await ref
         .read(approvalsControllerProvider.notifier)
         .decide(request, approve: approve, biometricConfirmed: biometric);
@@ -133,12 +154,8 @@ class _ApprovalsScreenState extends ConsumerState<ApprovalsScreen> {
               Text(l10n.approvalsSubtitle, style: context.texts.bodySmall),
               ...switch (async) {
                 AsyncData(:final value) => _body(context, value),
-                AsyncError() => [
-                    EmptyState(
-                      icon: Icons.cloud_off_rounded,
-                      title: l10n.toastFailed,
-                      color: p.bad,
-                    )
+                AsyncError(:final error) => [
+                    _errorCard(context, error),
                   ],
                 _ => [
                     const Padding(
@@ -154,6 +171,38 @@ class _ApprovalsScreenState extends ConsumerState<ApprovalsScreen> {
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _errorCard(BuildContext context, Object error) {
+    final l10n = context.l10n;
+    final p = context.palette;
+    final message = error is ApiError
+        ? (error.isNetwork || error.isTimeout ? l10n.errNetwork : l10n.errGeneric)
+        : null;
+    return AppCard(
+      margin: const EdgeInsets.only(top: 16),
+      child: Column(
+        children: [
+          Icon(Icons.cloud_off_rounded, size: 40, color: p.bad),
+          const SizedBox(height: 8),
+          Text(l10n.approvalsLoadFailed, style: context.texts.titleMedium),
+          if (message != null) ...[
+            const SizedBox(height: 2),
+            Text(message, style: context.texts.bodySmall),
+          ],
+          const SizedBox(height: 12),
+          SizedBox(
+            height: AppSizes.heightButton,
+            child: FilledButton(
+              onPressed: () =>
+                  ref.read(approvalsControllerProvider.notifier).refresh(),
+              style: FilledButton.styleFrom(backgroundColor: p.brand),
+              child: Text(l10n.retry),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -260,7 +309,7 @@ class _ApprovalCard extends StatelessWidget {
     final (label, icon, bg, fg) = switch (request.type) {
       ApprovalRequestType.discount => (
           l10n.typeDiscount,
-          Icons.percent_rounded,
+          Icons.local_offer_outlined,
           p.warnBg,
           p.warnText
         ),

@@ -1,9 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/api/api_error.dart';
+import 'package:owner/api/api_error.dart';
+import 'package:owner/api/result.dart';
 import '../../../core/providers.dart';
-import '../data/shifts_repository.dart';
-import '../domain/shift_session.dart';
+import 'package:owner/api/shifts_api.dart';
+import 'package:owner/api/models/shift_session.dart';
 
 class ShiftsState {
   const ShiftsState({
@@ -33,9 +34,10 @@ class ShiftsController extends AsyncNotifier<ShiftsState> {
     if (session == null) {
       throw const ApiError(message: 'not_signed_in', status: 401);
     }
-    final result = await ref
-        .read(shiftsRepositoryProvider)
-        .list(branchId: ref.watch(selectedBranchProvider));
+    final result = (await ref
+            .read(shiftsApiProvider)
+            .list(branchId: ref.watch(selectedBranchProvider)))
+        .unwrap();
     return ShiftsState(
       shifts: result.shifts,
       mocked: result.mocked,

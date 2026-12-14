@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/api/api_error.dart';
+import 'package:owner/api/api_error.dart';
 import '../../../core/providers.dart';
-import '../data/reports_repository.dart';
-import '../domain/sales_report.dart';
+import 'package:owner/api/reports_api.dart';
+import 'package:owner/api/models/sales_report.dart';
 import 'sales_report_controller.dart';
 
 /// Which reports section is open: sales | items | staff | hours.
@@ -72,7 +72,7 @@ class ItemsReportController extends AsyncNotifier<ItemsState> {
     if (session == null) {
       throw const ApiError(message: 'not_signed_in', status: 401);
     }
-    final result = await ref.read(reportsRepositoryProvider).items(
+    final result = await ref.read(reportsApiProvider).items(
           period: ref.watch(selectedPeriodProvider),
           branchId: ref.watch(selectedBranchProvider),
         );
@@ -81,6 +81,12 @@ class ItemsReportController extends AsyncNotifier<ItemsState> {
       mocked: result.mocked,
       fetchedAt: DateTime.now(),
     );
+  }
+
+  /// Re-runs the query for the current period and branch.
+  Future<void> refresh() async {
+    ref.invalidateSelf();
+    await future;
   }
 }
 
@@ -91,7 +97,7 @@ class StaffReportController extends AsyncNotifier<StaffState> {
     if (session == null) {
       throw const ApiError(message: 'not_signed_in', status: 401);
     }
-    final result = await ref.read(reportsRepositoryProvider).staff(
+    final result = await ref.read(reportsApiProvider).staff(
           period: ref.watch(selectedPeriodProvider),
           branchId: ref.watch(selectedBranchProvider),
         );
@@ -100,6 +106,12 @@ class StaffReportController extends AsyncNotifier<StaffState> {
       mocked: result.mocked,
       fetchedAt: DateTime.now(),
     );
+  }
+
+  /// Re-runs the query for the current period and branch.
+  Future<void> refresh() async {
+    ref.invalidateSelf();
+    await future;
   }
 }
 
@@ -110,7 +122,7 @@ class HoursReportController extends AsyncNotifier<HoursState> {
     if (session == null) {
       throw const ApiError(message: 'not_signed_in', status: 401);
     }
-    final result = await ref.read(reportsRepositoryProvider).hours(
+    final result = await ref.read(reportsApiProvider).hours(
           period: ref.watch(selectedPeriodProvider),
           branchId: ref.watch(selectedBranchProvider),
         );
@@ -119,5 +131,11 @@ class HoursReportController extends AsyncNotifier<HoursState> {
       mocked: result.mocked,
       fetchedAt: DateTime.now(),
     );
+  }
+
+  /// Re-runs the query for the current period and branch.
+  Future<void> refresh() async {
+    ref.invalidateSelf();
+    await future;
   }
 }

@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../features/auth/data/auth_repository.dart';
-import '../api/api_error.dart';
+import 'package:owner/api/auth_api.dart';
+import 'package:owner/api/api_error.dart';
 import '../providers.dart';
-import 'session.dart';
+import 'package:owner/api/models/session.dart';
 
 /// Owns sign-in, sign-out and the restored session.
 class AuthController extends AsyncNotifier<Session?> {
@@ -22,7 +22,7 @@ class AuthController extends AsyncNotifier<Session?> {
     required String identifier,
     required String password,
   }) async {
-    final session = await ref.read(authRepositoryProvider).login(
+    final session = await ref.read(authApiProvider).login(
           identifier: identifier,
           password: password,
         );
@@ -30,7 +30,7 @@ class AuthController extends AsyncNotifier<Session?> {
   }
 
   Future<void> loginDemo() async {
-    final session = ref.read(authRepositoryProvider).demoSession();
+    final session = ref.read(authApiProvider).demoSession();
     await _persist(session);
   }
 
@@ -53,7 +53,7 @@ class AuthController extends AsyncNotifier<Session?> {
     final current = state.value;
     if (current == null || current.isDemo) return;
     try {
-      final fresh = await ref.read(authRepositoryProvider).profile(current);
+      final fresh = await ref.read(authApiProvider).profile(current);
       await _persist(fresh);
     } on ApiError {
       // Keep the stored profile.

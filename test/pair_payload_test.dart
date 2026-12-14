@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:owner/features/devices/domain/pair_payload.dart';
+import 'package:owner/api/models/pair_payload.dart';
 
 void main() {
   test('accepts a real pairing code', () {

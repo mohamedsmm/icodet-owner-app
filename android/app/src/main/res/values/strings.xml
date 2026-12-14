@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">مبيعات اليوم</string>
+    <string name="widget_sales_label">صافي مبيعات اليوم</string>
+    <string name="widget_branch_placeholder">مطعمي</string>
+    <string name="widget_empty">—</string>
+    <string name="widget_orders">%1$s طلب</string>
+    <string name="widget_sales_label_stale">مبيعات آخر تحديث</string>
+    <string name="widget_updated">آخر تحديث %1$s</string>
+    <string name="widget_updated_stale">بيانات الساعة %1$s</string>
+    <string name="widget_ring_description">نسبة اليوم من متوسط الأسبوع</string>
+    <string name="widget_spark_description">مبيعات آخر سبعة أيام</string>
+    <string name="widget_delta_up">+%1$d%%</string>
+    <string name="widget_delta_down">%1$d%%</string>
+</resources>

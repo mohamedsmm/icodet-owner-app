@@ -652,7 +652,7 @@ class AppL10nAr extends AppL10n {
 
   @override
   String devicesPlan(int used, int limit) {
-    return 'أجهزة الباقة $used/$limit';
+    return 'أجهزة الباقة $used من $limit';
   }
 
   @override
@@ -1048,4 +1048,80 @@ class AppL10nAr extends AppL10n {
 
   @override
   String get branchCurrent => 'الفرع الحالي';
+
+  @override
+  String get widgetTitle => 'ودجت الشاشة الرئيسية';
+
+  @override
+  String get widgetSalesLabel => 'صافي مبيعات اليوم';
+
+  @override
+  String widgetOrders(int count) {
+    return '$count طلب';
+  }
+
+  @override
+  String get widgetAdd => 'أضف الودجت للشاشة الرئيسية';
+
+  @override
+  String get widgetHint =>
+      'الودجت بيعرض مبيعات اليوم، وبيتحدث كل ما تفتح التطبيق.';
+
+  @override
+  String get approvalsLoadFailed => 'تعذّر تحميل الموافقات';
+
+  @override
+  String get alertsTitle => 'الإشعارات';
+
+  @override
+  String alertsUnread(int count) {
+    return '$count جديد';
+  }
+
+  @override
+  String get alertsEmpty => 'مفيش إشعارات جديدة';
+
+  @override
+  String get alertsEmptyHint =>
+      'أي موافقة أو تنبيه مهم هيظهر هنا وفي شريط الإشعارات.';
+
+  @override
+  String get alertsLoadFailed => 'تعذّر تحميل الإشعارات';
+
+  @override
+  String get alertsPreviewTitle => 'شكل الإشعار';
+
+  @override
+  String get alertsPreviewNotifTitle => 'طلب موافقة · خصم 15%';
+
+  @override
+  String get alertsPreviewNotifBody =>
+      'سارة أحمد طلبت خصم 15% على فاتورة 420 ج.م';
+
+  @override
+  String get alertsPreviewBranch => 'فرع المعادي';
+
+  @override
+  String get alertsPreviewHint =>
+      'الإشعار بييجي فورًا في شريط الإشعارات، وبيفضل في مكانه لحد ما تقرر — ولو وافقت أو رفضت من جواه بيتحدث بالنتيجة.';
+
+  @override
+  String statBusyTablesValue(int busy, int total) {
+    return '$busy من $total';
+  }
+
+  @override
+  String get menuLoadFailed => 'تعذّر تحميل المنيو';
+
+  @override
+  String get staffLoadFailed => 'تعذّر تحميل الموظفين';
+
+  @override
+  String get devicesLoadFailed => 'تعذّر تحميل الأجهزة';
+
+  @override
+  String get shiftsLoadFailed => 'تعذّر تحميل الشيفتات';
+
+  @override
+  String get reportsLoadFailed => 'تعذّر تحميل التقرير';
 }

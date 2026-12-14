@@ -393,7 +393,7 @@
   "roleWaiter": "ويتر",
   "roleManager": "مدير فرع",
   "devicesTitle": "الأجهزة",
-  "devicesPlan": "أجهزة الباقة {used}/{limit}",
+  "devicesPlan": "أجهزة الباقة {used} من {limit}",
   "@devicesPlan": {
     "placeholders": {
       "used": {
@@ -547,5 +547,30 @@
   "branchCrLabel": "السجل التجاري",
   "branchVatLabel": "الرقم الضريبي",
   "branchEditCurrent": "تعديل",
-  "branchCurrent": "الفرع الحالي"
+  "branchCurrent": "الفرع الحالي",
+  "widgetTitle": "ودجت الشاشة الرئيسية",
+  "widgetSalesLabel": "صافي مبيعات اليوم",
+  "widgetOrders": "{count} طلب",
+  "@widgetOrders": {"placeholders": {"count": {"type": "int"}}},
+  "widgetAdd": "أضف الودجت للشاشة الرئيسية",
+  "widgetHint": "الودجت بيعرض مبيعات اليوم، وبيتحدث كل ما تفتح التطبيق.",
+  "approvalsLoadFailed": "تعذّر تحميل الموافقات",
+  "alertsTitle": "الإشعارات",
+  "alertsUnread": "{count} جديد",
+  "@alertsUnread": {"placeholders": {"count": {"type": "int"}}},
+  "alertsEmpty": "مفيش إشعارات جديدة",
+  "alertsEmptyHint": "أي موافقة أو تنبيه مهم هيظهر هنا وفي شريط الإشعارات.",
+  "alertsLoadFailed": "تعذّر تحميل الإشعارات",
+  "alertsPreviewTitle": "شكل الإشعار",
+  "alertsPreviewNotifTitle": "طلب موافقة · خصم 15%",
+  "alertsPreviewNotifBody": "سارة أحمد طلبت خصم 15% على فاتورة 420 ج.م",
+  "alertsPreviewBranch": "فرع المعادي",
+  "alertsPreviewHint": "الإشعار بييجي فورًا في شريط الإشعارات، وبيفضل في مكانه لحد ما تقرر — ولو وافقت أو رفضت من جواه بيتحدث بالنتيجة.",
+  "statBusyTablesValue": "{busy} من {total}",
+  "@statBusyTablesValue": {"placeholders": {"busy": {"type": "int"}, "total": {"type": "int"}}},
+  "menuLoadFailed": "تعذّر تحميل المنيو",
+  "staffLoadFailed": "تعذّر تحميل الموظفين",
+  "devicesLoadFailed": "تعذّر تحميل الأجهزة",
+  "shiftsLoadFailed": "تعذّر تحميل الشيفتات",
+  "reportsLoadFailed": "تعذّر تحميل التقرير"
 }

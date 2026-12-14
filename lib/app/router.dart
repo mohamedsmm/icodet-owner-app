@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/providers.dart';
 import '../core/ui/tokens.dart';
+import '../features/alerts/ui/alerts_screen.dart';
+import '../features/calls/ui/calls_report_screen.dart';
 import '../features/approvals/ui/approvals_screen.dart';
 import '../features/auth/ui/login_screen.dart';
 import '../features/devices/ui/devices_screen.dart';
@@ -108,6 +110,14 @@ final routerProvider = Provider<GoRouter>((ref) {
                         ),
                       ),
                     ],
+                  ),
+                  GoRoute(
+                    path: 'calls',
+                    builder: (context, state) => const CallsReportScreen(),
+                  ),
+                  GoRoute(
+                    path: 'alerts',
+                    builder: (context, state) => const AlertsScreen(),
                   ),
                   GoRoute(
                     path: 'license',

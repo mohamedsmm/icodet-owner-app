@@ -9,7 +9,7 @@ import '../../../core/providers.dart';
 import '../../../core/ui/tokens.dart';
 import '../../../core/ui/widgets.dart';
 import '../controllers/devices_controller.dart';
-import '../domain/pair_payload.dart';
+import 'package:owner/api/models/pair_payload.dart';
 
 class PairScanScreen extends ConsumerStatefulWidget {
   const PairScanScreen({super.key});
@@ -92,7 +92,7 @@ class _PairScanScreenState extends ConsumerState<PairScanScreen> {
                         border: Border.all(color: p.line),
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: Icon(Icons.arrow_forward, size: 19, color: p.t1),
+                      child: Icon(Icons.arrow_forward, size: 19, color: p.t1, textDirection: TextDirection.ltr),
                     ),
                   ),
                   Expanded(

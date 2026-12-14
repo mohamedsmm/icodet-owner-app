@@ -1,10 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/api/api_error.dart';
+import 'package:owner/api/api_error.dart';
 import '../../../core/money.dart';
 import '../../../core/providers.dart';
-import '../data/menu_repository.dart';
-import '../domain/menu_item.dart';
+import 'package:owner/api/menu_api.dart';
+import 'package:owner/api/result.dart';
+import 'package:owner/api/models/menu_item.dart';
 
 class MenuState {
   const MenuState({
@@ -39,7 +40,7 @@ class MenuController extends AsyncNotifier<MenuState> {
     if (session == null) {
       throw const ApiError(message: 'not_signed_in', status: 401);
     }
-    final result = await ref.read(menuRepositoryProvider).load();
+    final result = (await ref.read(menuApiProvider).load()).unwrap();
     return MenuState(
       categories: result.categories,
       items: result.items,
@@ -68,7 +69,7 @@ class MenuController extends AsyncNotifier<MenuState> {
           .toList(growable: false),
     ));
     try {
-      await ref.read(menuRepositoryProvider).setAvailable(item.id, next);
+      (await ref.read(menuApiProvider).setAvailable(item.id, next)).unwrap();
       return true;
     } on ApiError {
       _replace(item);
@@ -87,7 +88,7 @@ class MenuController extends AsyncNotifier<MenuState> {
           .toList(growable: false),
     ));
     try {
-      await ref.read(menuRepositoryProvider).setPrice(item.id, price);
+      (await ref.read(menuApiProvider).setPrice(item.id, price)).unwrap();
       return true;
     } on ApiError {
       _replace(item);

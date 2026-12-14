@@ -7,7 +7,7 @@ import '../../../core/money.dart';
 import '../../../core/ui/tokens.dart';
 import '../../../core/ui/widgets.dart';
 import '../controllers/shifts_controller.dart';
-import '../domain/shift_session.dart';
+import 'package:owner/api/models/shift_session.dart';
 
 class ShiftsScreen extends ConsumerWidget {
   const ShiftsScreen({super.key});
@@ -39,7 +39,7 @@ class ShiftsScreen extends ConsumerWidget {
                         border: Border.all(color: p.line),
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: Icon(Icons.arrow_forward, size: 19, color: p.t1),
+                      child: Icon(Icons.arrow_forward, size: 19, color: p.t1, textDirection: TextDirection.ltr),
                     ),
                   ),
                   Expanded(
@@ -51,10 +51,11 @@ class ShiftsScreen extends ConsumerWidget {
               ...switch (async) {
                 AsyncData(:final value) => _body(context, value),
                 AsyncError() => [
-                    EmptyState(
-                      icon: Icons.cloud_off_rounded,
-                      title: l10n.toastFailed,
-                      color: p.bad,
+                    AppErrorCard(
+                      title: l10n.shiftsLoadFailed,
+                      retryLabel: l10n.retry,
+                      onRetry: () =>
+                          ref.read(shiftsControllerProvider.notifier).refresh(),
                     )
                   ],
                 _ => [
@@ -138,8 +139,7 @@ class _ShiftRow extends StatelessWidget {
               children: [
                 Text(shift.cashier, style: context.texts.titleMedium),
                 Text(
-                  '${shift.branch} · ${_time(shift.openedAt)}'
-                  '${shift.closedAt == null ? '' : ' - ${_time(shift.closedAt)}'}',
+                  '${shift.branch} · ${_range(shift)}',
                   style: context.texts.bodySmall,
                 ),
                 const SizedBox(height: 4),
@@ -163,10 +163,25 @@ class _ShiftRow extends StatelessWidget {
                 ),
             ],
           ),
+          const SizedBox(width: 4),
+          Icon(
+            Icons.chevron_left,
+            size: 18,
+            color: p.t2,
+            textDirection: TextDirection.ltr,
+          ),
         ],
       ),
     );
   }
+}
+
+/// `6:50 م - 7:00 م`, with the two times isolated so the order never flips.
+String _range(ShiftSession shift) {
+  final opened = _time(shift.openedAt);
+  final closed = shift.closedAt == null ? null : _time(shift.closedAt);
+  if (closed == null) return '\u2066$opened\u2069';
+  return '\u2066$opened - $closed\u2069';
 }
 
 String _time(DateTime? at) {

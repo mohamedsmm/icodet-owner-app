@@ -1261,7 +1261,7 @@ abstract class AppL10n {
   /// No description provided for @devicesPlan.
   ///
   /// In ar, this message translates to:
-  /// **'أجهزة الباقة {used}/{limit}'**
+  /// **'أجهزة الباقة {used} من {limit}'**
   String devicesPlan(int used, int limit);
 
   /// No description provided for @devicesPending.
@@ -2025,6 +2025,138 @@ abstract class AppL10n {
   /// In ar, this message translates to:
   /// **'الفرع الحالي'**
   String get branchCurrent;
+
+  /// No description provided for @widgetTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ودجت الشاشة الرئيسية'**
+  String get widgetTitle;
+
+  /// No description provided for @widgetSalesLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'صافي مبيعات اليوم'**
+  String get widgetSalesLabel;
+
+  /// No description provided for @widgetOrders.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} طلب'**
+  String widgetOrders(int count);
+
+  /// No description provided for @widgetAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف الودجت للشاشة الرئيسية'**
+  String get widgetAdd;
+
+  /// No description provided for @widgetHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'الودجت بيعرض مبيعات اليوم، وبيتحدث كل ما تفتح التطبيق.'**
+  String get widgetHint;
+
+  /// No description provided for @approvalsLoadFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحميل الموافقات'**
+  String get approvalsLoadFailed;
+
+  /// No description provided for @alertsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإشعارات'**
+  String get alertsTitle;
+
+  /// No description provided for @alertsUnread.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} جديد'**
+  String alertsUnread(int count);
+
+  /// No description provided for @alertsEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش إشعارات جديدة'**
+  String get alertsEmpty;
+
+  /// No description provided for @alertsEmptyHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'أي موافقة أو تنبيه مهم هيظهر هنا وفي شريط الإشعارات.'**
+  String get alertsEmptyHint;
+
+  /// No description provided for @alertsLoadFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحميل الإشعارات'**
+  String get alertsLoadFailed;
+
+  /// No description provided for @alertsPreviewTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'شكل الإشعار'**
+  String get alertsPreviewTitle;
+
+  /// No description provided for @alertsPreviewNotifTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلب موافقة · خصم 15%'**
+  String get alertsPreviewNotifTitle;
+
+  /// No description provided for @alertsPreviewNotifBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سارة أحمد طلبت خصم 15% على فاتورة 420 ج.م'**
+  String get alertsPreviewNotifBody;
+
+  /// No description provided for @alertsPreviewBranch.
+  ///
+  /// In ar, this message translates to:
+  /// **'فرع المعادي'**
+  String get alertsPreviewBranch;
+
+  /// No description provided for @alertsPreviewHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإشعار بييجي فورًا في شريط الإشعارات، وبيفضل في مكانه لحد ما تقرر — ولو وافقت أو رفضت من جواه بيتحدث بالنتيجة.'**
+  String get alertsPreviewHint;
+
+  /// No description provided for @statBusyTablesValue.
+  ///
+  /// In ar, this message translates to:
+  /// **'{busy} من {total}'**
+  String statBusyTablesValue(int busy, int total);
+
+  /// No description provided for @menuLoadFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحميل المنيو'**
+  String get menuLoadFailed;
+
+  /// No description provided for @staffLoadFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحميل الموظفين'**
+  String get staffLoadFailed;
+
+  /// No description provided for @devicesLoadFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحميل الأجهزة'**
+  String get devicesLoadFailed;
+
+  /// No description provided for @shiftsLoadFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحميل الشيفتات'**
+  String get shiftsLoadFailed;
+
+  /// No description provided for @reportsLoadFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحميل التقرير'**
+  String get reportsLoadFailed;
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {

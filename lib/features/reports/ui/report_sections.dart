@@ -15,20 +15,18 @@ class ItemsSection extends ConsumerStatefulWidget {
 }
 
 class _ItemsSectionState extends ConsumerState<ItemsSection> {
-  String _sort = 'qty';
-
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final p = context.palette;
     final async = ref.watch(itemsReportControllerProvider);
 
     if (async.value == null) {
       if (async.hasError) {
-        return EmptyState(
-            icon: Icons.cloud_off_rounded,
-            title: l10n.toastFailed,
-            color: p.bad);
+        return AppErrorCard(
+          title: l10n.reportsLoadFailed,
+          retryLabel: l10n.retry,
+          onRetry: () => ref.read(itemsReportControllerProvider.notifier).refresh(),
+        );
       }
       return const Padding(
         padding: EdgeInsets.only(top: 16),
@@ -37,34 +35,15 @@ class _ItemsSectionState extends ConsumerState<ItemsSection> {
     }
 
     final items = [...async.value!.report.items];
-    items.sort((a, b) => switch (_sort) {
-          'profit' =>
-            (b.profit?.piastres ?? 0).compareTo(a.profit?.piastres ?? 0),
-          'margin' => (a.marginPct ?? 100).compareTo(b.marginPct ?? 100),
-          _ => b.qty.compareTo(a.qty),
-        });
+    items.sort((a, b) => b.qty.compareTo(a.qty));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         ChipsRow(
-          labels: [
-            l10n.sortBestSelling,
-            l10n.sortMostProfit,
-            l10n.sortLowestMargin
-          ],
-          selected: switch (_sort) {
-            'profit' => l10n.sortMostProfit,
-            'margin' => l10n.sortLowestMargin,
-            _ => l10n.sortBestSelling,
-          },
-          onSelected: (label) => setState(() {
-            _sort = label == l10n.sortMostProfit
-                ? 'profit'
-                : label == l10n.sortLowestMargin
-                    ? 'margin'
-                    : 'qty';
-          }),
+          labels: [l10n.sortBestSelling],
+          selected: l10n.sortBestSelling,
+          onSelected: (_) {},
         ),
         AppCard(
           margin: const EdgeInsets.only(top: 10),
@@ -94,15 +73,8 @@ class _ItemsSectionState extends ConsumerState<ItemsSection> {
                           Text('${item.sales.formatted} ${l10n.currency}',
                               style: context.texts.titleSmall),
                           Text(
-                            item.marginPct == null
-                                ? l10n.notAvailable
-                                : '${l10n.marginLabel} ${formatPercent(item.marginPct!)}%',
-                            style: context.texts.bodySmall?.copyWith(
-                              color: item.lowMargin ? p.bad : p.t2,
-                              fontWeight: item.lowMargin
-                                  ? FontWeight.w600
-                                  : FontWeight.w400,
-                            ),
+                            '${l10n.itemQtyLabel} ${item.qty}',
+                            style: context.texts.bodySmall,
                           ),
                         ],
                       ),
@@ -128,10 +100,11 @@ class StaffSection extends ConsumerWidget {
 
     if (async.value == null) {
       if (async.hasError) {
-        return EmptyState(
-            icon: Icons.cloud_off_rounded,
-            title: l10n.toastFailed,
-            color: p.bad);
+        return AppErrorCard(
+          title: l10n.reportsLoadFailed,
+          retryLabel: l10n.retry,
+          onRetry: () => ref.read(staffReportControllerProvider.notifier).refresh(),
+        );
       }
       return const Padding(
         padding: EdgeInsets.only(top: 16),
@@ -210,10 +183,11 @@ class _HoursSectionState extends ConsumerState<HoursSection> {
 
     if (async.value == null) {
       if (async.hasError) {
-        return EmptyState(
-            icon: Icons.cloud_off_rounded,
-            title: l10n.toastFailed,
-            color: p.bad);
+        return AppErrorCard(
+          title: l10n.reportsLoadFailed,
+          retryLabel: l10n.retry,
+          onRetry: () => ref.read(hoursReportControllerProvider.notifier).refresh(),
+        );
       }
       return const Padding(
         padding: EdgeInsets.only(top: 16),

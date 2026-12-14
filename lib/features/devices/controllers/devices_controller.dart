@@ -1,9 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/api/api_error.dart';
+import 'package:owner/api/api_error.dart';
+import 'package:owner/api/result.dart';
 import '../../../core/providers.dart';
-import '../data/devices_repository.dart';
-import '../domain/pos_device.dart';
+import 'package:owner/api/devices_api.dart';
+import 'package:owner/api/models/pos_device.dart';
 
 class DevicesState {
   const DevicesState({
@@ -38,7 +39,7 @@ class DevicesController extends AsyncNotifier<DevicesState> {
     if (session == null) {
       throw const ApiError(message: 'not_signed_in', status: 401);
     }
-    final result = await ref.read(devicesRepositoryProvider).list();
+    final result = (await ref.read(devicesApiProvider).list()).unwrap();
     return DevicesState(
       devices: result.devices,
       plan: result.plan,
@@ -66,19 +67,19 @@ class DevicesController extends AsyncNotifier<DevicesState> {
   }
 
   Future<bool> approve(PosDevice device) =>
-      _run(() => ref.read(devicesRepositoryProvider).approve(device.id));
+      _run(() => ref.read(devicesApiProvider).approve(device.id));
 
   Future<bool> decline(PosDevice device) =>
-      _run(() => ref.read(devicesRepositoryProvider).decline(device.id));
+      _run(() => ref.read(devicesApiProvider).decline(device.id));
 
   Future<bool> suspend(PosDevice device) =>
-      _run(() => ref.read(devicesRepositoryProvider).suspend(device.id));
+      _run(() => ref.read(devicesApiProvider).suspend(device.id));
 
   Future<bool> resume(PosDevice device) =>
-      _run(() => ref.read(devicesRepositoryProvider).resume(device.id));
+      _run(() => ref.read(devicesApiProvider).resume(device.id));
 
   Future<bool> sync(PosDevice device) =>
-      _run(() => ref.read(devicesRepositoryProvider).sync(device.id));
+      _run(() => ref.read(devicesApiProvider).sync(device.id));
 
   /// POST /owner/devices/pair — pairs the device that showed the QR code.
   Future<bool> pair({
@@ -88,12 +89,13 @@ class DevicesController extends AsyncNotifier<DevicesState> {
     required String name,
   }) async {
     try {
-      await ref.read(devicesRepositoryProvider).pair(
-            requestUuid: requestUuid,
-            challenge: challenge,
-            branchId: branchId,
-            name: name,
-          );
+      (await ref.read(devicesApiProvider).pair(
+        requestUuid: requestUuid,
+        challenge: challenge,
+        branchId: branchId,
+        name: name,
+      ))
+          .unwrap();
       await refresh();
       return true;
     } on ApiError {
@@ -101,6 +103,6 @@ class DevicesController extends AsyncNotifier<DevicesState> {
     }
   }
 
-  Future<DeviceActivationCode> activationCode(int branchId) =>
-      ref.read(devicesRepositoryProvider).activationCode(branchId);
+  Future<DeviceActivationCode> activationCode(int branchId) async =>
+      (await ref.read(devicesApiProvider).activationCode(branchId)).unwrap();
 }

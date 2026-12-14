@@ -2,11 +2,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../api/license_api.dart';
+import '../../../api/result.dart';
 import '../../../core/l10n.dart';
 import '../../../core/providers.dart';
 import '../../../core/ui/tokens.dart';
 import '../../../core/ui/widgets.dart';
-import '../domain/license.dart';
+import 'package:owner/api/models/license.dart';
 
 /// The subscription card: package, state, remaining days and usage.
 ///
@@ -39,13 +41,30 @@ class _LicenseScreenState extends ConsumerState<LicenseScreen> {
     try {
       // Wait for the session so the request carries the token.
       await ref.read(authControllerProvider.future);
-      final result = await ref.read(ownerApiProvider).get('/owner/license');
       if (!mounted) return;
-      setState(() {
-        _license = License.fromJson(result.data);
-        _mocked = result.mocked;
-        _loading = false;
-      });
+      final l10n = context.l10n;
+      final result = await ref.read(licenseApiProvider).load(
+            networkMessage: l10n.errNetwork,
+            genericMessage: l10n.errGeneric,
+            codes: {
+              'plan_expired': l10n.licenseLockedPlan,
+              'account_suspended': l10n.licenseLockedAccount,
+            },
+          );
+      if (!mounted) return;
+      switch (result) {
+        case ApiOk<LicenseLoaded>(:final value):
+          setState(() {
+            _license = value.license;
+            _mocked = value.mocked;
+            _loading = false;
+          });
+        case ApiFailure<LicenseLoaded>(:final message):
+          setState(() {
+            _loading = false;
+            _error = message;
+          });
+      }
     } on Object catch (error, stack) {
       debugPrint('license load failed: $error\n$stack');
       if (!mounted) return;
@@ -83,7 +102,7 @@ class _LicenseScreenState extends ConsumerState<LicenseScreen> {
                         border: Border.all(color: p.line),
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: Icon(Icons.arrow_forward, size: 19, color: p.t1),
+                      child: Icon(Icons.arrow_forward, size: 19, color: p.t1, textDirection: TextDirection.ltr),
                     ),
                   ),
                   Expanded(
@@ -104,10 +123,10 @@ class _LicenseScreenState extends ConsumerState<LicenseScreen> {
                   child: SkeletonBox(height: 220),
                 )
               else if (_error != null)
-                EmptyState(
-                  icon: Icons.cloud_off_rounded,
+                AppErrorCard(
                   title: _error!,
-                  color: p.bad,
+                  retryLabel: l10n.retry,
+                  onRetry: _load,
                 )
               else if (license != null) ...[
                 ..._cards(context, license),

@@ -6,6 +6,7 @@ import '../../../core/l10n.dart';
 import '../../../core/ui/app_settings.dart';
 import '../../../core/ui/tokens.dart';
 import '../../../core/ui/widgets.dart';
+import '../../home/ui/owner_widget_sheet.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -34,7 +35,7 @@ class SettingsScreen extends ConsumerWidget {
                       border: Border.all(color: p.line),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: Icon(Icons.arrow_forward, size: 19, color: p.t1),
+                    child: Icon(Icons.arrow_forward, size: 19, color: p.t1, textDirection: TextDirection.ltr),
                   ),
                 ),
                 Expanded(
@@ -75,6 +76,11 @@ class SettingsScreen extends ConsumerWidget {
                     icon: Icons.storefront_outlined,
                     title: l10n.settingsRestaurant,
                     onTap: () => context.go('/more/settings/restaurant'),
+                  ),
+                  ListRow(
+                    icon: Icons.widgets_outlined,
+                    title: l10n.widgetTitle,
+                    onTap: () => OwnerWidgetSheet.show(context),
                   ),
                   ListRow(
                     icon: Icons.lock_outline_rounded,

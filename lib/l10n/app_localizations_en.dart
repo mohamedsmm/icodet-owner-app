@@ -655,7 +655,7 @@ class AppL10nEn extends AppL10n {
 
   @override
   String devicesPlan(int used, int limit) {
-    return 'Plan devices $used/$limit';
+    return 'Plan devices $used of $limit';
   }
 
   @override
@@ -1053,4 +1053,79 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get branchCurrent => 'Current branch';
+
+  @override
+  String get widgetTitle => 'Home-screen widget';
+
+  @override
+  String get widgetSalesLabel => 'Today\'s net sales';
+
+  @override
+  String widgetOrders(int count) {
+    return '$count orders';
+  }
+
+  @override
+  String get widgetAdd => 'Add the widget to the home screen';
+
+  @override
+  String get widgetHint =>
+      'The widget shows today\'s sales and refreshes whenever you open the app.';
+
+  @override
+  String get approvalsLoadFailed => 'Could not load approvals';
+
+  @override
+  String get alertsTitle => 'Alerts';
+
+  @override
+  String alertsUnread(int count) {
+    return '$count new';
+  }
+
+  @override
+  String get alertsEmpty => 'No new alerts';
+
+  @override
+  String get alertsEmptyHint =>
+      'Approvals and important alerts show up here and in the notification shade.';
+
+  @override
+  String get alertsLoadFailed => 'Could not load alerts';
+
+  @override
+  String get alertsPreviewTitle => 'How the notification looks';
+
+  @override
+  String get alertsPreviewNotifTitle => 'Approval request · 15% discount';
+
+  @override
+  String get alertsPreviewNotifBody => 'Sara asked for 15% off a 420 EGP bill';
+
+  @override
+  String get alertsPreviewBranch => 'Maadi branch';
+
+  @override
+  String get alertsPreviewHint =>
+      'The alert arrives immediately in the shade and stays until you decide; once you approve or reject from it, it shows the outcome.';
+
+  @override
+  String statBusyTablesValue(int busy, int total) {
+    return '$busy of $total';
+  }
+
+  @override
+  String get menuLoadFailed => 'Could not load the menu';
+
+  @override
+  String get staffLoadFailed => 'Could not load staff';
+
+  @override
+  String get devicesLoadFailed => 'Could not load devices';
+
+  @override
+  String get shiftsLoadFailed => 'Could not load shifts';
+
+  @override
+  String get reportsLoadFailed => 'Could not load the report';
 }

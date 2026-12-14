@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:owner/core/api/mock_owner_api.dart';
-import 'package:owner/features/home/domain/overview.dart';
+import 'package:owner/api/mocks/mock_owner_api.dart';
+import 'package:owner/api/models/overview.dart';
 
 void main() {
   test('parses the overview payload shape from BACKEND.md', () {

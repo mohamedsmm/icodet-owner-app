@@ -393,7 +393,7 @@
   "roleWaiter": "Waiter",
   "roleManager": "Branch manager",
   "devicesTitle": "Devices",
-  "devicesPlan": "Plan devices {used}/{limit}",
+  "devicesPlan": "Plan devices {used} of {limit}",
   "@devicesPlan": {
     "placeholders": {
       "used": {
@@ -547,5 +547,30 @@
   "branchCrLabel": "Commercial registration",
   "branchVatLabel": "VAT number",
   "branchEditCurrent": "Edit",
-  "branchCurrent": "Current branch"
+  "branchCurrent": "Current branch",
+  "widgetTitle": "Home-screen widget",
+  "widgetSalesLabel": "Today's net sales",
+  "widgetOrders": "{count} orders",
+  "@widgetOrders": {"placeholders": {"count": {"type": "int"}}},
+  "widgetAdd": "Add the widget to the home screen",
+  "widgetHint": "The widget shows today's sales and refreshes whenever you open the app.",
+  "approvalsLoadFailed": "Could not load approvals",
+  "alertsTitle": "Alerts",
+  "alertsUnread": "{count} new",
+  "@alertsUnread": {"placeholders": {"count": {"type": "int"}}},
+  "alertsEmpty": "No new alerts",
+  "alertsEmptyHint": "Approvals and important alerts show up here and in the notification shade.",
+  "alertsLoadFailed": "Could not load alerts",
+  "alertsPreviewTitle": "How the notification looks",
+  "alertsPreviewNotifTitle": "Approval request · 15% discount",
+  "alertsPreviewNotifBody": "Sara asked for 15% off a 420 EGP bill",
+  "alertsPreviewBranch": "Maadi branch",
+  "alertsPreviewHint": "The alert arrives immediately in the shade and stays until you decide; once you approve or reject from it, it shows the outcome.",
+  "statBusyTablesValue": "{busy} of {total}",
+  "@statBusyTablesValue": {"placeholders": {"busy": {"type": "int"}, "total": {"type": "int"}}},
+  "menuLoadFailed": "Could not load the menu",
+  "staffLoadFailed": "Could not load staff",
+  "devicesLoadFailed": "Could not load devices",
+  "shiftsLoadFailed": "Could not load shifts",
+  "reportsLoadFailed": "Could not load the report"
 }

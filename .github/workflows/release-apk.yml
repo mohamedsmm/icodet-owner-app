@@ -25,6 +25,15 @@ jobs:
           flutter-version: '3.50.3'
           cache: true
 
+      # flutter_local_notifications 23 and androidx.core 1.19 compile against
+      # API 37, so the platform is installed here instead of trusting the image.
+      - name: Install Android SDK platform 37
+        run: |
+          SDKMANAGER="${ANDROID_HOME:-$ANDROID_SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
+          "$SDKMANAGER" "platforms;android-37" > /dev/null
+          "$SDKMANAGER" --list_installed | grep "platforms;android-37"
+
       - name: Install dependencies
         run: flutter pub get
 
@@ -43,7 +52,7 @@ jobs:
         run: |
           flutter build apk --release --split-per-abi \
             --dart-define=FLAVOR=production \
-            --dart-define=ALLOW_DEMO=true
+            --dart-define=ALLOW_DEMO=false
 
       - name: Upload APKs
         uses: actions/upload-artifact@v4

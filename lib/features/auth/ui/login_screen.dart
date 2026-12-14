@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/api/api_error.dart';
+import 'package:owner/api/api_error.dart';
 import '../../../core/config.dart';
 import '../../../core/l10n.dart';
 import '../../../core/providers.dart';

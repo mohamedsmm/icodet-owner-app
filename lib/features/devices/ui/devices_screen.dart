@@ -11,7 +11,7 @@ import '../../../core/providers.dart';
 import '../../../core/ui/tokens.dart';
 import '../../../core/ui/widgets.dart';
 import '../controllers/devices_controller.dart';
-import '../domain/pos_device.dart';
+import 'package:owner/api/models/pos_device.dart';
 
 class DevicesScreen extends ConsumerWidget {
   const DevicesScreen({super.key});
@@ -43,7 +43,7 @@ class DevicesScreen extends ConsumerWidget {
                         border: Border.all(color: p.line),
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: Icon(Icons.arrow_forward, size: 19, color: p.t1),
+                      child: Icon(Icons.arrow_forward, size: 19, color: p.t1, textDirection: TextDirection.ltr),
                     ),
                   ),
                   Expanded(
@@ -75,10 +75,10 @@ class DevicesScreen extends ConsumerWidget {
               ...switch (async) {
                 AsyncData(:final value) => _body(context, ref, value),
                 AsyncError() => [
-                    EmptyState(
-                      icon: Icons.cloud_off_rounded,
-                      title: l10n.toastFailed,
-                      color: p.bad,
+                    AppErrorCard(
+                      title: l10n.devicesLoadFailed,
+                      retryLabel: l10n.retry,
+                      onRetry: () => ref.read(devicesControllerProvider.notifier).refresh(),
                     )
                   ],
                 _ => [

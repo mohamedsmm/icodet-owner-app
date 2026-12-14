@@ -2,10 +2,11 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/api/api_error.dart';
+import 'package:owner/api/api_error.dart';
 import '../../../core/providers.dart';
-import '../data/approvals_repository.dart';
-import '../domain/approval_request.dart';
+import 'package:owner/api/approvals_api.dart';
+import 'package:owner/api/result.dart';
+import 'package:owner/api/models/approval_request.dart';
 
 class ApprovalsState {
   const ApprovalsState({
@@ -51,12 +52,22 @@ class ApprovalsController extends AsyncNotifier<ApprovalsState> {
   }
 
   Future<ApprovalsState> _load() async {
-    final repo = ref.read(approvalsRepositoryProvider);
+    final repo = ref.read(approvalsApiProvider);
     final results = await Future.wait([repo.pending(), repo.decided()]);
+    for (final result in results) {
+      if (result case ApiFailure<ApprovalsResult>(
+        :final message,
+        :final error
+      )) {
+        throw ApiMessage(message, error: error);
+      }
+    }
+    final pending = results[0].valueOrNull!;
+    final decided = results[1].valueOrNull!;
     return ApprovalsState(
-      pending: results[0].requests,
-      decided: results[1].requests,
-      mocked: results[0].mocked || results[1].mocked,
+      pending: pending.requests,
+      decided: decided.requests,
+      mocked: pending.mocked || decided.mocked,
       fetchedAt: DateTime.now(),
     );
   }
@@ -64,7 +75,7 @@ class ApprovalsController extends AsyncNotifier<ApprovalsState> {
   Future<void> refresh() async {
     try {
       state = AsyncData(await _load());
-    } on ApiError catch (error, stack) {
+    } on Object catch (error, stack) {
       if (state.value == null) {
         state = AsyncError(error, stack);
       }
@@ -88,16 +99,18 @@ class ApprovalsController extends AsyncNotifier<ApprovalsState> {
     ));
 
     try {
-      await ref.read(approvalsRepositoryProvider).decide(
+      final result = await ref.read(approvalsApiProvider).decide(
             uuid: request.uuid,
             approve: approve,
             note: note,
             biometricConfirmed: biometricConfirmed,
           );
-      return approve
-          ? ApprovalDecisionResult.approved
-          : ApprovalDecisionResult.rejected;
-    } on ApiError catch (error) {
+      if (result case ApiOk<void>()) {
+        return approve
+            ? ApprovalDecisionResult.approved
+            : ApprovalDecisionResult.rejected;
+      }
+      final error = (result as ApiFailure<void>).error;
       final restored = state.value ?? current;
       final withoutMine = restored.pending
           .where((item) => item.uuid != request.uuid)
@@ -120,6 +133,18 @@ class ApprovalsController extends AsyncNotifier<ApprovalsState> {
                 ? ApprovalDecisionResult.expired
                 : ApprovalDecisionResult.failed,
       };
+    } on Object {
+      final restored = state.value ?? current;
+      state = AsyncData(restored.copyWith(
+        pending: [...restored.pending, request]
+          ..sort((a, b) {
+            final aAt = a.expiresAt;
+            final bAt = b.expiresAt;
+            if (aAt == null || bAt == null) return 0;
+            return aAt.compareTo(bAt);
+          }),
+      ));
+      return ApprovalDecisionResult.failed;
     }
   }
 }

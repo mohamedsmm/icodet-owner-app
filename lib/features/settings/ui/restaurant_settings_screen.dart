@@ -1,16 +1,17 @@
+import 'package:flutter/services.dart' show HapticFeedback;
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/api/owner_api.dart';
-import '../../../core/auth/session.dart';
+import 'package:owner/api/owner_api.dart';
+import 'package:owner/api/models/session.dart';
 import '../../../core/l10n.dart';
 import '../../../core/providers.dart';
 import '../../../core/ui/tokens.dart';
 import '../../../core/ui/widgets.dart';
-import '../data/settings_repository.dart';
+import 'package:owner/api/settings_api.dart';
 
 /// Restaurant, tax, receipt and branch settings.
 ///
@@ -45,9 +46,9 @@ class _RestaurantSettingsScreenState
     _load(_current);
   }
 
-  Future<void> _load(String tab) async {
+  Future<void> _load(String tab, {bool force = false}) async {
     if (_loading.contains(tab)) return;
-    if (tab != 'branches' && _draft.containsKey(tab)) return;
+    if (!force && tab != 'branches' && _draft.containsKey(tab)) return;
     setState(() {
       _loading.add(tab);
       _errors.remove(tab);
@@ -55,14 +56,9 @@ class _RestaurantSettingsScreenState
     try {
       // Wait for the session so the request carries the token.
       await ref.read(authControllerProvider.future);
-      final api = ref.read(ownerApiProvider);
+      final api = ref.read(settingsApiProvider);
       if (tab == 'branches') {
-        final result = await api.get('/pos/branches');
-        final raw = result.data['branches'] ?? result.data['data'] ??
-            result.data;
-        final list = raw is List
-            ? raw.map(Branch.fromJson).whereType<Branch>().toList()
-            : <Branch>[];
+        final list = await api.branches();
         if (!mounted) return;
         setState(() {
           _branches = list;
@@ -72,11 +68,11 @@ class _RestaurantSettingsScreenState
       }
       final OwnerResult result;
       if (tab == 'info') {
-        result = await api.get('/pos/restaurant');
+        result = await api.restaurant();
       } else if (tab == 'tax') {
-        result = await api.get('/pos/tax-settings');
+        result = await api.taxSettings();
       } else {
-        result = await api.get('/receipt-settings');
+        result = await api.receiptSettings();
       }
       var data = result.data;
       if (tab == 'info' && data['restaurant'] is Map) {
@@ -160,16 +156,20 @@ class _RestaurantSettingsScreenState
     final tab = _current;
     final draft = _draft[tab];
     if (draft == null) return;
+    await HapticFeedback.lightImpact();
     setState(() => _busy = true);
     try {
       await ref.read(authControllerProvider.future);
-      final api = ref.read(ownerApiProvider);
-      final path = switch (tab) {
-        'info' => '/pos/restaurant',
-        'tax' => '/pos/tax-settings',
-        _ => '/receipt-settings',
-      };
-      await api.put(path, body: _payload(tab, draft));
+      final api = ref.read(settingsApiProvider);
+      final body = _payload(tab, draft);
+      switch (tab) {
+        case 'info':
+          await api.saveRestaurant(body);
+        case 'tax':
+          await api.saveTaxSettings(body);
+        default:
+          await api.saveReceiptSettings(body);
+      }
       if (!mounted) return;
       setState(() => _saved[tab] = Map<String, dynamic>.from(draft));
       AppToast.show(context, context.l10n.savedToDevices);
@@ -218,7 +218,7 @@ class _RestaurantSettingsScreenState
                       border: Border.all(color: p.line),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: Icon(Icons.arrow_forward, size: 19, color: p.t1),
+                    child: Icon(Icons.arrow_forward, size: 19, color: p.t1, textDirection: TextDirection.ltr),
                   ),
                 ),
                 Expanded(
@@ -242,10 +242,10 @@ class _RestaurantSettingsScreenState
             if (_loading.contains(tab))
               const SkeletonBox(height: 240)
             else if (_errors[tab] != null)
-              EmptyState(
-                icon: Icons.cloud_off_rounded,
+              AppErrorCard(
                 title: _errors[tab]!,
-                color: p.bad,
+                retryLabel: l10n.retry,
+                onRetry: () => _load(tab, force: true),
               )
             else if (tab == 'branches')
               ..._branchesBody(context)
@@ -809,12 +809,12 @@ class _BranchEditSheetState extends ConsumerState<_BranchEditSheet> {
   Future<void> _loadConfig() async {
     try {
       await ref.read(authControllerProvider.future);
-      final data = await ref.read(ownerApiProvider).get('/platform/config');
-      final branch = data.data['branch'] is Map
-          ? Map<String, dynamic>.from(data.data['branch'] as Map)
+      final data = await ref.read(settingsApiProvider).platformConfig();
+      final branch = data['branch'] is Map
+          ? Map<String, dynamic>.from(data['branch'] as Map)
           : const <String, dynamic>{};
-      final restaurant = data.data['restaurant'] is Map
-          ? Map<String, dynamic>.from(data.data['restaurant'] as Map)
+      final restaurant = data['restaurant'] is Map
+          ? Map<String, dynamic>.from(data['restaurant'] as Map)
           : const <String, dynamic>{};
       if (!mounted) return;
       setState(() {
@@ -865,7 +865,7 @@ class _BranchEditSheetState extends ConsumerState<_BranchEditSheet> {
         if (_cr.text.trim().isNotEmpty) 'cr_number': _cr.text.trim(),
         if (_vat.text.trim().isNotEmpty) 'vat_number': _vat.text.trim(),
       };
-      await ref.read(ownerApiProvider).put('/platform/branch', body: body);
+      await ref.read(settingsApiProvider).saveBranch(body);
       if (!mounted) return;
       Navigator.of(context).pop(true);
       AppToast.show(context, l10n.savedToDevices);

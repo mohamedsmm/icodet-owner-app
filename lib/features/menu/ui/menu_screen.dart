@@ -7,7 +7,7 @@ import '../../../core/money.dart';
 import '../../../core/ui/tokens.dart';
 import '../../../core/ui/widgets.dart';
 import '../controllers/menu_controller.dart';
-import '../domain/menu_item.dart';
+import 'package:owner/api/models/menu_item.dart';
 
 class MenuScreen extends ConsumerStatefulWidget {
   const MenuScreen({super.key});
@@ -57,13 +57,6 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
           builder: (context, setSheetState) {
             final price = double.tryParse(controller.text) ?? 0;
             final priceMoney = Money((price * 100).round());
-            final cost = item.cost;
-            final margin = cost == null || priceMoney.piastres <= 0
-                ? null
-                : ((priceMoney.piastres - cost.piastres) /
-                        priceMoney.piastres *
-                        100)
-                    .round();
             final invalid = priceMoney.piastres <= 0;
 
             void step(double delta) {
@@ -126,19 +119,6 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                     const SizedBox(height: 10),
                     Row(
                       children: [
-                        Expanded(
-                          child: Text(
-                            margin == null
-                                ? l10n.notAvailable
-                                : '${l10n.marginLabel} $margin%',
-                            style: context.texts.bodyMedium?.copyWith(
-                              color: margin != null && margin < 40
-                                  ? p.bad
-                                  : p.t2,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
                         if (invalid)
                           Text(
                             l10n.priceError,
@@ -253,10 +233,10 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
               ...switch (async) {
                 AsyncData(:final value) => _items(context, value),
                 AsyncError() => [
-                    EmptyState(
-                      icon: Icons.cloud_off_rounded,
-                      title: l10n.toastFailed,
-                      color: p.bad,
+                    AppErrorCard(
+                      title: l10n.menuLoadFailed,
+                      retryLabel: l10n.retry,
+                      onRetry: () => ref.read(menuControllerProvider.notifier).refresh(),
                     )
                   ],
                 _ => [
@@ -331,12 +311,8 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                                   color: item.available ? p.t1 : p.t2,
                                 )),
                             Text(
-                              '${item.price.formatted} ${l10n.currency} · '
-                              '${l10n.marginLabel} '
-                              '${item.marginPct == null ? '—' : '${item.marginPct}%'}',
-                              style: context.texts.bodySmall?.copyWith(
-                                color: item.lowMargin ? p.bad : p.t2,
-                              ),
+                              '${item.price.formatted} ${l10n.currency}',
+                              style: context.texts.bodySmall,
                             ),
                           ],
                         ),

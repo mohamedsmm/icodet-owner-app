@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../auth/session.dart';
+import 'package:owner/api/models/session.dart';
 import '../money.dart';
 import 'tokens.dart';
 
@@ -243,7 +243,13 @@ class AlertCard extends StatelessWidget {
             ),
           ),
           if (onTap != null)
-            Icon(Icons.chevron_left, size: 20, color: foreground),
+            // Forward in Arabic points left; stop the framework mirroring it.
+            Icon(
+              Icons.chevron_left,
+              size: 20,
+              color: foreground,
+              textDirection: TextDirection.ltr,
+            ),
         ],
       ),
     );
@@ -596,7 +602,7 @@ class ListRow extends StatelessWidget {
             ),
             ?trailing,
             if (trailing == null && onTap != null && showChevron)
-              Icon(Icons.chevron_left, size: 20, color: p.t2),
+              Icon(Icons.chevron_left, size: 20, color: p.t2, textDirection: TextDirection.ltr),
           ],
         ),
       ),
@@ -948,6 +954,58 @@ class MoneyText extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// One error card for every screen: a plain sentence plus a retry button.
+class AppErrorCard extends StatelessWidget {
+  const AppErrorCard({
+    super.key,
+    required this.title,
+    this.message,
+    required this.retryLabel,
+    this.onRetry,
+    this.icon = Icons.cloud_off_rounded,
+  });
+
+  final String title;
+  final String? message;
+  final String retryLabel;
+  final VoidCallback? onRetry;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return AppCard(
+      margin: const EdgeInsets.only(top: 16),
+      child: Column(
+        children: [
+          Icon(icon, size: 40, color: p.bad),
+          const SizedBox(height: 8),
+          Text(title,
+              textAlign: TextAlign.center,
+              style: context.texts.titleMedium),
+          if (message != null) ...[
+            const SizedBox(height: 2),
+            Text(message!,
+                textAlign: TextAlign.center,
+                style: context.texts.bodySmall),
+          ],
+          if (onRetry != null) ...[
+            const SizedBox(height: 12),
+            SizedBox(
+              height: AppSizes.heightButton,
+              child: FilledButton(
+                onPressed: onRetry,
+                style: FilledButton.styleFrom(backgroundColor: p.brand),
+                child: Text(retryLabel),
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }

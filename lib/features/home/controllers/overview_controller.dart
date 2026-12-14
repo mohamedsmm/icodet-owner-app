@@ -2,10 +2,11 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/api/api_error.dart';
+import 'package:owner/api/api_error.dart';
 import '../../../core/providers.dart';
-import '../data/overview_repository.dart';
-import '../domain/overview.dart';
+import 'package:owner/api/home_api.dart';
+import 'package:owner/api/result.dart';
+import 'package:owner/api/models/overview.dart';
 
 class OverviewState {
   const OverviewState({
@@ -66,15 +67,22 @@ class OverviewController extends AsyncNotifier<OverviewState> {
     final result = await ref
         .read(ownerOverviewRepositoryProvider)
         .fetch(branchId: branchId);
-    final now = DateTime.now();
-    // The cache write must never delay the screen.
-    unawaited(ref.read(offlineCacheProvider).write(_keyFor(branchId), result.raw, now));
-    return OverviewState(
-      overview: result.overview,
-      mocked: result.mocked,
-      fetchedAt: now,
-      fromCache: false,
-    );
+    switch (result) {
+      case ApiOk<OverviewResult>(:final value):
+        final now = DateTime.now();
+        // The cache write must never delay the screen.
+        unawaited(ref
+            .read(offlineCacheProvider)
+            .write(_keyFor(branchId), value.raw, now));
+        return OverviewState(
+          overview: value.overview,
+          mocked: value.mocked,
+          fetchedAt: now,
+          fromCache: false,
+        );
+      case ApiFailure<OverviewResult>(:final message, :final error):
+        throw ApiMessage(message, error: error);
+    }
   }
 
   /// Pull-to-refresh and the 60 second poll. Keeps stale data on failure.
@@ -83,7 +91,7 @@ class OverviewController extends AsyncNotifier<OverviewState> {
     try {
       final next = await _fetch(branchId);
       state = AsyncData(next);
-    } on ApiError catch (error, stack) {
+    } on Object catch (error, stack) {
       if (state.value == null) {
         state = AsyncError(error, stack);
       } else {

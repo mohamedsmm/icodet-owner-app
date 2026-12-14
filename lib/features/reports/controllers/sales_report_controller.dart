@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/api/api_error.dart';
+import 'package:owner/api/api_error.dart';
 import '../../../core/providers.dart';
-import '../data/reports_repository.dart';
-import '../domain/sales_report.dart';
+import 'package:owner/api/reports_api.dart';
+import 'package:owner/api/models/sales_report.dart';
 
 class ReportPeriodOption {
   const ReportPeriodOption(this.value);
@@ -51,7 +51,7 @@ class SalesReportController extends AsyncNotifier<SalesReportState> {
 
   Future<SalesReportState> _load(String period, int? branchId) async {
     final result = await ref
-        .read(reportsRepositoryProvider)
+        .read(reportsApiProvider)
         .sales(period: period, branchId: branchId);
     return SalesReportState(
       report: result.report,

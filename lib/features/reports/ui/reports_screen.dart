@@ -1,14 +1,16 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:owner/api/models/session.dart';
 import '../../../core/l10n.dart';
 import '../../../core/money.dart';
 import '../../../core/providers.dart';
 import '../../../core/ui/tokens.dart';
 import '../../../core/ui/widgets.dart';
 import '../controllers/report_sections_controller.dart';
+import '../data/report_export.dart';
 import '../controllers/sales_report_controller.dart';
-import '../domain/sales_report.dart';
+import 'package:owner/api/models/sales_report.dart';
 import 'report_sections.dart';
 
 class ReportsScreen extends ConsumerWidget {
@@ -49,7 +51,23 @@ class ReportsScreen extends ConsumerWidget {
                         style: context.texts.headlineSmall),
                   ),
                   GestureDetector(
-                    onTap: () => AppToast.show(context, l10n.comingSoon),
+                    onTap: () async {
+                      final branches = session?.branches ?? const <Branch>[];
+                      if (branches.isEmpty) return;
+                      final result = await showBranchPicker(
+                        context: context,
+                        branches: branches,
+                        selectedId: selectedBranch,
+                        allLabel: l10n.allBranches,
+                        title: l10n.switchBranch,
+                        cancelLabel: l10n.cancel,
+                      );
+                      if (result == null) return;
+                      // -1 is the "all branches" row.
+                      await ref
+                          .read(selectedBranchProvider.notifier)
+                          .select(result == -1 ? null : result);
+                    },
                     child: Container(
                       height: 34,
                       padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -62,16 +80,23 @@ class ReportsScreen extends ConsumerWidget {
                         children: [
                           Icon(Icons.storefront_outlined, size: 15, color: p.t2),
                           const SizedBox(width: 4),
-                          Text(branchName,
+                          ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 110),
+                            child: Text(
+                              branchName,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: context.texts.labelMedium
-                                  ?.copyWith(color: p.t1)),
+                                  ?.copyWith(color: p.t1),
+                            ),
+                          ),
                         ],
                       ),
                     ),
                   ),
                   const SizedBox(width: 6),
                   GestureDetector(
-                    onTap: () => AppToast.show(context, l10n.comingSoon),
+                    onTap: () => _export(context, ref, section),
                     child: Container(
                       width: 34,
                       height: 34,
@@ -153,6 +178,38 @@ class ReportsScreen extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  /// Exports what is on screen as CSV through the share sheet.
+  Future<void> _export(
+      BuildContext context, WidgetRef ref, String section) async {
+    final l10n = context.l10n;
+    final period = ref.read(selectedPeriodProvider);
+    final branch = ref.read(selectedBranchProvider);
+    final session = ref.read(sessionProvider);
+    final branchName = branch == null
+        ? l10n.allBranches
+        : session?.branches
+                .where((item) => item.id == branch)
+                .map((item) => item.name)
+                .firstOrNull ??
+            l10n.allBranches;
+    try {
+      await ReportExport.shareCsv(
+        section: section,
+        period: period,
+        branchName: branchName,
+        notAvailable: l10n.notAvailable,
+        currency: l10n.currency,
+        sales: ref.read(salesReportControllerProvider).value?.report,
+        items: ref.read(itemsReportControllerProvider).value?.report,
+        staff: ref.read(staffReportControllerProvider).value?.report,
+        hours: ref.read(hoursReportControllerProvider).value?.report,
+      );
+    } on Object catch (error) {
+      debugPrint('report export failed: $error');
+      if (context.mounted) AppToast.show(context, l10n.toastFailed);
+    }
   }
 
   List<Widget> _salesSection(BuildContext context, SalesReportState state) {
@@ -238,12 +295,6 @@ class ReportsScreen extends ConsumerWidget {
               summary.avgTicket.formatted,
               changePct(summary.avgTicket.piastres, previous.avgTicket.piastres),
             ),
-            const SizedBox(width: 8),
-            stat(
-              l10n.statProfit,
-              summary.profit?.formatted ?? l10n.notAvailable,
-              null,
-            ),
           ],
         ),
       ),
@@ -285,21 +336,9 @@ class ReportsScreen extends ConsumerWidget {
               bold: true,
             ),
             _BreakdownRow(
-              label: l10n.labelCost,
-              amount: summary.cost,
-              unavailableLabel: l10n.notAvailable,
-            ),
-            _BreakdownRow(
               label: l10n.labelTax,
               amount: summary.tax,
               negative: true,
-            ),
-            const Divider(height: 16),
-            _BreakdownRow(
-              label: l10n.labelProfit,
-              amount: summary.profit,
-              bold: true,
-              unavailableLabel: l10n.notAvailable,
             ),
           ],
         ),
@@ -425,8 +464,11 @@ class _CompareChart extends StatelessWidget {
         children: [
           for (final point in series)
             Expanded(
-              child: Column(
-                children: [
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => _showPoint(context, point),
+                child: Column(
+                  children: [
                   Expanded(
                     child: Stack(
                       alignment: Alignment.bottomCenter,
@@ -459,9 +501,78 @@ class _CompareChart extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(point.label, style: context.texts.labelSmall),
                 ],
+                ),
               ),
             ),
         ],
+      ),
+    );
+  }
+
+  /// Tapping a column explains that point: this period against the one before.
+  void _showPoint(BuildContext context, SeriesPoint point) {
+    final l10n = context.l10n;
+    final p = context.palette;
+    final change = point.previous.piastres <= 0
+        ? null
+        : changePct(point.value.piastres, point.previous.piastres);
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: p.raised,
+      builder: (context) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(18, 14, 18, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(point.label, style: context.texts.titleMedium),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(l10n.reportNetSales,
+                        style: context.texts.bodyMedium),
+                  ),
+                  MoneyText(
+                    amount: point.value,
+                    currency: l10n.currency,
+                    style: context.texts.titleMedium,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(l10n.previousPeriod,
+                        style: context.texts.bodyMedium),
+                  ),
+                  MoneyText(
+                    amount: point.previous,
+                    currency: l10n.currency,
+                    style: context.texts.bodyMedium?.copyWith(color: p.t2),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              if (change == null)
+                Text(l10n.reportNoPrevious, style: context.texts.bodySmall)
+              else
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: AppChip(
+                    label: l10n.reportVsPrevious(formatPercent(change)),
+                    background: change >= 0 ? p.okBg : p.badBg,
+                    foreground: change >= 0 ? p.okText : p.badText,
+                    icon: change >= 0
+                        ? Icons.trending_up_rounded
+                        : Icons.trending_down_rounded,
+                  ),
+                ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -473,14 +584,12 @@ class _BreakdownRow extends StatelessWidget {
     required this.amount,
     this.negative = false,
     this.bold = false,
-    this.unavailableLabel,
   });
 
   final String label;
   final Money? amount;
   final bool negative;
   final bool bold;
-  final String? unavailableLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -488,9 +597,8 @@ class _BreakdownRow extends StatelessWidget {
     final style = bold
         ? context.texts.titleMedium
         : context.texts.bodyMedium;
-    final value = amount == null
-        ? (unavailableLabel ?? '—')
-        : '${negative ? '-' : ''}${amount!.formatted}';
+    final value =
+        amount == null ? '—' : '${negative ? '-' : ''}${amount!.formatted}';
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 3),
       child: Row(

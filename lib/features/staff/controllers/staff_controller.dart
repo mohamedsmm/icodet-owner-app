@@ -1,9 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/api/api_error.dart';
+import 'package:owner/api/api_error.dart';
+import 'package:owner/api/result.dart';
 import '../../../core/providers.dart';
-import '../data/staff_repository.dart';
-import '../domain/staff_member.dart';
+import 'package:owner/api/staff_api.dart';
+import 'package:owner/api/models/staff_member.dart';
 
 class StaffState {
   const StaffState({
@@ -35,7 +36,7 @@ class StaffController extends AsyncNotifier<StaffState> {
     if (session == null) {
       throw const ApiError(message: 'not_signed_in', status: 401);
     }
-    final result = await ref.read(staffRepositoryProvider).list();
+    final result = (await ref.read(staffApiProvider).list()).unwrap();
     return StaffState(
       staff: result.staff,
       mocked: result.mocked,
@@ -61,7 +62,7 @@ class StaffController extends AsyncNotifier<StaffState> {
           .toList(growable: false),
     ));
     try {
-      await ref.read(staffRepositoryProvider).setActive(member.id, active);
+      await ref.read(staffApiProvider).setActive(member.id, active);
       return true;
     } on ApiError {
       state = AsyncData(current);
@@ -69,8 +70,8 @@ class StaffController extends AsyncNotifier<StaffState> {
     }
   }
 
-  Future<StaffActivationCode> activationCode(StaffMember member) =>
-      ref.read(staffRepositoryProvider).activationCode(member.id);
+  Future<StaffActivationCode> activationCode(StaffMember member) async =>
+      (await ref.read(staffApiProvider).activationCode(member.id)).unwrap();
 
   Future<bool> add({
     required String name,
@@ -82,15 +83,16 @@ class StaffController extends AsyncNotifier<StaffState> {
     String? posPin,
   }) async {
     try {
-      await ref.read(staffRepositoryProvider).create(
-            name: name,
-            email: email,
-            phone: phone,
-            password: password,
-            roleId: roleId,
-            branchId: branchId,
-            posPin: posPin,
-          );
+      (await ref.read(staffApiProvider).create(
+        name: name,
+        email: email,
+        phone: phone,
+        password: password,
+        roleId: roleId,
+        branchId: branchId,
+        posPin: posPin,
+      ))
+          .unwrap();
       await refresh();
       return true;
     } on ApiError {
@@ -98,6 +100,6 @@ class StaffController extends AsyncNotifier<StaffState> {
     }
   }
 
-  Future<List<StaffRole>> roles() =>
-      ref.read(staffRepositoryProvider).roles();
+  Future<List<StaffRole>> roles() async =>
+      (await ref.read(staffApiProvider).roles()).unwrap();
 }

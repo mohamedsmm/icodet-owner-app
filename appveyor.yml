@@ -1,4 +1,5 @@
-version: 1.0.{build}
+version: 1.0.1
+
 image: Ubuntu2204
 clone_depth: 1
 
@@ -16,6 +17,9 @@ environment:
   PUB_CACHE: /home/appveyor/.pub-cache
 
 install:
+  # flutter_local_notifications 23 and androidx.core 1.19 compile against API 37,
+  # so install the platform here instead of trusting the image to have it.
+  - SDKMANAGER=$(ls /usr/lib/android-sdk/cmdline-tools/*/bin/sdkmanager 2>/dev/null | head -1); [ -n "$SDKMANAGER" ] || SDKMANAGER=$(command -v sdkmanager); yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true; "$SDKMANAGER" "platforms;android-37"
   - if [ ! -x "$FLUTTER_HOME/bin/flutter" ]; then git clone --depth 1 --branch $FLUTTER_VERSION https://github.com/flutter/flutter.git $FLUTTER_HOME; fi
   - export PATH="$FLUTTER_HOME/bin:$PATH"; flutter --version
   - export PATH="$FLUTTER_HOME/bin:$PATH"; flutter config --no-analytics
@@ -26,6 +30,7 @@ install:
 build_script:
   - export PATH="$FLUTTER_HOME/bin:$PATH"; flutter build apk --release --target-platform android-arm64 --dart-define=FLAVOR=production --dart-define=ALLOW_DEMO=false
 
+# arm64 only, so the artifact is app-release.apk (not app-arm64-v8a-release.apk).
 artifacts:
-  - path: build/app/outputs/flutter-apk/*.apk
-    name: release-apk
+  - path: build/app/outputs/flutter-apk/app-release.apk
+    name: owner-1.0.1-arm64

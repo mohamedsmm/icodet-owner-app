@@ -46,7 +46,7 @@ class PlaceholderScreen extends StatelessWidget {
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child:
-                              Icon(Icons.arrow_forward, size: 19, color: p.t1),
+                              Icon(Icons.arrow_forward, size: 19, color: p.t1, textDirection: TextDirection.ltr),
                         ),
                       ),
                     ),

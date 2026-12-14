@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'api/api_client.dart';
+import 'package:owner/api/client.dart';
 import 'auth/auth_controller.dart';
-import 'auth/session.dart';
-import 'api/owner_api.dart';
+import 'package:owner/api/models/session.dart';
+import 'package:owner/api/owner_api.dart';
 import 'cache/offline_cache.dart';
 
 /// Overridden in main() once Hive is open.
