@@ -1,4 +1,4 @@
-version: 1.0.1
+version: 1.0.1.{build}
 
 image: Ubuntu2204
 clone_depth: 1
