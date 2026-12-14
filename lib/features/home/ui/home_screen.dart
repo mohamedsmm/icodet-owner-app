@@ -191,7 +191,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           foreground: p.badText,
           icon: Icons.shield_outlined,
           title: l10n.alertFraud(alerts.fraudHighOpen),
-          onTap: () => _comingSoon(context),
+          onTap: () => context.go('/more/alerts'),
         ),
       for (final shortage in alerts.shortages)
         AlertCard(
@@ -203,7 +203,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             shortage.branch,
           ),
           subtitle: l10n.alertShortageSub(shortage.cashier),
-          onTap: () => _comingSoon(context),
+          onTap: () => context.go('/more/shifts'),
         ),
       if (alerts.stockLow > 0)
         AlertCard(
@@ -211,7 +211,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           foreground: p.warnText,
           icon: Icons.inventory_2_outlined,
           title: l10n.alertStockLow(alerts.stockLow),
-          onTap: () => _comingSoon(context),
+          onTap: () => context.go('/menu'),
         ),
       if (alerts.devicesPending > 0)
         AlertCard(
@@ -219,7 +219,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           foreground: p.warnText,
           icon: Icons.desktop_windows_outlined,
           title: l10n.alertDevicesPending(alerts.devicesPending),
-          onTap: () => _comingSoon(context),
+          onTap: () => context.go('/more/devices'),
         ),
       for (final device in alerts.devicesOffline)
         AlertCard(
@@ -229,7 +229,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           title: l10n.alertDeviceOffline(device.branch),
           subtitle: l10n.alertDeviceOfflineSub(
               _formatAgo(context, device.lastSyncAt)),
-          onTap: () => _comingSoon(context),
+          onTap: () => context.go('/more/devices'),
         ),
       if (overview.hourly.any((point) => point.sales.piastres > 0))
         _HourlyCard(hourly: overview.hourly),
@@ -292,9 +292,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  void _comingSoon(BuildContext context) {
-    AppToast.show(context, context.l10n.comingSoon);
-  }
 }
 
 String _formatSeconds(BuildContext context, int seconds) {
@@ -607,14 +604,10 @@ class _Header extends ConsumerWidget {
         ? l10n.greetingMorning(name)
         : l10n.greetingEvening(name);
 
-    final branches = session?.branches ?? const <Branch>[];
-    final selectedName = selectedBranchId == null
-        ? l10n.allBranches
-        : branches
-            .where((b) => b.id == selectedBranchId)
-            .map((b) => b.name)
-            .firstOrNull ??
-            l10n.allBranches;
+    // The picker loads the branches, so the name comes from the loaded list
+    // rather than from the session copy.
+    final selectedName =
+        ref.watch(selectedBranchNameProvider) ?? l10n.allBranches;
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -682,7 +675,7 @@ class _Header extends ConsumerWidget {
         ),
         const SizedBox(width: 4),
         GestureDetector(
-          onTap: () => AppToast.show(context, l10n.comingSoon),
+          onTap: () => context.go('/more/alerts'),
           child: Padding(
             padding: const EdgeInsets.all(4),
             child: Badge(

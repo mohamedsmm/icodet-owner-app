@@ -207,3 +207,19 @@ class _BranchRow extends StatelessWidget {
     );
   }
 }
+
+/// The name of the selected branch, resolved from the branch list the picker
+/// loads, falling back to the copy that came with the session.
+///
+/// The screens used to read `session.branches` only, so a restored session
+/// without branches showed «كل الفروع» even while a branch was selected.
+final selectedBranchNameProvider = Provider<String?>((ref) {
+  final id = ref.watch(selectedBranchProvider);
+  if (id == null) return null;
+  final loaded = ref.watch(branchesProvider).value;
+  final fromSession = ref.watch(sessionProvider)?.branches;
+  for (final branch in [...?loaded, ...?fromSession]) {
+    if (branch.id == id) return branch.name;
+  }
+  return null;
+});

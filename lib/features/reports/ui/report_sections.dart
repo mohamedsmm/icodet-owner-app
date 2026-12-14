@@ -5,6 +5,7 @@ import '../../../core/l10n.dart';
 import '../../../core/money.dart';
 import '../../../core/ui/tokens.dart';
 import '../../../core/ui/widgets.dart';
+import 'package:owner/api/models/sales_report.dart';
 import '../controllers/report_sections_controller.dart';
 
 class ItemsSection extends ConsumerStatefulWidget {
@@ -145,7 +146,7 @@ class StaffSection extends ConsumerWidget {
                       ),
                       if (person.flag)
                         GestureDetector(
-                          onTap: () => AppToast.show(context, l10n.comingSoon),
+                          onTap: () => _showStaffReview(context, person),
                           child: Text(
                             l10n.flagReview,
                             style: context.texts.labelSmall?.copyWith(
@@ -163,6 +164,81 @@ class StaffSection extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// What the server flagged on this person, in one place.
+///
+/// The row used to answer a tap with «قريبًا»; a control that says a review is
+/// needed has to open something the owner can actually read.
+void _showStaffReview(BuildContext context, StaffRow person) {
+  final l10n = context.l10n;
+  final p = context.palette;
+  showModalBottomSheet<void>(
+    context: context,
+    backgroundColor: p.raised,
+    builder: (context) => SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(18, 10, 18, 18),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Center(
+              child: Container(
+                width: 40,
+                height: 5,
+                decoration: BoxDecoration(
+                  color: p.line,
+                  borderRadius: BorderRadius.circular(3),
+                ),
+              ),
+            ),
+            const SizedBox(height: 14),
+            Text(l10n.flagReview, style: context.texts.titleMedium),
+            const SizedBox(height: 4),
+            Text(person.name, style: context.texts.bodyMedium),
+            const SizedBox(height: 12),
+            ListRow(
+              icon: Icons.payments_outlined,
+              title: l10n.sectionSales,
+              trailing: Text('${person.sales.formatted} ${l10n.currency}',
+                  style: context.texts.titleSmall),
+            ),
+            ListRow(
+              icon: Icons.receipt_long_outlined,
+              title: 'الطلبات',
+              trailing: Text('${person.orders}', style: context.texts.titleSmall),
+            ),
+            ListRow(
+              icon: Icons.percent_rounded,
+              title: l10n.staffDiscountsLabel,
+              trailing: Text('${formatPercent(person.discountPct)}%',
+                  style: context.texts.titleSmall),
+            ),
+            ListRow(
+              icon: Icons.cancel_outlined,
+              title: l10n.staffCancelsLabel,
+              trailing: Text('${person.cancels}', style: context.texts.titleSmall),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              'الموظف ده متعلّم للمراجعة من السيرفر حسب أرقام الفترة المختارة.',
+              style: context.texts.bodySmall,
+            ),
+            const SizedBox(height: 14),
+            SizedBox(
+              height: AppSizes.heightButton,
+              child: FilledButton(
+                onPressed: () => Navigator.of(context).pop(),
+                style: FilledButton.styleFrom(backgroundColor: p.brand),
+                child: Text(l10n.cancel),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 }
 
 class HoursSection extends ConsumerStatefulWidget {

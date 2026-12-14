@@ -1,12 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:owner/api/models/session.dart';
 import '../../../core/l10n.dart';
 import '../../../core/money.dart';
 import '../../../core/providers.dart';
 import '../../../core/ui/tokens.dart';
 import '../../../core/ui/widgets.dart';
+import 'package:owner/features/home/controllers/branches_controller.dart';
 import '../controllers/report_sections_controller.dart';
 import '../data/report_export.dart';
 import '../controllers/sales_report_controller.dart';
@@ -23,16 +23,10 @@ class ReportsScreen extends ConsumerWidget {
     final period = ref.watch(selectedPeriodProvider);
     final section = ref.watch(selectedSectionProvider);
     final selectedBranch = ref.watch(selectedBranchProvider);
-    final session = ref.watch(sessionProvider);
     final async = ref.watch(salesReportControllerProvider);
 
-    final branchName = selectedBranch == null
-        ? l10n.allBranches
-        : session?.branches
-                .where((b) => b.id == selectedBranch)
-                .map((b) => b.name)
-                .firstOrNull ??
-            l10n.allBranches;
+    final branchName =
+        ref.watch(selectedBranchNameProvider) ?? l10n.allBranches;
 
     return Scaffold(
       body: SafeArea(
@@ -52,11 +46,12 @@ class ReportsScreen extends ConsumerWidget {
                   ),
                   GestureDetector(
                     onTap: () async {
-                      final branches = session?.branches ?? const <Branch>[];
-                      if (branches.isEmpty) return;
-                      final result = await showBranchPicker(
+                      // The sheet loads the branches itself, so a tap always
+                      // answers: a list, a spinner, or an error with retry. It
+                      // used to return silently when the session held none.
+                      final result = await showBranchSheet(
                         context: context,
-                        branches: branches,
+                        ref: ref,
                         selectedId: selectedBranch,
                         allLabel: l10n.allBranches,
                         title: l10n.switchBranch,

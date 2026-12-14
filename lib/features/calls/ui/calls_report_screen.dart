@@ -8,8 +8,8 @@ import '../../../core/native/device_actions.dart';
 import '../../../core/ui/tokens.dart';
 import '../../../core/ui/widgets.dart';
 import 'package:owner/api/models/calls_report.dart';
-import 'package:owner/api/models/session.dart';
 import 'package:owner/api/result.dart';
+import 'package:owner/features/home/controllers/branches_controller.dart';
 import '../controllers/calls_controller.dart';
 import 'calls_day_chart.dart';
 import 'calls_range_sheet.dart';
@@ -29,9 +29,7 @@ class CallsReportScreen extends ConsumerWidget {
     final async = ref.watch(callsControllerProvider);
     final period = ref.watch(callsPeriodProvider);
     final range = ref.watch(callsRangeProvider);
-    final session = ref.watch(sessionProvider);
     final selectedBranch = ref.watch(selectedBranchProvider);
-    final branches = session?.branches ?? const <Branch>[];
 
     return Scaffold(
       body: SafeArea(
@@ -64,12 +62,12 @@ class CallsReportScreen extends ConsumerWidget {
                   Expanded(
                     child: Text('المكالمات', style: context.texts.headlineSmall),
                   ),
-                  if (branches.isNotEmpty)
-                    GestureDetector(
+                  GestureDetector(
                       onTap: () async {
-                        final result = await showBranchPicker(
+                        // Always answers: the sheet loads the branches itself.
+                        final result = await showBranchSheet(
                           context: context,
-                          branches: branches,
+                          ref: ref,
                           selectedId: selectedBranch,
                           allLabel: l10n.allBranches,
                           title: l10n.switchBranch,
@@ -94,7 +92,8 @@ class CallsReportScreen extends ConsumerWidget {
                                 size: 15, color: p.t2),
                             const SizedBox(width: 5),
                             Text(
-                              _branchLabel(l10n, branches, selectedBranch),
+                              ref.watch(selectedBranchNameProvider) ??
+                                  l10n.allBranches,
                               style: context.texts.labelSmall,
                             ),
                             const SizedBox(width: 2),
@@ -186,13 +185,6 @@ class CallsReportScreen extends ConsumerWidget {
     return 'من $start لـ $end مفيش مكالمة متسجلة على الفرع.';
   }
 
-  String _branchLabel(AppL10n l10n, List<Branch> branches, int? selected) {
-    if (selected == null) return l10n.allBranches;
-    for (final branch in branches) {
-      if (branch.id == selected) return branch.name;
-    }
-    return l10n.allBranches;
-  }
 
   List<Widget> _body(BuildContext context, CallsReport report) {
     final p = context.palette;

@@ -33,47 +33,86 @@ const _sampleItems = <ItemRow>[
   ItemRow(
     id: 1,
     name: 'شاورما لحم',
-    qty: 12,
-    sales: Money(216000),
+    qty: 6,
+    sales: Money(90000),
     profit: null,
     marginPct: null,
   ),
   ItemRow(
     id: 2,
     name: 'برجر دجاج',
-    qty: 9,
-    sales: Money(148500),
+    qty: 4,
+    sales: Money(66000),
     profit: null,
     marginPct: null,
   ),
   ItemRow(
     id: 3,
     name: 'عصير مانجو',
-    qty: 7,
-    sales: Money(52500),
+    qty: 3,
+    sales: Money(22500),
+    profit: null,
+    marginPct: null,
+  ),
+];
+
+/// The same report scoped to branch 3: two orders, four units, 1,284.00 —
+/// which is what the overview card next to it says for that branch.
+const _branchItems = <ItemRow>[
+  ItemRow(
+    id: 1,
+    name: 'شاورما لحم',
+    qty: 2,
+    sales: Money(72000),
+    profit: null,
+    marginPct: null,
+  ),
+  ItemRow(
+    id: 2,
+    name: 'برجر دجاج',
+    qty: 1,
+    sales: Money(38400),
+    profit: null,
+    marginPct: null,
+  ),
+  ItemRow(
+    id: 3,
+    name: 'عصير مانجو',
+    qty: 1,
+    sales: Money(18000),
     profit: null,
     marginPct: null,
   ),
 ];
 
 class _FakeReportsApi extends ReportsApi {
-  _FakeReportsApi(this.rows) : super(OwnerApi(ApiClient(), null));
+  _FakeReportsApi(this.allRows, {this.branchRows}) : super(OwnerApi(ApiClient(), null));
 
-  final List<ItemRow> rows;
+  final List<ItemRow> allRows;
+
+  /// What the endpoint returns when a branch is passed. A branch-scoped report
+  /// and an all-branch report are different answers; the fake keeps them apart
+  /// so a screen that forgets to pass the branch shows it.
+  final List<ItemRow>? branchRows;
+
+  int? lastBranchId;
 
   @override
-  Future<ItemsReportResult> items({required String period, int? branchId}) async =>
-      ItemsReportResult(
-        report: ItemsReport(
-          period: ReportPeriod(
-            from: DateTime(2026, 12, 14),
-            to: DateTime(2026, 12, 14),
-            label: 'today',
-          ),
-          items: rows,
+  Future<ItemsReportResult> items({required String period, int? branchId}) async {
+    lastBranchId = branchId;
+    final rows = branchId == null ? allRows : (branchRows ?? allRows);
+    return ItemsReportResult(
+      report: ItemsReport(
+        period: ReportPeriod(
+          from: DateTime(2026, 12, 14),
+          to: DateTime(2026, 12, 14),
+          label: 'today',
         ),
-        mocked: false,
-      );
+        items: rows,
+      ),
+      mocked: false,
+    );
+  }
 }
 
 class _FakeAlertsApi extends AlertsApi {
@@ -157,7 +196,8 @@ void main() {
   Future<void> pumpHome(WidgetTester tester, Overview overview,
       {List<Override> overrides = const [],
       List<OwnerAlert> alerts = const [],
-      List<ItemRow> items = _sampleItems}) async {
+      List<ItemRow> items = _sampleItems,
+      List<ItemRow>? branchItems}) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -166,7 +206,8 @@ void main() {
         overrides: [
           offlineCacheProvider.overrideWithValue(cache),
           alertsApiProvider.overrideWithValue(_FakeAlertsApi(alerts)),
-          reportsApiProvider.overrideWithValue(_FakeReportsApi(items)),
+          reportsApiProvider.overrideWithValue(
+              _FakeReportsApi(items, branchRows: branchItems)),
           authControllerProvider.overrideWith(_RealSession.new),
           overviewControllerProvider.overrideWith(
             () => _FixedOverview(OverviewState(
@@ -336,6 +377,7 @@ void main() {
             ])),
         selectedBranchProvider.overrideWith(() => _FixedBranch(3)),
       ],
+      branchItems: _branchItems,
     );
     await expectLater(
       find.byType(MaterialApp),
