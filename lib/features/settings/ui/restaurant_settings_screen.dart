@@ -28,7 +28,9 @@ class RestaurantSettingsScreen extends ConsumerStatefulWidget {
 
 class _RestaurantSettingsScreenState
     extends ConsumerState<RestaurantSettingsScreen> {
-  static const _tabs = ['info', 'tax', 'receipt', 'branches'];
+  // The receipt has its own screen now (/more/settings/receipt); editing it in
+  // two places let one save overwrite the other.
+  static const _tabs = ['info', 'tax', 'branches'];
 
   int _tab = 0;
   bool _busy = false;
@@ -197,7 +199,6 @@ class _RestaurantSettingsScreenState
     final labels = [
       l10n.rsTabInfo,
       l10n.rsTabTax,
-      l10n.rsTabReceipt,
       l10n.rsTabBranches,
     ];
 
@@ -238,6 +239,17 @@ class _RestaurantSettingsScreenState
                 setState(() => _tab = index);
                 _load(_tabs[index]);
               },
+            ),
+            const SizedBox(height: 12),
+            // One editor for the receipt: this row opens it instead of a tab.
+            AppCard(
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              child: ListRow(
+                icon: Icons.receipt_long_outlined,
+                title: 'إعدادات الشيك',
+                meta: 'شكل الإيصال والرسائل المطبوعة',
+                onTap: () => context.go('/more/settings/receipt'),
+              ),
             ),
             const SizedBox(height: 12),
             if (_loading.contains(tab))

@@ -1,7 +1,9 @@
 package net.icodet.owner
 
+import android.app.role.RoleManager
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import io.flutter.embedding.android.FlutterFragmentActivity
@@ -14,6 +16,8 @@ class MainActivity : FlutterFragmentActivity() {
         super.onCreate(savedInstanceState)
         // Keeps the home-screen widget current while the app is closed.
         WidgetRefresh.schedule(applicationContext)
+        // The bridge's call-state listener, when the phone allows it.
+        CallTracker.start(applicationContext)
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -51,12 +55,64 @@ class MainActivity : FlutterFragmentActivity() {
                             result.error("settings_failed", error.message, null)
                         }
                     }
+                    // ROLE_CALL_SCREENING is granted by the user in a system
+                    // dialog. Only one app on the device can hold it, so the app
+                    // asks, then re-reads the state instead of assuming.
+                    "callScreeningStatus" -> result.success(callScreeningStatus())
+                    "requestCallScreening" -> {
+                        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+                            result.success(false)
+                            return@setMethodCallHandler
+                        }
+                        val roleManager = getSystemService(RoleManager::class.java)
+                        if (roleManager == null || !roleManager.isRoleAvailable(RoleManager.ROLE_CALL_SCREENING)) {
+                            result.success(false)
+                            return@setMethodCallHandler
+                        }
+                        if (roleManager.isRoleHeld(RoleManager.ROLE_CALL_SCREENING)) {
+                            result.success(true)
+                            return@setMethodCallHandler
+                        }
+                        val intent = roleManager.createRequestRoleIntent(RoleManager.ROLE_CALL_SCREENING)
+                        startActivityForResult(intent, CALL_SCREENING_REQUEST)
+                        result.success(false)
+                    }
+                    "hasPhoneState" -> result.success(
+                        checkSelfPermission(android.Manifest.permission.READ_PHONE_STATE) ==
+                            android.content.pm.PackageManager.PERMISSION_GRANTED
+                    )
+                    "requestPhoneState" -> {
+                        requestPermissions(
+                            arrayOf(android.Manifest.permission.READ_PHONE_STATE),
+                            PHONE_STATE_REQUEST
+                        )
+                        result.success(true)
+                    }
+                    "dropCallQueue" -> {
+                        val count = call.argument<Int>("count") ?: 0
+                        CallQueue.drop(applicationContext, count)
+                        result.success(true)
+                    }
+                    "callQueue" -> result.success(CallQueue.read(applicationContext))
+                    "callQueueCount" -> result.success(CallQueue.count(applicationContext))
+                    "clearCallQueue" -> {
+                        CallQueue.clear(applicationContext)
+                        result.success(true)
+                    }
                     else -> result.notImplemented()
                 }
             }
     }
 
+    private fun callScreeningStatus(): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return false
+        val roleManager = getSystemService(RoleManager::class.java) ?: return false
+        return roleManager.isRoleHeld(RoleManager.ROLE_CALL_SCREENING)
+    }
+
     private companion object {
         const val CHANNEL = "net.icodet.owner/native"
+        const val CALL_SCREENING_REQUEST = 41
+        const val PHONE_STATE_REQUEST = 42
     }
 }

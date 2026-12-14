@@ -7,6 +7,7 @@ import '../../../core/ui/app_settings.dart';
 import '../../../core/ui/tokens.dart';
 import '../../../core/ui/widgets.dart';
 import '../../home/ui/owner_widget_sheet.dart';
+import '../../tour/tour_controller.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -78,6 +79,11 @@ class SettingsScreen extends ConsumerWidget {
                     onTap: () => context.go('/more/settings/restaurant'),
                   ),
                   ListRow(
+                    icon: Icons.receipt_long_outlined,
+                    title: 'إعدادات الشيك',
+                    onTap: () => context.go('/more/settings/receipt'),
+                  ),
+                  ListRow(
                     icon: Icons.widgets_outlined,
                     title: l10n.widgetTitle,
                     onTap: () => OwnerWidgetSheet.show(context),
@@ -86,6 +92,16 @@ class SettingsScreen extends ConsumerWidget {
                     icon: Icons.lock_outline_rounded,
                     title: l10n.settingsSecurity,
                     onTap: () => context.go('/more/settings/security'),
+                  ),
+                  ListRow(
+                    icon: Icons.help_outline_rounded,
+                    title: 'إعادة الشرح',
+                    onTap: () async {
+                      await ref.read(tourSeenProvider.notifier).reset();
+                      if (!context.mounted) return;
+                      ref.read(tourControllerProvider.notifier).start();
+                      context.go('/today');
+                    },
                   ),
                 ],
               ),

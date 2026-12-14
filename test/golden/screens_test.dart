@@ -894,12 +894,6 @@ void main() {
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/restaurant_tax_light.png'),
     );
-    await tester.tap(find.text('الإيصال'));
-    await tester.pumpAndSettle();
-    await expectLater(
-      find.byType(MaterialApp),
-      matchesGoldenFile('goldens/restaurant_receipt_light.png'),
-    );
     await tester.tap(find.text('الفروع'));
     await tester.pumpAndSettle();
     await expectLater(

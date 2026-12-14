@@ -1,0 +1,110 @@
+import 'dart:convert';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'package:owner/api/models/receipt_settings.dart';
+import 'package:owner/api/result.dart';
+import 'package:owner/api/settings_api.dart';
+import 'package:owner/core/providers.dart';
+
+/// The receipt editor: one draft, one saved copy, and an explicit save.
+///
+/// Nothing here saves on its own. The screen shows «حفظ» only while the draft
+/// differs from the saved copy, and a failed save keeps the draft so nothing the
+/// owner typed is lost.
+class ReceiptEditorState {
+  const ReceiptEditorState({
+    required this.draft,
+    required this.saved,
+    required this.readOnly,
+    this.saving = false,
+  });
+
+  final ReceiptSettings draft;
+  final ReceiptSettings saved;
+
+  /// True when the account may not write settings: the screen still reads.
+  final bool readOnly;
+  final bool saving;
+
+  /// Deep comparison: the payload holds lists and nested maps, and `==` on
+  /// those is identity, so a shallow compare reported every draft as changed.
+  bool get dirty =>
+      jsonEncode(draft.toServer()) != jsonEncode(saved.toServer());
+
+  ReceiptEditorState copyWith({
+    ReceiptSettings? draft,
+    ReceiptSettings? saved,
+    bool? readOnly,
+    bool? saving,
+  }) =>
+      ReceiptEditorState(
+        draft: draft ?? this.draft,
+        saved: saved ?? this.saved,
+        readOnly: readOnly ?? this.readOnly,
+        saving: saving ?? this.saving,
+      );
+}
+
+final receiptSettingsControllerProvider =
+    AsyncNotifierProvider<ReceiptSettingsController, ReceiptEditorState>(
+        ReceiptSettingsController.new);
+
+class ReceiptSettingsController extends AsyncNotifier<ReceiptEditorState> {
+  @override
+  Future<ReceiptEditorState> build() async {
+    final session = await ref.watch(authControllerProvider.future);
+    if (session == null) {
+      throw StateError('not_signed_in');
+    }
+    final result = await ref.read(settingsApiProvider).receiptSettings();
+    final settings = ReceiptSettings(result.unwrap().data);
+    return ReceiptEditorState(
+      draft: settings,
+      saved: settings,
+      readOnly: !session.isOwner,
+    );
+  }
+
+  ReceiptEditorState? get _state => state.value;
+
+  /// Replaces the draft. The screen builds the next [ReceiptSettings] from the
+  /// current one, so every edit stays a pure value change.
+  void edit(ReceiptSettings Function(ReceiptSettings draft) change) {
+    final current = _state;
+    if (current == null || current.readOnly) return;
+    state = AsyncData(current.copyWith(draft: change(current.draft)));
+  }
+
+  void discard() {
+    final current = _state;
+    if (current == null) return;
+    state = AsyncData(current.copyWith(draft: current.saved));
+  }
+
+  /// Sends the draft. Returns false and keeps the draft when the server refuses.
+  Future<bool> save() async {
+    final current = _state;
+    if (current == null || current.readOnly || current.saving) return false;
+    state = AsyncData(current.copyWith(saving: true));
+    try {
+      final result = await ref
+          .read(settingsApiProvider)
+          .saveReceiptSettings(current.draft.toServer());
+      result.unwrap();
+      final saved = current.copyWith(
+        saved: current.draft,
+        saving: false,
+      );
+      state = AsyncData(saved);
+      return true;
+    } on Object {
+      state = AsyncData(current.copyWith(saving: false));
+      return false;
+    }
+  }
+
+  Future<void> reload() async {
+    state = const AsyncLoading();
+    state = await AsyncValue.guard(build);
+  }
+}

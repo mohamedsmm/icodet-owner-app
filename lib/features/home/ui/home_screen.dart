@@ -20,6 +20,7 @@ import 'package:owner/api/models/owner_alert.dart';
 import '../../../core/ui/tokens.dart';
 import '../../../core/ui/widgets.dart';
 import '../controllers/branches_controller.dart';
+import '../../tour/tour_controller.dart';
 import '../controllers/overview_controller.dart';
 import '../data/widget_refresh.dart';
 import 'package:owner/api/models/overview.dart';
@@ -78,8 +79,23 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     super.dispose();
   }
 
+  /// The first run after sign-in starts the tour once the session is in and
+  /// every card has a box. Guarded on `active` so a rebuild never rewinds it.
+  void _startTourOnce() {
+    final session = ref.watch(sessionProvider);
+    if (session == null || !session.isOwner) return;
+    if (ref.watch(tourSeenProvider)) return;
+    if (ref.watch(tourControllerProvider).active) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (ref.read(tourControllerProvider).active) return;
+      ref.read(tourControllerProvider.notifier).start();
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
+    _startTourOnce();
     final session = ref.watch(sessionProvider);
     final selectedBranch = ref.watch(selectedBranchProvider);
     final async = ref.watch(overviewControllerProvider);
@@ -144,7 +160,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ),
           ),
         ),
-      _HeroSalesCard(overview: overview),
+      _HeroSalesCard(
+        key: TourKeys.salesKey,
+        overview: overview,
+      ),
       Padding(
         padding: const EdgeInsets.only(top: AppSizes.cardGap),
         child: Row(
@@ -236,8 +255,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       if (ref.watch(selectedBranchProvider) == null && overview.branches.isNotEmpty)
         _BranchesCard(branches: overview.branches),
       const _NotificationPermissionNotice(),
-      const _RecentAlertsCard(),
-      const _TopItemsCard(),
+      _RecentAlertsCard(key: TourKeys.alertsKey),
+      _TopItemsCard(key: TourKeys.topItemsKey),
       Padding(
         padding: const EdgeInsets.only(top: 12),
         child: Row(
@@ -407,7 +426,7 @@ class _NotificationPermissionNotice extends ConsumerWidget {
 
 /// The newest alerts, so a quiet day still shows what the app is watching.
 class _RecentAlertsCard extends ConsumerWidget {
-  const _RecentAlertsCard();
+  const _RecentAlertsCard({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -516,7 +535,7 @@ class _RecentAlertsCard extends ConsumerWidget {
 
 /// The three best sellers of the day: real lines from the items report.
 class _TopItemsCard extends ConsumerWidget {
-  const _TopItemsCard();
+  const _TopItemsCard({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -648,6 +667,7 @@ class _Header extends ConsumerWidget {
                 .select(result == -1 ? null : result);
           },
           child: Container(
+            key: TourKeys.branchKey,
             height: 40,
             padding: const EdgeInsets.symmetric(horizontal: 12),
             decoration: BoxDecoration(
@@ -693,7 +713,7 @@ class _Header extends ConsumerWidget {
 }
 
 class _HeroSalesCard extends StatelessWidget {
-  const _HeroSalesCard({required this.overview});
+  const _HeroSalesCard({super.key, required this.overview});
 
   final Overview overview;
 

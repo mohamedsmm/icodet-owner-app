@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/providers.dart';
 import '../core/ui/tokens.dart';
 import '../features/alerts/ui/alerts_screen.dart';
+import '../features/calls/ui/call_bridge_screen.dart';
 import '../features/calls/ui/calls_report_screen.dart';
 import '../features/approvals/ui/approvals_screen.dart';
 import '../features/auth/ui/login_screen.dart';
@@ -16,6 +17,7 @@ import '../features/menu/ui/menu_screen.dart';
 import '../features/reports/ui/reports_screen.dart';
 import '../features/shell/ui/app_shell.dart';
 import '../features/settings/ui/settings_screen.dart';
+import '../features/settings/ui/receipt_settings_screen.dart';
 import '../features/settings/ui/restaurant_settings_screen.dart';
 import '../features/settings/ui/settings_section_screen.dart';
 import '../features/shell/ui/more_screen.dart';
@@ -41,6 +43,15 @@ final routerProvider = Provider<GoRouter>((ref) {
       final signedIn = auth.value != null;
       if (!signedIn) return location == '/login' ? null : '/login';
       if (location == '/login' || location == '/splash') return '/today';
+      // A cashier signs into the same app to feed the call bridge. Everything
+      // that belongs to the owner stays out of reach.
+      final session = auth.value;
+      if (session != null && !session.isOwner) {
+        const allowed = ['/more/calls', '/more/calls/bridge', '/more'];
+        if (!allowed.any((path) => location == path || location.startsWith('$path/'))) {
+          return '/more/calls';
+        }
+      }
       return null;
     },
     routes: [
@@ -104,6 +115,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                             const RestaurantSettingsScreen(),
                       ),
                       GoRoute(
+                        path: 'receipt',
+                        builder: (context, state) =>
+                            const ReceiptSettingsScreen(),
+                      ),
+                      GoRoute(
                         path: ':section',
                         builder: (context, state) => SettingsSectionScreen(
                           section: state.pathParameters['section'] ?? 'approvals',
@@ -114,6 +130,12 @@ final routerProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'calls',
                     builder: (context, state) => const CallsReportScreen(),
+                    routes: [
+                      GoRoute(
+                        path: 'bridge',
+                        builder: (context, state) => const CallBridgeScreen(),
+                      ),
+                    ],
                   ),
                   GoRoute(
                     path: 'alerts',

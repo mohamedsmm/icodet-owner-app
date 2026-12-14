@@ -3,8 +3,12 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n.dart';
+import '../../../api/call_bridge_api.dart';
+import '../../../core/providers.dart';
 import '../../../core/ui/tokens.dart';
 import '../../home/controllers/overview_controller.dart';
+import '../../tour/tour_controller.dart';
+import '../../tour/tour_overlay.dart';
 
 class AppShell extends ConsumerWidget {
   const AppShell({super.key, required this.navigationShell});
@@ -18,6 +22,51 @@ class AppShell extends ConsumerWidget {
     final overview = ref.watch(overviewControllerProvider).value?.overview;
     final pendingApprovals = overview?.alerts.pendingApprovals ?? 0;
     final pendingDevices = overview?.alerts.devicesPending ?? 0;
+
+    // Drains the call bridge's queue as soon as the app is open and signed in.
+    ref.watch(bridgeFlushProvider);
+    final cashier = !(ref.watch(sessionProvider)?.isOwner ?? true);
+    if (cashier) {
+      return Scaffold(
+        body: navigationShell,
+        bottomNavigationBar: Container(
+          decoration: BoxDecoration(
+            color: p.raised,
+            border: Border(top: BorderSide(color: p.line)),
+          ),
+          child: SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(4, 6, 4, 6),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: _TabButton(
+                      icon: Icons.phone_in_talk_outlined,
+                      activeIcon: Icons.phone_in_talk_rounded,
+                      label: 'المكالمات',
+                      badge: 0,
+                      active: true,
+                      onTap: () => context.go('/more/calls'),
+                    ),
+                  ),
+                  Expanded(
+                    child: _TabButton(
+                      icon: Icons.settings_phone_outlined,
+                      activeIcon: Icons.settings_phone_rounded,
+                      label: 'الجسر',
+                      badge: 0,
+                      active: false,
+                      onTap: () => context.go('/more/calls/bridge'),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
 
     final items = <({IconData icon, IconData activeIcon, String label, int badge})>[
       (
@@ -53,8 +102,15 @@ class AppShell extends ConsumerWidget {
     ];
 
     return Scaffold(
-      body: navigationShell,
+      body: Stack(
+        children: [
+          navigationShell,
+          // The tour lives here so it can spotlight the bottom bar too.
+          const TourOverlay(),
+        ],
+      ),
       bottomNavigationBar: Container(
+        key: TourKeys.navigationKey,
         decoration: BoxDecoration(
           color: p.raised,
           border: Border(top: BorderSide(color: p.line)),

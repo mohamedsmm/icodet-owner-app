@@ -97,6 +97,11 @@ class MoreScreen extends ConsumerWidget {
                     onTap: () => context.go('/more/calls'),
                   ),
                   ListRow(
+                    icon: Icons.settings_phone_outlined,
+                    title: 'جسر المكالمات',
+                    onTap: () => context.go('/more/calls/bridge'),
+                  ),
+                  ListRow(
                     icon: Icons.notifications_none_rounded,
                     title: 'الإشعارات',
                     onTap: () => context.go('/more/alerts'),

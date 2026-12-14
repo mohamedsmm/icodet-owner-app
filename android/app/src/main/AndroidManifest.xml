@@ -46,6 +46,17 @@
         <receiver
             android:name=".WidgetRefreshReceiver"
             android:exported="false" />
+        <!-- The call bridge. The system binds this service before a call rings
+             and only while the user has granted the call-screening role; it
+             needs no permission of its own beyond the binding. -->
+        <service
+            android:name=".CallBridgeService"
+            android:exported="true"
+            android:permission="android.permission.BIND_SCREENING_SERVICE">
+            <intent-filter>
+                <action android:name="android.telecom.CallScreeningService" />
+            </intent-filter>
+        </service>
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
