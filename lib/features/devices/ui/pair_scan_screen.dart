@@ -6,6 +6,8 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../../../core/l10n.dart';
 import '../../../core/providers.dart';
+import 'package:owner/api/models/session.dart';
+import 'package:owner/features/home/controllers/branches_controller.dart';
 import '../../../core/ui/tokens.dart';
 import '../../../core/ui/widgets.dart';
 import '../controllers/devices_controller.dart';
@@ -216,9 +218,34 @@ class _PairDeviceSheetState extends ConsumerState<PairDeviceSheet> {
 
   Future<void> _pair() async {
     final l10n = context.l10n;
-    final branchId = _branchId;
+    var branchId = _branchId;
     final name = _name.text.trim();
-    if (branchId == null || name.isEmpty) return;
+    if (name.isEmpty) {
+      AppToast.show(context, 'اكتب اسم الجهاز');
+      return;
+    }
+    // The sheet defaults to the first branch, but a session without branches
+    // left this null and «إضافة» did nothing.
+    if (branchId == null) {
+      final known = ref.read(branchesProvider).value ??
+          ref.read(sessionProvider)?.branches ??
+          const <Branch>[];
+      if (known.isNotEmpty) {
+        branchId = known.first.id;
+      } else {
+        try {
+          final loaded = await ref.read(branchesProvider.future);
+          if (loaded.isNotEmpty) branchId = loaded.first.id;
+        } on Object {
+          branchId = null;
+        }
+      }
+      if (!mounted) return;
+      if (branchId == null) {
+        AppToast.show(context, 'مفيش فروع متاحة للحساب ده');
+        return;
+      }
+    }
     setState(() => _busy = true);
     try {
       final ok = await ref.read(devicesControllerProvider.notifier).pair(

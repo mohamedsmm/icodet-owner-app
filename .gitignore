@@ -15,3 +15,4 @@ ios/.symlinks/
 ios/Flutter/Flutter.framework
 ios/Flutter/Flutter.podspec
 .DS_Store
+live_audit_report.md

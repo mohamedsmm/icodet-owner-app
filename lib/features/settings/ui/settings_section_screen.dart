@@ -381,7 +381,8 @@ class _SettingsSectionScreenState extends ConsumerState<SettingsSectionScreen> {
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            asString(session['name'], fallback: '—'),
+                            asString(session['name'] ?? session['hostname'],
+                                fallback: '—'),
                             style: context.texts.bodyMedium,
                           ),
                         ),

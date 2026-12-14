@@ -69,15 +69,19 @@ class SettingsApi {
             query: _query,
           ));
 
+  /// The signed-in devices. There is no `/owner/sessions` route; the devices
+  /// endpoint is what the server answers with, so the security section reads
+  /// that and suspends a device instead of revoking a token that does not exist.
   Future<ApiResult<List<Map<String, dynamic>>>> sessions() =>
       guard<List<Map<String, dynamic>>>(
-        () async => _maps((await _api.get('/owner/sessions')).data),
+        () async => _maps((await _api.get('/owner/devices')).data),
         networkMessage: ApiMessages.network,
         genericMessage: ApiMessages.generic,
       );
 
-  Future<ApiResult<void>> revokeSession(String tokenId) =>
-      guardWrite(() => _api.delete('/owner/sessions/$tokenId'));
+  Future<ApiResult<void>> revokeSession(String deviceId) => guardWrite(
+        () => _api.post('/owner/devices/$deviceId/suspend'),
+      );
 
   // ---------------------------------------------------------- restaurant
 
@@ -103,16 +107,17 @@ class SettingsApi {
   Future<ApiResult<void>> saveTaxSettings(Map<String, dynamic> values) =>
       guardWrite(() => _api.put('/pos/tax-settings', body: values));
 
-  /// `GET /receipt-settings` answers with the object itself, not `data`.
+  /// `GET /platform/receipt-settings` answers with the object itself, not
+  /// `data`. The bare `/receipt-settings` path does not exist (404).
   Future<ApiResult<OwnerResult>> receiptSettings() => guard<OwnerResult>(
-        () => _api.get('/receipt-settings'),
+        () => _api.get('/platform/receipt-settings'),
         networkMessage: ApiMessages.network,
         genericMessage: ApiMessages.generic,
         mocked: (value) => value.mocked,
       );
 
   Future<ApiResult<void>> saveReceiptSettings(Map<String, dynamic> values) =>
-      guardWrite(() => _api.put('/receipt-settings', body: values));
+      guardWrite(() => _api.put('/platform/receipt-settings', body: values));
 
   /// `GET /pos/branches` answers with a bare array of branches.
   Future<ApiResult<List<Branch>>> branches() => guard<List<Branch>>(
@@ -143,6 +148,7 @@ class SettingsApi {
 
   static List<Map<String, dynamic>> _maps(Map<String, dynamic> data) {
     final raw = data['approvers'] ??
+        data['devices'] ??
         data['sessions'] ??
         data['data'] ??
         data;

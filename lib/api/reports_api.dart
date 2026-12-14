@@ -41,6 +41,10 @@ class ReportsApi {
 
   final OwnerApi _api;
 
+  /// The screen's chip reads `day`, but the endpoint validates `today`; sending
+  /// `day` answered 422 and took the whole day report down with it.
+  static String apiPeriod(String period) => period == 'day' ? 'today' : period;
+
   Future<OwnerResult> _section({
     required String section,
     required String period,
@@ -49,7 +53,7 @@ class ReportsApi {
       _api.get(
         '/owner/reports/sales',
         query: {
-          'period': period,
+          'period': apiPeriod(period),
           'section': section,
           'branch_id': ?branchId,
         },

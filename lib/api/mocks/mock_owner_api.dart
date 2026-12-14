@@ -48,7 +48,7 @@ class MockOwnerApi {
     if (path == '/pos/tax-settings') {
       return _taxSettings;
     }
-    if (path == '/receipt-settings') {
+    if (path == '/receipt-settings' || path == '/platform/receipt-settings') {
       return _receiptSettings;
     }
     if (path == '/pos/branches') {
@@ -62,8 +62,9 @@ class MockOwnerApi {
       return _settings[section] ?? const {};
     }
     if (path == '/owner/sessions') {
+      // The live server has no sessions route; the section reads devices.
       return {
-        'sessions': [
+        'devices': [
           {
             'id': '1',
             'name': 'iPhone 15 Pro',
@@ -82,6 +83,9 @@ class MockOwnerApi {
       };
     }
     if (RegExp(r'^/owner/sessions/[^/]+$').hasMatch(path)) {
+      return {'status': 'ok'};
+    }
+    if (RegExp(r'^/owner/devices/[^/]+/suspend$').hasMatch(path)) {
       return {'status': 'ok'};
     }
     if (path == '/owner/devices/pair') {

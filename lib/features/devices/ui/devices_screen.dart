@@ -8,6 +8,8 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../../core/l10n.dart';
 import '../../../core/providers.dart';
+import 'package:owner/api/models/session.dart';
+import 'package:owner/features/home/controllers/branches_controller.dart';
 import '../../../core/ui/tokens.dart';
 import '../../../core/ui/widgets.dart';
 import '../controllers/devices_controller.dart';
@@ -365,9 +367,21 @@ class DevicesScreen extends ConsumerWidget {
   Future<void> _showActivationCode(BuildContext context, WidgetRef ref) async {
     final l10n = context.l10n;
     final p = context.palette;
-    final session = ref.read(sessionProvider);
-    final branches = session?.branches ?? const [];
-    if (branches.isEmpty) return;
+    // A restored session can carry no branches, and this used to return here
+    // without a word: the tap did nothing at all.
+    var branches = ref.read(sessionProvider)?.branches ?? const <Branch>[];
+    if (branches.isEmpty) {
+      try {
+        branches = await ref.read(branchesProvider.future);
+      } on Object {
+        branches = const <Branch>[];
+      }
+      if (!context.mounted) return;
+      if (branches.isEmpty) {
+        AppToast.show(context, 'مفيش فروع متاحة للحساب ده');
+        return;
+      }
+    }
     final branch = branches.first;
     try {
       final code = await ref
