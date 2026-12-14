@@ -17,6 +17,9 @@ environment:
   PUB_CACHE: /home/appveyor/.pub-cache
 
 install:
+  # The release keystore and its password come from AppVeyor secure variables, so no
+  # secret ever lands in the repo. Without them the build stays debug-signed.
+  - if [ -n "$KEYSTORE_BASE64" ]; then mkdir -p "$HOME/keystore" && printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$HOME/keystore/icodet-owner-release.jks" && printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "$HOME/keystore/icodet-owner-release.jks" "$KEYSTORE_PASSWORD" "$KEY_ALIAS" "$KEYSTORE_PASSWORD" > android/key.properties; fi
   - if [ ! -x "$FLUTTER_HOME/bin/flutter" ]; then git clone --depth 1 --branch $FLUTTER_VERSION https://github.com/flutter/flutter.git $FLUTTER_HOME; fi
   - export PATH="$FLUTTER_HOME/bin:$PATH"; flutter --version
   - export PATH="$FLUTTER_HOME/bin:$PATH"; flutter config --no-analytics

@@ -9,6 +9,15 @@ if (file("google-services.json").exists()) {
     apply(plugin = "com.google.gms.google-services")
 }
 
+// Release signing comes from android/key.properties, which CI writes from AppVeyor's
+// secure variables. Without that file (a plain local build) the release build falls back
+// to the debug key so nothing breaks.
+val keystorePropertiesFile = rootProject.file("key.properties")
+val keystoreProperties = java.util.Properties()
+if (keystorePropertiesFile.exists()) {
+    keystorePropertiesFile.inputStream().use { keystoreProperties.load(it) }
+}
+
 android {
     namespace = "net.icodet.owner"
     // flutter_local_notifications 23 and androidx.core 1.19 need API 37.
@@ -36,11 +45,26 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (keystorePropertiesFile.exists()) {
+            create("release") {
+                storeFile = file(keystoreProperties.getProperty("storeFile"))
+                storePassword = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // Signed with the debug key so the APK installs for testing.
-            // A real upload keystore is needed before publishing to Play.
-            signingConfig = signingConfigs.getByName("debug")
+            // Release keystore when key.properties exists, otherwise the debug key so a
+            // local build still installs for testing.
+            signingConfig = if (keystorePropertiesFile.exists()) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
             // R8 is off for now: the build box has 1 GB of RAM.
             isMinifyEnabled = false
             isShrinkResources = false
