@@ -5,7 +5,36 @@ import 'package:owner/api/models/calls_report.dart';
 import 'package:owner/api/result.dart';
 import '../../../core/providers.dart';
 
-/// Day, week or month, same three choices as the reports screen.
+/// A custom period: two dates, at most [maxDays] apart in one request.
+class CallsCustomRange {
+  const CallsCustomRange({required this.from, required this.to});
+
+  final DateTime from;
+  final DateTime to;
+
+  /// The endpoint takes one request per range and refuses anything longer.
+  static const maxDays = 92;
+
+  /// Inclusive day count, so 14/12 to 14/12 is one day.
+  int get days => to.difference(from).inDays + 1;
+
+  bool get isValid => days >= 1 && days <= maxDays;
+}
+
+/// The custom range the screen last applied, or null while a preset is active.
+class CallsRange extends Notifier<CallsCustomRange?> {
+  @override
+  CallsCustomRange? build() => null;
+
+  void select(CallsCustomRange range) => state = range;
+
+  void clear() => state = null;
+}
+
+final callsRangeProvider =
+    NotifierProvider<CallsRange, CallsCustomRange?>(CallsRange.new);
+
+/// today, yesterday, week, month or custom — the periods the endpoint accepts.
 class CallsPeriod extends Notifier<String> {
   @override
   String build() => 'week';
@@ -26,19 +55,19 @@ class CallsController extends AsyncNotifier<CallsReport> {
     if (session == null) {
       throw const ApiMessage('سجّل الدخول لعرض المكالمات');
     }
-    final period = ref.watch(callsPeriodProvider);
+    final selected = ref.watch(callsPeriodProvider);
+    final range = ref.watch(callsRangeProvider);
     final branchId = ref.watch(selectedBranchProvider);
-    final now = DateTime.now();
-    final from = switch (period) {
-      'day' => DateTime(now.year, now.month, now.day),
-      'month' => DateTime(now.year, now.month, 1),
-      _ => DateTime(now.year, now.month, now.day)
-          .subtract(const Duration(days: 6)),
-    };
+
+    // A custom period without a range falls back to the week rather than
+    // sending an empty from/to to the server.
+    final custom = selected == 'custom' && (range?.isValid ?? false);
+    final period = selected == 'custom' ? (custom ? 'custom' : 'week') : selected;
 
     final result = await ref.read(callsApiProvider).load(
-          from: from,
-          to: now,
+          period: period,
+          from: custom ? range!.from : null,
+          to: custom ? range!.to : null,
           branchId: branchId,
         );
     return switch (result) {

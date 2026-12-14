@@ -10,7 +10,7 @@ final callsApiProvider = Provider<CallsApi>(
   (ref) => CallsApi(ref.watch(ownerApiProvider)),
 );
 
-/// `GET /owner/calls?from=&to=&branch_id=`
+/// `GET /owner/reports/calls?period=&from=&to=&branch_id=`
 ///
 /// Deliberately never falls back to the mock: until the endpoint is live the
 /// screen shows its empty state or the error card, never invented numbers.
@@ -20,17 +20,19 @@ class CallsApi {
   final OwnerApi _api;
 
   Future<ApiResult<CallsReport>> load({
-    required DateTime from,
-    required DateTime to,
+    required String period,
+    DateTime? from,
+    DateTime? to,
     int? branchId,
   }) {
     return guard<CallsReport>(
       () async {
         final result = await _api.get(
-          '/owner/calls',
+          '/owner/reports/calls',
           query: {
-            'from': _date(from),
-            'to': _date(to),
+            'period': period,
+            if (period == 'custom') 'from': _date(from),
+            if (period == 'custom') 'to': _date(to),
             'branch_id': ?branchId,
           },
           allowMock: false,
@@ -42,8 +44,9 @@ class CallsApi {
     );
   }
 
-  static String _date(DateTime value) =>
-      '${value.year.toString().padLeft(4, '0')}-'
-      '${value.month.toString().padLeft(2, '0')}-'
-      '${value.day.toString().padLeft(2, '0')}';
+  static String? _date(DateTime? value) => value == null
+      ? null
+      : '${value.year.toString().padLeft(4, '0')}-'
+          '${value.month.toString().padLeft(2, '0')}-'
+          '${value.day.toString().padLeft(2, '0')}';
 }

@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:owner/api/owner_api.dart';
+import 'package:owner/api/result.dart';
 import 'package:owner/api/models/session.dart';
 import '../../../core/l10n.dart';
 import '../../../core/providers.dart';
@@ -58,7 +59,7 @@ class _RestaurantSettingsScreenState
       await ref.read(authControllerProvider.future);
       final api = ref.read(settingsApiProvider);
       if (tab == 'branches') {
-        final list = await api.branches();
+        final list = (await api.branches()).unwrap();
         if (!mounted) return;
         setState(() {
           _branches = list;
@@ -68,11 +69,11 @@ class _RestaurantSettingsScreenState
       }
       final OwnerResult result;
       if (tab == 'info') {
-        result = await api.restaurant();
+        result = (await api.restaurant()).unwrap();
       } else if (tab == 'tax') {
-        result = await api.taxSettings();
+        result = (await api.taxSettings()).unwrap();
       } else {
-        result = await api.receiptSettings();
+        result = (await api.receiptSettings()).unwrap();
       }
       var data = result.data;
       if (tab == 'info' && data['restaurant'] is Map) {
@@ -164,11 +165,11 @@ class _RestaurantSettingsScreenState
       final body = _payload(tab, draft);
       switch (tab) {
         case 'info':
-          await api.saveRestaurant(body);
+          (await api.saveRestaurant(body)).unwrap();
         case 'tax':
-          await api.saveTaxSettings(body);
+          (await api.saveTaxSettings(body)).unwrap();
         default:
-          await api.saveReceiptSettings(body);
+          (await api.saveReceiptSettings(body)).unwrap();
       }
       if (!mounted) return;
       setState(() => _saved[tab] = Map<String, dynamic>.from(draft));
@@ -809,7 +810,8 @@ class _BranchEditSheetState extends ConsumerState<_BranchEditSheet> {
   Future<void> _loadConfig() async {
     try {
       await ref.read(authControllerProvider.future);
-      final data = await ref.read(settingsApiProvider).platformConfig();
+      final data =
+          (await ref.read(settingsApiProvider).platformConfig()).unwrap();
       final branch = data['branch'] is Map
           ? Map<String, dynamic>.from(data['branch'] as Map)
           : const <String, dynamic>{};
@@ -865,7 +867,7 @@ class _BranchEditSheetState extends ConsumerState<_BranchEditSheet> {
         if (_cr.text.trim().isNotEmpty) 'cr_number': _cr.text.trim(),
         if (_vat.text.trim().isNotEmpty) 'vat_number': _vat.text.trim(),
       };
-      await ref.read(settingsApiProvider).saveBranch(body);
+      (await ref.read(settingsApiProvider).saveBranch(body)).unwrap();
       if (!mounted) return;
       Navigator.of(context).pop(true);
       AppToast.show(context, l10n.savedToDevices);

@@ -1,24 +1,27 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:owner/api/guard_write.dart';
+import 'package:owner/api/messages.dart';
 import 'package:owner/api/models/session.dart';
 import 'package:owner/api/owner_api.dart';
+import 'package:owner/api/result.dart';
 import 'package:owner/core/providers.dart';
 
-final settingsApiProvider = Provider<SettingsApi>(
-  (ref) => SettingsApi(
+final settingsApiProvider = Provider<SettingsApi>((ref) {
+  final session = ref.watch(sessionProvider);
+  return SettingsApi(
     ref.watch(ownerApiProvider),
-    () {
-      // The settings routes are per branch and answer 422 without branch_id.
-      final selected = ref.read(selectedBranchProvider);
-      if (selected != null) return selected;
-      final session = ref.read(sessionProvider);
-      return session?.branchId ?? session?.branches.firstOrNull?.id;
-    },
-  ),
-);
+    () => ref.read(selectedBranchProvider) ??
+        session?.branchId ??
+        session?.branches.firstOrNull?.id,
+  );
+});
 
 /// The owner settings are small maps of scalars, one per section, so they are
 /// kept as maps with typed readers instead of a class per section.
+///
+/// Every method returns an [ApiResult]: the sentence a screen shows comes with
+/// the failure, so no screen has to word its own.
 class SettingsApi {
   SettingsApi(this._api, this._branchId);
 
@@ -30,88 +33,134 @@ class SettingsApi {
     return branch == null ? null : {'branch_id': branch};
   }
 
-  Future<Map<String, dynamic>> load(String section) async {
-    final result = await _api.get('/owner/settings/$section', query: _query);
-    return result.data;
-  }
+  Future<ApiResult<Map<String, dynamic>>> load(String section) =>
+      guard<Map<String, dynamic>>(
+        () async =>
+            (await _api.get('/owner/settings/$section', query: _query)).data,
+        networkMessage: ApiMessages.network,
+        genericMessage: ApiMessages.generic,
+      );
 
-  Future<void> save(String section, Map<String, dynamic> values) async {
-    await _api.put('/owner/settings/$section', body: values, query: _query);
-  }
+  Future<ApiResult<void>> save(
+    String section,
+    Map<String, dynamic> values,
+  ) =>
+      guardWrite(
+        () => _api.put('/owner/settings/$section', body: values, query: _query),
+      );
 
-  Future<List<Map<String, dynamic>>> approvers() async {
-    final result = await _api.get('/owner/settings/approvers', query: _query);
-    final raw = result.data['approvers'] ?? result.data['data'] ?? result.data;
-    if (raw is! List) return const [];
-    return raw
-        .whereType<Map>()
-        .map((e) => Map<String, dynamic>.from(e))
-        .toList(growable: false);
-  }
+  Future<ApiResult<List<Map<String, dynamic>>>> approvers() =>
+      guard<List<Map<String, dynamic>>>(
+        () async {
+          final result =
+              await _api.get('/owner/settings/approvers', query: _query);
+          return _maps(result.data);
+        },
+        networkMessage: ApiMessages.network,
+        genericMessage: ApiMessages.generic,
+      );
 
-  Future<void> saveApprovers(List<Map<String, dynamic>> approvers) async {
-    await _api.put(
-      '/owner/settings/approvers',
-      body: {'approvers': approvers},
-      query: _query,
-    );
-  }
+  Future<ApiResult<void>> saveApprovers(
+    List<Map<String, dynamic>> approvers,
+  ) =>
+      guardWrite(() => _api.put(
+            '/owner/settings/approvers',
+            body: {'approvers': approvers},
+            query: _query,
+          ));
 
-  Future<List<Map<String, dynamic>>> sessions() async {
-    final result = await _api.get('/owner/sessions');
-    final raw = result.data['sessions'] ?? result.data['data'] ?? result.data;
-    if (raw is! List) return const [];
-    return raw
-        .whereType<Map>()
-        .map((e) => Map<String, dynamic>.from(e))
-        .toList(growable: false);
-  }
+  Future<ApiResult<List<Map<String, dynamic>>>> sessions() =>
+      guard<List<Map<String, dynamic>>>(
+        () async => _maps((await _api.get('/owner/sessions')).data),
+        networkMessage: ApiMessages.network,
+        genericMessage: ApiMessages.generic,
+      );
 
-  Future<void> revokeSession(String tokenId) async {
-    await _api.delete('/owner/sessions/$tokenId');
-  }
+  Future<ApiResult<void>> revokeSession(String tokenId) =>
+      guardWrite(() => _api.delete('/owner/sessions/$tokenId'));
 
   // ---------------------------------------------------------- restaurant
 
   /// `GET /pos/restaurant` — the restaurant profile plus its settings flags.
-  Future<OwnerResult> restaurant() => _api.get('/pos/restaurant');
+  Future<ApiResult<OwnerResult>> restaurant() => guard<OwnerResult>(
+        () => _api.get('/pos/restaurant'),
+        networkMessage: ApiMessages.network,
+        genericMessage: ApiMessages.generic,
+        mocked: (value) => value.mocked,
+      );
 
   /// `PUT /pos/restaurant` with only the fields the endpoint accepts.
-  Future<void> saveRestaurant(Map<String, dynamic> values) =>
-      _api.put('/pos/restaurant', body: values);
+  Future<ApiResult<void>> saveRestaurant(Map<String, dynamic> values) =>
+      guardWrite(() => _api.put('/pos/restaurant', body: values));
 
-  Future<OwnerResult> taxSettings() => _api.get('/pos/tax-settings');
+  Future<ApiResult<OwnerResult>> taxSettings() => guard<OwnerResult>(
+        () => _api.get('/pos/tax-settings'),
+        networkMessage: ApiMessages.network,
+        genericMessage: ApiMessages.generic,
+        mocked: (value) => value.mocked,
+      );
 
-  Future<void> saveTaxSettings(Map<String, dynamic> values) =>
-      _api.put('/pos/tax-settings', body: values);
+  Future<ApiResult<void>> saveTaxSettings(Map<String, dynamic> values) =>
+      guardWrite(() => _api.put('/pos/tax-settings', body: values));
 
   /// `GET /receipt-settings` answers with the object itself, not `data`.
-  Future<OwnerResult> receiptSettings() => _api.get('/receipt-settings');
+  Future<ApiResult<OwnerResult>> receiptSettings() => guard<OwnerResult>(
+        () => _api.get('/receipt-settings'),
+        networkMessage: ApiMessages.network,
+        genericMessage: ApiMessages.generic,
+        mocked: (value) => value.mocked,
+      );
 
-  Future<void> saveReceiptSettings(Map<String, dynamic> values) =>
-      _api.put('/receipt-settings', body: values);
+  Future<ApiResult<void>> saveReceiptSettings(Map<String, dynamic> values) =>
+      guardWrite(() => _api.put('/receipt-settings', body: values));
 
   /// `GET /pos/branches` answers with a bare array of branches.
-  Future<List<Branch>> branches() async {
-    final result = await _api.get('/pos/branches');
-    final raw = result.data['branches'] ?? result.data['data'] ?? result.data;
-    if (raw is! List) return const [];
-    return raw
-        .map(Branch.fromJson)
-        .whereType<Branch>()
-        .toList(growable: false);
-  }
+  Future<ApiResult<List<Branch>>> branches() => guard<List<Branch>>(
+        () async {
+          final result = await _api.get('/pos/branches');
+          final raw =
+              result.data['branches'] ?? result.data['data'] ?? result.data;
+          if (raw is! List) return const [];
+          return raw
+              .map(Branch.fromJson)
+              .whereType<Branch>()
+              .toList(growable: false);
+        },
+        networkMessage: ApiMessages.network,
+        genericMessage: ApiMessages.generic,
+      );
 
   /// `GET /platform/config` — branch and restaurant numbers for the edit sheet.
-  Future<Map<String, dynamic>> platformConfig() async =>
-      (await _api.get('/platform/config')).data;
+  Future<ApiResult<Map<String, dynamic>>> platformConfig() => guard(
+        () async => (await _api.get('/platform/config')).data,
+        networkMessage: ApiMessages.network,
+        genericMessage: ApiMessages.generic,
+      );
 
   /// `PUT /platform/branch` edits the signed-in user's own branch.
-  Future<void> saveBranch(Map<String, dynamic> values) =>
-      _api.put('/platform/branch', body: values);
+  Future<ApiResult<void>> saveBranch(Map<String, dynamic> values) =>
+      guardWrite(() => _api.put('/platform/branch', body: values));
+
+  static List<Map<String, dynamic>> _maps(Map<String, dynamic> data) {
+    final raw = data['approvers'] ??
+        data['sessions'] ??
+        data['data'] ??
+        data;
+    if (raw is! List) return const [];
+    return raw
+        .whereType<Map>()
+        .map((e) => Map<String, dynamic>.from(e))
+        .toList(growable: false);
+  }
 }
 
 /// Typed readers for the settings maps.
+String asString(Object? value, {String fallback = ''}) {
+  if (value == null) return fallback;
+  final text = value.toString().trim();
+  return text.isEmpty ? fallback : text;
+}
+
 int asInt(Object? value, {int fallback = 0}) {
   if (value is int) return value;
   if (value is num) return value.round();
@@ -132,6 +181,3 @@ bool asBool(Object? value, {bool fallback = false}) {
   if (text == 'false' || text == '0') return false;
   return fallback;
 }
-
-String asString(Object? value, {String fallback = ''}) =>
-    value?.toString() ?? fallback;

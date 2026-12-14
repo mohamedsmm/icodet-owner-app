@@ -1,0 +1,99 @@
+{
+  "success": true,
+  "message": "Success",
+  "data": {
+    "period": {
+      "from": "2026-12-08",
+      "to": "2026-12-14",
+      "label": "week"
+    },
+    "branch": {
+      "id": 3,
+      "name": "الفرع الرئيسي"
+    },
+    "summary": {
+      "incoming": 0,
+      "answered": 0,
+      "missed": 0,
+      "unknown": 0,
+      "outgoing": 0,
+      "known_customers": 0,
+      "new_numbers": 0,
+      "became_orders": 0,
+      "avg_answered_seconds": 0,
+      "missed_not_called_back": 0
+    },
+    "series": [
+      {
+        "date": "2026-12-08",
+        "incoming": 0,
+        "answered": 0,
+        "missed": 0
+      },
+      {
+        "date": "2026-12-09",
+        "incoming": 0,
+        "answered": 0,
+        "missed": 0
+      },
+      {
+        "date": "2026-12-10",
+        "incoming": 0,
+        "answered": 0,
+        "missed": 0
+      },
+      {
+        "date": "2026-12-11",
+        "incoming": 0,
+        "answered": 0,
+        "missed": 0
+      },
+      {
+        "date": "2026-12-12",
+        "incoming": 0,
+        "answered": 0,
+        "missed": 0
+      },
+      {
+        "date": "2026-12-13",
+        "incoming": 0,
+        "answered": 0,
+        "missed": 0
+      },
+      {
+        "date": "2026-12-14",
+        "incoming": 0,
+        "answered": 0,
+        "missed": 0
+      }
+    ],
+    "hours": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "staff": [],
+    "missed": []
+  }
+}

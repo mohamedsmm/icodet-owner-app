@@ -8,6 +8,7 @@ import '../../../core/providers.dart';
 import '../../../core/ui/tokens.dart';
 import '../../../core/ui/widgets.dart';
 import 'package:owner/api/settings_api.dart';
+import 'package:owner/api/result.dart';
 
 /// One owner settings section: approvals, cash, notifications or security.
 /// The draft is edited locally and saved with the single save button.
@@ -60,9 +61,11 @@ class _SettingsSectionScreenState extends ConsumerState<SettingsSectionScreen> {
       // Wait for the session, then read the repository so it carries the token.
       await ref.read(authControllerProvider.future);
       final repo = ref.read(settingsApiProvider);
-      final data = await repo.load(widget.section);
+      final data = (await repo.load(widget.section)).unwrap();
       final sessions =
-          widget.section == 'security' ? await repo.sessions() : const <Map<String, dynamic>>[];
+          widget.section == 'security'
+              ? (await repo.sessions()).unwrap()
+              : const <Map<String, dynamic>>[];
       if (!mounted) return;
       setState(() {
         _draft = Map<String, dynamic>.from(data);

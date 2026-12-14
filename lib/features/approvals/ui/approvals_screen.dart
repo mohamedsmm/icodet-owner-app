@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:owner/api/api_error.dart';
+import 'package:owner/api/result.dart';
 import '../../../core/biometrics.dart';
 import '../../../core/l10n.dart';
 import '../../../core/providers.dart';
@@ -44,7 +45,8 @@ class _ApprovalsScreenState extends ConsumerState<ApprovalsScreen> {
   Future<void> _loadBiometricSetting() async {
     try {
       await ref.read(authControllerProvider.future);
-      final data = await ref.read(settingsApiProvider).load('approvals');
+      final data =
+          (await ref.read(settingsApiProvider).load('approvals')).unwrap();
       if (!mounted) return;
       setState(() => _biometricForBig = asBool(data['biometric_for_big'], fallback: true));
     } on Object catch (error) {
