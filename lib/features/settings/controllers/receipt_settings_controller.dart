@@ -1,6 +1,10 @@
 import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:owner/api/api_error.dart';
+import 'package:owner/api/messages.dart';
 import 'package:owner/api/models/receipt_settings.dart';
 import 'package:owner/api/result.dart';
 import 'package:owner/api/settings_api.dart';
@@ -101,6 +105,44 @@ class ReceiptSettingsController extends AsyncNotifier<ReceiptEditorState> {
       state = AsyncData(current.copyWith(saving: false));
       return false;
     }
+  }
+
+  /// Uploads one of the two pictures on the receipt and keeps the url the
+  /// server answered with. The draft and the saved copy both take it, so a
+  /// later discard or reload cannot bring the old picture back, and a failed
+  /// upload leaves both untouched.
+  Future<ApiResult<String>> uploadImage({
+    required Uint8List bytes,
+    required String filename,
+    required bool paymentQr,
+  }) async {
+    final current = _state;
+    if (current == null) {
+      return const ApiFailure<String>(
+          ApiError(message: 'not_loaded'), ApiMessages.generic);
+    }
+    if (current.readOnly) {
+      return const ApiFailure<String>(
+        ApiError(message: 'read_only'),
+        'محتاج صلاحية إعدادات عشان ترفع صورة.',
+      );
+    }
+    final api = ref.read(settingsApiProvider);
+    final result = paymentQr
+        ? await api.uploadPaymentQr(bytes: bytes, filename: filename)
+        : await api.uploadLogo(bytes: bytes, filename: filename);
+    final url = result.valueOrNull;
+    if (url == null) return result;
+    final latest = _state ?? current;
+    state = AsyncData(latest.copyWith(
+      draft: paymentQr
+          ? latest.draft.withPaymentQrUrl(url)
+          : latest.draft.withLogoUrl(url),
+      saved: paymentQr
+          ? latest.saved.withPaymentQrUrl(url)
+          : latest.saved.withLogoUrl(url),
+    ));
+    return result;
   }
 
   Future<void> reload() async {

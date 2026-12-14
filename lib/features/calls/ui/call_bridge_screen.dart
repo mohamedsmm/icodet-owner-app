@@ -198,7 +198,10 @@ class CallBridgeScreen extends ConsumerWidget {
                             const SizedBox(height: 4),
                             Text(
                               value.queued == 0
-                                  ? 'مفيش مكالمات متسجلة لسه.'
+                                  // A row leaves the queue only after the
+                                  // server accepts it, so an empty queue means
+                                  // everything recorded has been sent.
+                                  ? 'مفيش مكالمات في الطابور — كل اللي اتسجل اتبعت للسيرفر.'
                                   : '${value.queued} مكالمة في الطابور، الأحدث تحت.',
                               style: context.texts.bodySmall,
                             ),

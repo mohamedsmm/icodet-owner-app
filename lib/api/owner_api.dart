@@ -1,3 +1,5 @@
+import 'package:dio/dio.dart' show FormData;
+
 import 'package:owner/api/models/session.dart';
 import 'package:owner/core/config.dart';
 import 'package:owner/api/client.dart';
@@ -83,6 +85,19 @@ class OwnerApi {
     }
     final response =
         await _client.post(path, body: body, query: query, headers: headers);
+    return OwnerResult(_unwrap(response), mocked: false);
+  }
+
+  /// A multipart upload. Demo accounts cannot write, so it refuses the way the
+  /// other writes do.
+  Future<OwnerResult> postMultipart(
+    String path, {
+    required FormData form,
+  }) async {
+    if (_useMock) {
+      throw const ApiError(message: 'demo_read_only', code: 'demo_read_only');
+    }
+    final response = await _client.postMultipart(path, form: form);
     return OwnerResult(_unwrap(response), mocked: false);
   }
 

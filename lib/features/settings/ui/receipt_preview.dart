@@ -81,11 +81,15 @@ class ReceiptPreview extends StatelessWidget {
                 _qr(words),
               ],
               const SizedBox(height: 10),
-              Text(words.thanks,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                      fontSize: 12, fontWeight: FontWeight.w500)),
-              if (settings.footerText.isNotEmpty)
+              // The footer is the owner's own closing line and takes the place
+              // of the default thank-you. Printing both put the same sentence
+              // twice on the customer's receipt.
+              if (settings.footerText.isEmpty)
+                Text(words.thanks,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                        fontSize: 12, fontWeight: FontWeight.w500))
+              else
                 Text(settings.footerText,
                     textAlign: TextAlign.center,
                     style: const TextStyle(fontSize: 10.5)),
@@ -147,9 +151,7 @@ class ReceiptPreview extends StatelessWidget {
                 border: Border.all(color: const Color(0xFF000000), width: 1.6),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Text(initials,
-                  style: const TextStyle(
-                      fontSize: 17, fontWeight: FontWeight.w600)),
+              child: _mark(settings.logoUrl, initials),
             ),
             const SizedBox(width: 10),
           ],
@@ -561,15 +563,46 @@ class ReceiptPreview extends StatelessWidget {
     );
   }
 
+  /// The restaurant's own logo once the server has one, and the initials the
+  /// paper printed before. A picture that does not load leaves the initials in
+  /// place rather than an empty box.
+  Widget _mark(String url, String initials) {
+    final fallback = Text(initials,
+        style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600));
+    final link = url.trim();
+    if (link.isEmpty) return fallback;
+    return Padding(
+      padding: const EdgeInsets.all(3),
+      child: Image.network(
+        link,
+        fit: BoxFit.contain,
+        errorBuilder: (_, _, _) => fallback,
+        loadingBuilder: (_, child, progress) =>
+            progress == null ? child : fallback,
+      ),
+    );
+  }
+
   Widget _qr(ReceiptWords words) {
     final menu = settings.qr == 'menu';
+    // A payment code is the owner's own picture, so it is printed as it was
+    // uploaded; the menu code is drawn from the menu link instead.
+    final uploaded = settings.paymentQrUrl.trim();
+    final drawn = menu || uploaded.isEmpty;
     return Row(children: [
       Container(
         width: 58,
         height: 58,
         alignment: Alignment.center,
-        color: const Color(0xFF000000),
-        child: const Icon(Icons.qr_code_2, size: 46, color: Colors.white),
+        color: drawn ? const Color(0xFF000000) : const Color(0xFFFFFFFF),
+        child: drawn
+            ? const Icon(Icons.qr_code_2, size: 46, color: Colors.white)
+            : Image.network(
+                uploaded,
+                fit: BoxFit.contain,
+                errorBuilder: (_, _, _) =>
+                    const Icon(Icons.qr_code_2, size: 46, color: Colors.black),
+              ),
       ),
       const SizedBox(width: 9),
       Expanded(

@@ -125,6 +125,15 @@ class ReceiptSettings {
   ReceiptSettings withExtra(String key, Object? value) =>
       ReceiptSettings({...json, 'receipt_extras': {..._extras, key: value}});
 
+  /// The url the upload endpoint answered with. Nothing is derived here.
+  ReceiptSettings withPaymentQrUrl(String url) =>
+      ReceiptSettings({...json, 'payment_qr_code_url': url});
+
+  ReceiptSettings withLogoUrl(String url) => ReceiptSettings({
+        ...json,
+        'profile': {...profile, 'logo_url': url},
+      });
+
   ReceiptSettings withFooter(String text) =>
       ReceiptSettings({...json, 'footer_text': text});
 

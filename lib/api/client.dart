@@ -48,6 +48,15 @@ class ApiClient {
       _send('POST', path,
           body: body, query: query, extraHeaders: headers, cancelToken: cancelToken);
 
+  /// A multipart upload. Dio writes the boundary into the content type, so this
+  /// path leaves the JSON content type off.
+  Future<Map<String, dynamic>> postMultipart(
+    String path, {
+    required FormData form,
+    CancelToken? cancelToken,
+  }) =>
+      _send('POST', path, body: form, cancelToken: cancelToken);
+
   Future<Map<String, dynamic>> put(
     String path, {
     Object? body,
@@ -82,7 +91,8 @@ class ApiClient {
           method: method,
           headers: {
             if (_token != null) 'Authorization': 'Bearer $_token',
-            'Content-Type': 'application/json',
+            // A multipart body carries its own boundary in the content type.
+            if (body is! FormData) 'Content-Type': 'application/json',
             ...?extraHeaders,
           },
         ),

@@ -148,6 +148,22 @@ void main() {
     );
   });
 
+  testWidgets('receipt settings upload buttons', (tester) async {
+    await pump(tester);
+    await tester.dragUntilVisible(
+      find.text('ارفع صورة كود الدفع'),
+      find.byType(ListView),
+      const Offset(0, -260),
+    );
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/receipt_settings_uploads.png'),
+    );
+  });
+
   testWidgets('receipt settings messages group', (tester) async {
     await pump(tester);
     await tester.dragUntilVisible(

@@ -4,9 +4,11 @@ import 'package:go_router/go_router.dart';
 
 import 'package:owner/api/models/receipt_settings.dart';
 import 'package:owner/core/l10n.dart';
+import 'package:owner/core/native/image_pick.dart';
 import 'package:owner/core/ui/tokens.dart';
 import 'package:owner/core/ui/widgets.dart';
 import '../controllers/receipt_settings_controller.dart';
+import '../receipt_image_check.dart';
 import 'receipt_preview.dart';
 
 /// «إعدادات الشيك»: what the customer receipt prints, grouped the way the till
@@ -96,6 +98,91 @@ class _BodyState extends ConsumerState<_Body> {
 
   ReceiptEditorState get _state => widget.state;
 
+  /// Which upload is running, if any: 'pay' or 'logo'.
+  String? _busy;
+  String? _uploadError;
+
+  Future<void> _upload({required bool paymentQr}) async {
+    final picked = await ref.read(imagePickProvider)();
+    if (picked == null || !mounted) return;
+    final problem = checkReceiptImage(
+      bytes: picked.bytes,
+      name: picked.name,
+      maxBytes: paymentQr ? paymentQrMaxBytes : logoMaxBytes,
+      minSide: paymentQr ? paymentQrMinSide : null,
+    );
+    if (!mounted) return;
+    if (problem != null) {
+      setState(() => _uploadError = problem);
+      return;
+    }
+    setState(() {
+      _busy = paymentQr ? 'pay' : 'logo';
+      _uploadError = null;
+    });
+    final result = await _controller.uploadImage(
+      bytes: picked.bytes,
+      filename: picked.name,
+      paymentQr: paymentQr,
+    );
+    if (!mounted) return;
+    setState(() => _busy = null);
+    final failure = result.failureMessage;
+    if (failure != null) {
+      setState(() => _uploadError = failure);
+      return;
+    }
+    AppToast.show(context, paymentQr ? 'تم رفع كود الدفع' : 'تم رفع اللوجو');
+  }
+
+  /// One upload button. While it runs it says so, and a refusal (ours or the
+  /// server's) prints its own sentence under the button.
+  Widget _uploadRow({
+    required String label,
+    required String hint,
+    required bool paymentQr,
+    required bool readOnly,
+  }) {
+    final p = context.palette;
+    final busy = _busy == (paymentQr ? 'pay' : 'logo');
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(hint, style: context.texts.bodySmall),
+        const SizedBox(height: 8),
+        SizedBox(
+          height: AppSizes.heightButton,
+          child: OutlinedButton.icon(
+            onPressed: readOnly || _busy != null
+                ? null
+                : () => _upload(paymentQr: paymentQr),
+            icon: busy
+                ? const SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.upload_rounded, size: 18),
+            label: Text(busy ? 'بيترفع…' : label),
+            style: OutlinedButton.styleFrom(
+              side: BorderSide(color: p.line),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+            ),
+          ),
+        ),
+        if (_uploadError != null) ...[
+          const SizedBox(height: 6),
+          Text(
+            _uploadError!,
+            style: context.texts.bodySmall?.copyWith(color: p.badText),
+          ),
+        ],
+      ],
+    );
+  }
+
   Future<void> _save() async {
     final ok = await _controller.save();
     if (!mounted) return;
@@ -161,6 +248,13 @@ class _BodyState extends ConsumerState<_Body> {
                       enabled: !readOnly,
                       onChanged: (on) => _controller
                           .edit((d) => d.withFlag('show_restaurant_logo', on)),
+                    ),
+                    const SizedBox(height: 8),
+                    _uploadRow(
+                      label: 'ارفع لوجو المطعم',
+                      hint: 'PNG أو JPG أو WebP، أقصى 1 ميجا. اللوجو بيظهر في هيدر الشيك.',
+                      paymentQr: false,
+                      readOnly: readOnly,
                     ),
                     _SwitchRow(
                       label: 'اسم المطعم',
@@ -519,7 +613,7 @@ class _BodyState extends ConsumerState<_Body> {
               ),
               _Group(
                 title: 'QR',
-                subtitle: 'كود المنيو يتطبع من رابط المنيو. كود الدفع محتاج صورة ترفعها من لوحة التحكم.',
+                subtitle: 'كود المنيو بيتطبع من رابط المنيو. صورة كود الدفع ترفعها من هنا وبتظهر في المعاينة على طول.',
                 child: Column(
                   children: [
                     SegmentedPicker<String>(
@@ -533,6 +627,13 @@ class _BodyState extends ConsumerState<_Body> {
                           ? (_) {}
                           : (value) => _controller
                               .edit((d) => d.withExtra('qr', value)),
+                    ),
+                    const SizedBox(height: 12),
+                    _uploadRow(
+                      label: 'ارفع صورة كود الدفع',
+                      hint: 'PNG أو JPG أو WebP، أقصى 2 ميجا، وأبعاد 200×200 بكسل على الأقل.',
+                      paymentQr: true,
+                      readOnly: readOnly,
                     ),
                     const SizedBox(height: 10),
                     _SwitchRow(

@@ -1,5 +1,9 @@
+import 'dart:typed_data';
+
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:owner/api/api_error.dart';
 import 'package:owner/api/guard_write.dart';
 import 'package:owner/api/messages.dart';
 import 'package:owner/api/models/session.dart';
@@ -118,6 +122,82 @@ class SettingsApi {
 
   Future<ApiResult<void>> saveReceiptSettings(Map<String, dynamic> values) =>
       guardWrite(() => _api.put('/platform/receipt-settings', body: values));
+
+  /// `POST /platform/receipt-settings/payment-qr` — multipart field `image`,
+  /// png/jpg/jpeg/webp up to 2 MB, at least 200×200. The branch comes from the
+  /// token, and the answer carries the final url, so nothing is guessed.
+  Future<ApiResult<String>> uploadPaymentQr({
+    required Uint8List bytes,
+    required String filename,
+  }) =>
+      _upload('/platform/receipt-settings/payment-qr',
+          bytes: bytes, filename: filename);
+
+  /// `POST /platform/restaurant/logo` — same shape, up to 1 MB, restaurant level
+  /// rather than branch. Answers with the logo url.
+  Future<ApiResult<String>> uploadLogo({
+    required Uint8List bytes,
+    required String filename,
+  }) =>
+      _upload('/platform/restaurant/logo', bytes: bytes, filename: filename);
+
+  Future<ApiResult<String>> _upload(
+    String path, {
+    required Uint8List bytes,
+    required String filename,
+  }) async {
+    try {
+      final result = await _api.postMultipart(
+        path,
+        form: FormData.fromMap({
+          'image': MultipartFile.fromBytes(
+            bytes,
+            filename: filename,
+            contentType: _mediaType(filename),
+          ),
+        }),
+      );
+      // The answer is {"success": true, "url": "..."}; `postMultipart` already
+      // unwrapped a nested `data` when the server sends one.
+      final url = (result.data['url'] ?? '').toString().trim();
+      if (url.isEmpty) {
+        return const ApiFailure<String>(
+          ApiError(message: 'missing url'),
+          'السيرفر مردّش برابط الصورة. جرّب تاني.',
+        );
+      }
+      return ApiOk<String>(url);
+    } on ApiError catch (error) {
+      if (error.isNetwork || error.isTimeout) {
+        return ApiFailure<String>(error, ApiMessages.network);
+      }
+      // The server's own sentence is the useful one on an upload (a size rule, a
+      // missing branch), so it is shown as it arrived.
+      final reason = error.message.trim();
+      return ApiFailure<String>(
+        error,
+        reason.isEmpty || reason == 'request failed'
+            ? ApiMessages.generic
+            : reason,
+      );
+    } on Object catch (error) {
+      return ApiFailure<String>(
+        ApiError(message: error.toString()),
+        ApiMessages.generic,
+      );
+    }
+  }
+
+  static DioMediaType? _mediaType(String filename) {
+    final dot = filename.lastIndexOf('.');
+    final extension = dot < 0 ? '' : filename.substring(dot + 1).toLowerCase();
+    return switch (extension) {
+      'png' => DioMediaType('image', 'png'),
+      'jpg' || 'jpeg' => DioMediaType('image', 'jpeg'),
+      'webp' => DioMediaType('image', 'webp'),
+      _ => null,
+    };
+  }
 
   /// `GET /pos/branches` answers with a bare array of branches.
   Future<ApiResult<List<Branch>>> branches() => guard<List<Branch>>(
