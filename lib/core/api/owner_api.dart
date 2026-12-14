@@ -37,6 +37,19 @@ class OwnerApi {
     }
   }
 
+  Future<OwnerResult> put(
+    String path, {
+    Object? body,
+  }) async {
+    if (_useMock) {
+      final mock = MockOwnerApi.handle(path, null);
+      if (mock != null) return OwnerResult(mock, mocked: true);
+      throw const ApiError(message: 'demo_read_only', code: 'demo_read_only');
+    }
+    final response = await _client.put(path, body: body);
+    return OwnerResult(_unwrap(response), mocked: false);
+  }
+
   Future<OwnerResult> post(
     String path, {
     Object? body,

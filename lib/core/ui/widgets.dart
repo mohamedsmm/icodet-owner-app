@@ -98,6 +98,64 @@ class StatTile extends StatelessWidget {
   }
 }
 
+/// Stat tile with the change versus the previous period underneath.
+class ReportStatTile extends StatelessWidget {
+  const ReportStatTile({
+    super.key,
+    required this.label,
+    required this.value,
+    this.changePct,
+  });
+
+  final String label;
+  final String value;
+  final double? changePct;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final change = changePct;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+      decoration: BoxDecoration(
+        color: p.soft,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: p.line),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: context.texts.bodySmall,
+          ),
+          const SizedBox(height: 2),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(value, style: context.texts.titleSmall),
+          ),
+          if (change != null)
+            Directionality(
+              textDirection: TextDirection.ltr,
+              child: Text(
+                '${change >= 0 ? '+' : ''}${formatPercent(change)}%',
+                maxLines: 1,
+                style: context.texts.labelSmall?.copyWith(
+                  color: change >= 0 ? p.ok : p.bad,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
 class AppChip extends StatelessWidget {
   const AppChip({
     super.key,
@@ -877,15 +935,19 @@ class MoneyText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text.rich(
-      TextSpan(
-        children: [
-          TextSpan(text: amount.formatted, style: style),
-          TextSpan(
-            text: ' $currency',
-            style: currencyStyle ?? style?.copyWith(fontSize: (style?.fontSize ?? 14) * .55),
-          ),
-        ],
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: Text.rich(
+        TextSpan(
+          children: [
+            TextSpan(text: amount.formatted, style: style),
+            TextSpan(
+              text: ' $currency',
+              style: currencyStyle ??
+                  style?.copyWith(fontSize: (style?.fontSize ?? 14) * .55),
+            ),
+          ],
+        ),
       ),
     );
   }

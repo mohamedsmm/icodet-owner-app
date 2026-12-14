@@ -2,15 +2,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../core/l10n.dart';
 import '../core/providers.dart';
 import '../core/ui/tokens.dart';
 import '../features/approvals/ui/approvals_screen.dart';
 import '../features/auth/ui/login_screen.dart';
+import '../features/devices/ui/devices_screen.dart';
 import '../features/home/ui/home_screen.dart';
-import '../features/placeholder/placeholder_screen.dart';
+import '../features/menu/ui/menu_screen.dart';
+import '../features/reports/ui/reports_screen.dart';
 import '../features/shell/ui/app_shell.dart';
 import '../features/shell/ui/more_screen.dart';
+import '../features/shifts/ui/shift_detail_screen.dart';
+import '../features/staff/ui/staff_screen.dart';
+import '../features/shifts/ui/shifts_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   final refresh = ValueNotifier<int>(0);
@@ -65,11 +69,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/reports',
-                builder: (context, state) => PlaceholderScreen(
-                  title: context.l10n.tabReports,
-                  icon: Icons.insert_chart_outlined,
-                  description: 'المبيعات والأصناف والموظفين وساعات الذروة.',
-                ),
+                builder: (context, state) => const ReportsScreen(),
               ),
             ],
           ),
@@ -77,11 +77,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/menu',
-                builder: (context, state) => PlaceholderScreen(
-                  title: context.l10n.tabMenu,
-                  icon: Icons.restaurant_menu_outlined,
-                  description: 'تعديل الأسعار وإتاحة الأصناف على كل الأجهزة.',
-                ),
+                builder: (context, state) => const MenuScreen(),
               ),
             ],
           ),
@@ -90,6 +86,31 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: '/more',
                 builder: (context, state) => const MoreScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'devices',
+                    builder: (context, state) => const DevicesScreen(),
+                  ),
+                  GoRoute(
+                    path: 'staff',
+                    builder: (context, state) => const StaffScreen(),
+                  ),
+                  GoRoute(
+                    path: 'shifts',
+                    builder: (context, state) => const ShiftsScreen(),
+                    routes: [
+                      GoRoute(
+                        path: ':id',
+                        builder: (context, state) => ShiftDetailScreen(
+                          id: int.tryParse(
+                                state.pathParameters['id'] ?? '',
+                              ) ??
+                              0,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ],
           ),

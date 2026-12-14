@@ -239,5 +239,208 @@
         "type": "int"
       }
     }
-  }
+  },
+  "reportNetSales": "Net sales",
+  "reportVsPrevious": "{pct}% vs previous period",
+  "@reportVsPrevious": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "reportNoPrevious": "No previous period to compare",
+  "statProfit": "Est. profit",
+  "statDiscounts": "Discounts",
+  "statRefunds": "Refunds",
+  "statTax": "Tax",
+  "notAvailable": "Not available",
+  "grossToNet": "Gross to net",
+  "labelGross": "Gross",
+  "labelDiscounts": "Discounts",
+  "labelRefunds": "Refunds",
+  "labelNet": "Net",
+  "labelCost": "Cost",
+  "labelTax": "Tax",
+  "labelProfit": "Est. profit",
+  "orderTypes": "Order types",
+  "paymentMethods": "Payment methods",
+  "branchCompare": "Branch comparison",
+  "sectionSales": "Sales",
+  "sectionItems": "Items",
+  "sectionStaff": "Staff",
+  "sectionHours": "Peak hours",
+  "periodDay": "Today",
+  "periodWeek": "Week",
+  "periodMonth": "Month",
+  "exportAction": "Export",
+  "orderTypeDineIn": "Dine in",
+  "orderTypeTakeaway": "Takeaway",
+  "orderTypeDelivery": "Delivery",
+  "orderTypeApps": "Apps",
+  "payCash": "Cash",
+  "payCard": "Card",
+  "payWallet": "Wallets",
+  "currentPeriod": "Current",
+  "previousPeriod": "Previous",
+  "sortBestSelling": "Best selling",
+  "sortMostProfit": "Most profit",
+  "sortLowestMargin": "Lowest margin",
+  "marginLabel": "Margin",
+  "itemQtyLabel": "Qty",
+  "staffDiscountsLabel": "Discounts",
+  "staffCancelsLabel": "Cancels",
+  "flagReview": "Above normal · review the alert",
+  "busiestTime": "Busiest",
+  "quietestTime": "Quietest",
+  "heatmapHint": "Tap a square to see its value",
+  "noData": "No data",
+  "menuHiddenCount": "{count} hidden items",
+  "@menuHiddenCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "menuAllAvailable": "All items available",
+  "searchItemHint": "Search items",
+  "menuAllCategories": "All",
+  "editPriceTitle": "Edit price",
+  "priceError": "Enter a price above zero",
+  "saveAction": "Save",
+  "priceLabel": "Price",
+  "menuSyncNote": "Every change reaches all cashier devices within seconds",
+  "toastItemHidden": "Item is now hidden",
+  "toastItemShown": "Item is now available",
+  "toastPriceSaved": "Price saved",
+  "menuEmpty": "No matching items",
+  "shiftsTitle": "Shifts & cash",
+  "shiftsOpen": "Open",
+  "shiftsClosed": "Closed today",
+  "shiftShortage": "Shortage {amount}",
+  "@shiftShortage": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "shiftSurplus": "Surplus {amount}",
+  "@shiftSurplus": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "shiftMatch": "Matched",
+  "withinTolerance": "Within the allowed limit",
+  "shiftExpected": "Expected",
+  "shiftCounted": "Counted",
+  "shiftCashIn": "Opening balance",
+  "shiftCashSales": "Cash sales",
+  "shiftCashOut": "Expenses",
+  "shiftOrders": "Orders",
+  "actionApproveShift": "Approve shift",
+  "actionRequestExplanation": "Ask for an explanation",
+  "actionRequestClose": "Ask to close",
+  "toastShiftApproved": "Shift approved",
+  "toastExplanationSent": "Request sent to the cashier",
+  "toastCloseRequested": "Close request sent",
+  "shiftApproveTitle": "Approve this shift?",
+  "shiftApproveBody": "The shortage or match is recorded as it stands.",
+  "shiftCloseTitle": "Ask to close the shift?",
+  "shiftCloseBody": "The cashier gets a request to close the shift.",
+  "shiftsEmpty": "No shifts today",
+  "staffTitle": "Staff",
+  "staffAdd": "Add staff",
+  "staffSearchHint": "Search by name",
+  "staffDeactivateTitle": "Deactivate this staff member?",
+  "staffDeactivateBody": "They are signed out of every device and their PIN is closed.",
+  "staffActive": "Active",
+  "staffInactive": "Inactive",
+  "staffLoginCode": "Login code",
+  "staffCodeTitle": "{name}'s login code",
+  "@staffCodeTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "copyAction": "Copy",
+  "toastCopied": "Copied",
+  "staffAddTitle": "New staff member",
+  "fieldName": "Name",
+  "fieldMobile": "Mobile",
+  "mobileError": "Enter a number starting with 01",
+  "roleLabel": "Role",
+  "branchLabel": "Branch",
+  "toastStaffAdded": "Staff member added",
+  "toastStaffActive": "Staff member activated",
+  "toastStaffInactive": "Staff member deactivated",
+  "codeValidFor": "Valid for {time}",
+  "@codeValidFor": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "staffEmpty": "No matching staff",
+  "roleCashier": "Cashier",
+  "roleWaiter": "Waiter",
+  "roleManager": "Branch manager",
+  "devicesTitle": "Devices",
+  "devicesPlan": "Plan devices {used}/{limit}",
+  "@devicesPlan": {
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "devicesPending": "Waiting for you",
+  "devicesList": "Registered devices",
+  "devicesAdd": "Add device",
+  "addByCode": "Activation code",
+  "addByQr": "Scan QR",
+  "deviceApprove": "Approve",
+  "deviceDecline": "Decline",
+  "deviceSync": "Sync",
+  "deviceSuspend": "Suspend",
+  "deviceResume": "Resume",
+  "deviceOffline": "Offline",
+  "deviceOnline": "Online",
+  "deviceLastSync": "Last sync {time}",
+  "@deviceLastSync": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "devicePendingOrders": "{count} pending orders",
+  "@devicePendingOrders": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deviceSuspendTitle": "Suspend this device?",
+  "deviceSuspendBody": "It locks and stops taking orders until you resume it.",
+  "activationCodeTitle": "Device activation code",
+  "planLimitReached": "You reached the plan device limit",
+  "shareAction": "Share",
+  "devicesEmpty": "No devices",
+  "fieldEmail": "Email",
+  "emailError": "Enter a valid email",
+  "fieldPassword": "Password",
+  "passwordHint": "At least 8 characters",
+  "passwordError": "Password must be at least 8 characters"
 }

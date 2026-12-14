@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,8 +15,29 @@ import 'package:owner/core/providers.dart';
 import 'package:owner/core/ui/tokens.dart';
 import 'package:owner/features/approvals/ui/approvals_screen.dart';
 import 'package:owner/features/auth/ui/login_screen.dart';
+import 'package:owner/features/reports/controllers/report_sections_controller.dart';
+import 'package:owner/features/devices/ui/devices_screen.dart';
+import 'package:owner/features/menu/ui/menu_screen.dart';
+import 'package:owner/features/reports/ui/reports_screen.dart';
+import 'package:owner/features/shifts/ui/shifts_screen.dart';
+import 'package:owner/features/staff/ui/staff_screen.dart';
 import 'package:owner/features/home/ui/home_screen.dart';
 import 'package:owner/features/shell/ui/more_screen.dart';
+
+class _ItemsSection extends SelectedSection {
+  @override
+  String build() => 'items';
+}
+
+class _StaffSection extends SelectedSection {
+  @override
+  String build() => 'staff';
+}
+
+class _HoursSection extends SelectedSection {
+  @override
+  String build() => 'hours';
+}
 
 class _DemoAuthController extends AuthController {
   @override
@@ -55,11 +77,17 @@ Future<void> _loadFonts() async {
   }
 }
 
-Widget _wrap(Widget child, {required bool dark, bool signedIn = true}) {
+Widget _wrap(
+  Widget child, {
+  required bool dark,
+  bool signedIn = true,
+  List<Override> overrides = const [],
+}) {
   return ProviderScope(
     overrides: [
       offlineCacheProvider.overrideWithValue(cache),
       if (signedIn) authControllerProvider.overrideWith(_DemoAuthController.new),
+      ...overrides,
     ],
     child: Builder(
       builder: (context) {
@@ -89,11 +117,14 @@ void main() {
     Widget screen, {
     required bool dark,
     bool signedIn = true,
+    List<Override> overrides = const [],
   }) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(_wrap(screen, dark: dark, signedIn: signedIn));
+    await tester.pumpWidget(
+      _wrap(screen, dark: dark, signedIn: signedIn, overrides: overrides),
+    );
     // Fixed pumps: the live dot and skeletons animate forever.
     for (var i = 0; i < 12; i++) {
       await tester.pump(const Duration(milliseconds: 120));
@@ -137,6 +168,87 @@ void main() {
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/approvals_light.png'),
+    );
+  });
+
+  testWidgets('reports light', (tester) async {
+    await pumpScreen(tester, const ReportsScreen(), dark: false);
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/reports_light.png'),
+    );
+  });
+
+  testWidgets('reports items light', (tester) async {
+    await pumpScreen(
+      tester,
+      const ReportsScreen(),
+      dark: false,
+      overrides: [
+        selectedSectionProvider.overrideWith(_ItemsSection.new),
+      ],
+    );
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/reports_items_light.png'),
+    );
+  });
+
+  testWidgets('reports staff light', (tester) async {
+    await pumpScreen(
+      tester,
+      const ReportsScreen(),
+      dark: false,
+      overrides: [selectedSectionProvider.overrideWith(_StaffSection.new)],
+    );
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/reports_staff_light.png'),
+    );
+  });
+
+  testWidgets('reports hours light', (tester) async {
+    await pumpScreen(
+      tester,
+      const ReportsScreen(),
+      dark: false,
+      overrides: [selectedSectionProvider.overrideWith(_HoursSection.new)],
+    );
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/reports_hours_light.png'),
+    );
+  });
+
+  testWidgets('menu light', (tester) async {
+    await pumpScreen(tester, const MenuScreen(), dark: false);
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/menu_light.png'),
+    );
+  });
+
+  testWidgets('shifts light', (tester) async {
+    await pumpScreen(tester, const ShiftsScreen(), dark: false);
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/shifts_light.png'),
+    );
+  });
+
+  testWidgets('staff light', (tester) async {
+    await pumpScreen(tester, const StaffScreen(), dark: false);
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/staff_light.png'),
+    );
+  });
+
+  testWidgets('devices light', (tester) async {
+    await pumpScreen(tester, const DevicesScreen(), dark: false);
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/devices_light.png'),
     );
   });
 

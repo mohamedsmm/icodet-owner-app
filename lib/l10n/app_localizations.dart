@@ -591,6 +591,828 @@ abstract class AppL10n {
   /// In ar, this message translates to:
   /// **'{n} ثانية'**
   String secondsShort(int n);
+
+  /// No description provided for @reportNetSales.
+  ///
+  /// In ar, this message translates to:
+  /// **'صافي المبيعات'**
+  String get reportNetSales;
+
+  /// No description provided for @reportVsPrevious.
+  ///
+  /// In ar, this message translates to:
+  /// **'{pct}% عن الفترة السابقة'**
+  String reportVsPrevious(String pct);
+
+  /// No description provided for @reportNoPrevious.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد فترة سابقة للمقارنة'**
+  String get reportNoPrevious;
+
+  /// No description provided for @statProfit.
+  ///
+  /// In ar, this message translates to:
+  /// **'الربح التقديري'**
+  String get statProfit;
+
+  /// No description provided for @statDiscounts.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخصومات'**
+  String get statDiscounts;
+
+  /// No description provided for @statRefunds.
+  ///
+  /// In ar, this message translates to:
+  /// **'المرتجعات'**
+  String get statRefunds;
+
+  /// No description provided for @statTax.
+  ///
+  /// In ar, this message translates to:
+  /// **'الضريبة'**
+  String get statTax;
+
+  /// No description provided for @notAvailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير متاح'**
+  String get notAvailable;
+
+  /// No description provided for @grossToNet.
+  ///
+  /// In ar, this message translates to:
+  /// **'من الإجمالي إلى الصافي'**
+  String get grossToNet;
+
+  /// No description provided for @labelGross.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإجمالي'**
+  String get labelGross;
+
+  /// No description provided for @labelDiscounts.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخصومات'**
+  String get labelDiscounts;
+
+  /// No description provided for @labelRefunds.
+  ///
+  /// In ar, this message translates to:
+  /// **'المرتجعات'**
+  String get labelRefunds;
+
+  /// No description provided for @labelNet.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصافي'**
+  String get labelNet;
+
+  /// No description provided for @labelCost.
+  ///
+  /// In ar, this message translates to:
+  /// **'التكلفة'**
+  String get labelCost;
+
+  /// No description provided for @labelTax.
+  ///
+  /// In ar, this message translates to:
+  /// **'الضريبة'**
+  String get labelTax;
+
+  /// No description provided for @labelProfit.
+  ///
+  /// In ar, this message translates to:
+  /// **'الربح التقديري'**
+  String get labelProfit;
+
+  /// No description provided for @orderTypes.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنواع الطلبات'**
+  String get orderTypes;
+
+  /// No description provided for @paymentMethods.
+  ///
+  /// In ar, this message translates to:
+  /// **'طرق الدفع'**
+  String get paymentMethods;
+
+  /// No description provided for @branchCompare.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقارنة الفروع'**
+  String get branchCompare;
+
+  /// No description provided for @sectionSales.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبيعات'**
+  String get sectionSales;
+
+  /// No description provided for @sectionItems.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأصناف'**
+  String get sectionItems;
+
+  /// No description provided for @sectionStaff.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموظفين'**
+  String get sectionStaff;
+
+  /// No description provided for @sectionHours.
+  ///
+  /// In ar, this message translates to:
+  /// **'ساعات الذروة'**
+  String get sectionHours;
+
+  /// No description provided for @periodDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم'**
+  String get periodDay;
+
+  /// No description provided for @periodWeek.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأسبوع'**
+  String get periodWeek;
+
+  /// No description provided for @periodMonth.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشهر'**
+  String get periodMonth;
+
+  /// No description provided for @exportAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصدير'**
+  String get exportAction;
+
+  /// No description provided for @orderTypeDineIn.
+  ///
+  /// In ar, this message translates to:
+  /// **'صالة'**
+  String get orderTypeDineIn;
+
+  /// No description provided for @orderTypeTakeaway.
+  ///
+  /// In ar, this message translates to:
+  /// **'تيك أواي'**
+  String get orderTypeTakeaway;
+
+  /// No description provided for @orderTypeDelivery.
+  ///
+  /// In ar, this message translates to:
+  /// **'دليفري'**
+  String get orderTypeDelivery;
+
+  /// No description provided for @orderTypeApps.
+  ///
+  /// In ar, this message translates to:
+  /// **'تطبيقات'**
+  String get orderTypeApps;
+
+  /// No description provided for @payCash.
+  ///
+  /// In ar, this message translates to:
+  /// **'كاش'**
+  String get payCash;
+
+  /// No description provided for @payCard.
+  ///
+  /// In ar, this message translates to:
+  /// **'بطاقة'**
+  String get payCard;
+
+  /// No description provided for @payWallet.
+  ///
+  /// In ar, this message translates to:
+  /// **'محافظ'**
+  String get payWallet;
+
+  /// No description provided for @currentPeriod.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحالي'**
+  String get currentPeriod;
+
+  /// No description provided for @previousPeriod.
+  ///
+  /// In ar, this message translates to:
+  /// **'السابق'**
+  String get previousPeriod;
+
+  /// No description provided for @sortBestSelling.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأكثر مبيعًا'**
+  String get sortBestSelling;
+
+  /// No description provided for @sortMostProfit.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأعلى ربحًا'**
+  String get sortMostProfit;
+
+  /// No description provided for @sortLowestMargin.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأقل هامش'**
+  String get sortLowestMargin;
+
+  /// No description provided for @marginLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الهامش'**
+  String get marginLabel;
+
+  /// No description provided for @itemQtyLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكمية'**
+  String get itemQtyLabel;
+
+  /// No description provided for @staffDiscountsLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخصومات'**
+  String get staffDiscountsLabel;
+
+  /// No description provided for @staffCancelsLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإلغاءات'**
+  String get staffCancelsLabel;
+
+  /// No description provided for @flagReview.
+  ///
+  /// In ar, this message translates to:
+  /// **'أعلى من الطبيعي · راجع التنبيه'**
+  String get flagReview;
+
+  /// No description provided for @busiestTime.
+  ///
+  /// In ar, this message translates to:
+  /// **'أزحم وقت'**
+  String get busiestTime;
+
+  /// No description provided for @quietestTime.
+  ///
+  /// In ar, this message translates to:
+  /// **'أهدأ وقت'**
+  String get quietestTime;
+
+  /// No description provided for @heatmapHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط على مربع لمعرفة قيمته'**
+  String get heatmapHint;
+
+  /// No description provided for @noData.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد بيانات'**
+  String get noData;
+
+  /// No description provided for @menuHiddenCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} صنف مخفي'**
+  String menuHiddenCount(int count);
+
+  /// No description provided for @menuAllAvailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل الأصناف متاحة'**
+  String get menuAllAvailable;
+
+  /// No description provided for @searchItemHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث عن صنف'**
+  String get searchItemHint;
+
+  /// No description provided for @menuAllCategories.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكل'**
+  String get menuAllCategories;
+
+  /// No description provided for @editPriceTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل السعر'**
+  String get editPriceTitle;
+
+  /// No description provided for @priceError.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل سعرًا أكبر من صفر'**
+  String get priceError;
+
+  /// No description provided for @saveAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ'**
+  String get saveAction;
+
+  /// No description provided for @priceLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'السعر'**
+  String get priceLabel;
+
+  /// No description provided for @menuSyncNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'أي تغيير يصل كل أجهزة الكاشير في ثوانٍ'**
+  String get menuSyncNote;
+
+  /// No description provided for @toastItemHidden.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصنف أصبح غير متاح'**
+  String get toastItemHidden;
+
+  /// No description provided for @toastItemShown.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصنف أصبح متاحًا'**
+  String get toastItemShown;
+
+  /// No description provided for @toastPriceSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حفظ السعر'**
+  String get toastPriceSaved;
+
+  /// No description provided for @menuEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد أصناف مطابقة'**
+  String get menuEmpty;
+
+  /// No description provided for @shiftsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشيفتات والخزنة'**
+  String get shiftsTitle;
+
+  /// No description provided for @shiftsOpen.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفتوحة'**
+  String get shiftsOpen;
+
+  /// No description provided for @shiftsClosed.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقفولة اليوم'**
+  String get shiftsClosed;
+
+  /// No description provided for @shiftShortage.
+  ///
+  /// In ar, this message translates to:
+  /// **'عجز {amount}'**
+  String shiftShortage(String amount);
+
+  /// No description provided for @shiftSurplus.
+  ///
+  /// In ar, this message translates to:
+  /// **'زيادة {amount}'**
+  String shiftSurplus(String amount);
+
+  /// No description provided for @shiftMatch.
+  ///
+  /// In ar, this message translates to:
+  /// **'مطابق'**
+  String get shiftMatch;
+
+  /// No description provided for @withinTolerance.
+  ///
+  /// In ar, this message translates to:
+  /// **'في حدود المسموح'**
+  String get withinTolerance;
+
+  /// No description provided for @shiftExpected.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتوقع'**
+  String get shiftExpected;
+
+  /// No description provided for @shiftCounted.
+  ///
+  /// In ar, this message translates to:
+  /// **'المعدود'**
+  String get shiftCounted;
+
+  /// No description provided for @shiftCashIn.
+  ///
+  /// In ar, this message translates to:
+  /// **'رصيد البداية'**
+  String get shiftCashIn;
+
+  /// No description provided for @shiftCashSales.
+  ///
+  /// In ar, this message translates to:
+  /// **'مبيعات كاش'**
+  String get shiftCashSales;
+
+  /// No description provided for @shiftCashOut.
+  ///
+  /// In ar, this message translates to:
+  /// **'المصروفات'**
+  String get shiftCashOut;
+
+  /// No description provided for @shiftOrders.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد الطلبات'**
+  String get shiftOrders;
+
+  /// No description provided for @actionApproveShift.
+  ///
+  /// In ar, this message translates to:
+  /// **'اعتمد الشيفت'**
+  String get actionApproveShift;
+
+  /// No description provided for @actionRequestExplanation.
+  ///
+  /// In ar, this message translates to:
+  /// **'اطلب تفسير'**
+  String get actionRequestExplanation;
+
+  /// No description provided for @actionRequestClose.
+  ///
+  /// In ar, this message translates to:
+  /// **'اطلب قفل الشيفت'**
+  String get actionRequestClose;
+
+  /// No description provided for @toastShiftApproved.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم اعتماد الشيفت'**
+  String get toastShiftApproved;
+
+  /// No description provided for @toastExplanationSent.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إرسال الطلب للكاشير'**
+  String get toastExplanationSent;
+
+  /// No description provided for @toastCloseRequested.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إرسال طلب القفل'**
+  String get toastCloseRequested;
+
+  /// No description provided for @shiftApproveTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اعتماد الشيفت؟'**
+  String get shiftApproveTitle;
+
+  /// No description provided for @shiftApproveBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيتم اعتماد العجز أو المطابقة كما هي.'**
+  String get shiftApproveBody;
+
+  /// No description provided for @shiftCloseTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلب قفل الشيفت؟'**
+  String get shiftCloseTitle;
+
+  /// No description provided for @shiftCloseBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيصل طلب للكاشير لقفل الشيفت.'**
+  String get shiftCloseBody;
+
+  /// No description provided for @shiftsEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد شيفتات اليوم'**
+  String get shiftsEmpty;
+
+  /// No description provided for @staffTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموظفين'**
+  String get staffTitle;
+
+  /// No description provided for @staffAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة موظف'**
+  String get staffAdd;
+
+  /// No description provided for @staffSearchHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث بالاسم'**
+  String get staffSearchHint;
+
+  /// No description provided for @staffDeactivateTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيقاف الموظف؟'**
+  String get staffDeactivateTitle;
+
+  /// No description provided for @staffDeactivateBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيتم إخراجه من كل الأجهزة وإغلاق رمزه فورًا.'**
+  String get staffDeactivateBody;
+
+  /// No description provided for @staffActive.
+  ///
+  /// In ar, this message translates to:
+  /// **'نشط'**
+  String get staffActive;
+
+  /// No description provided for @staffInactive.
+  ///
+  /// In ar, this message translates to:
+  /// **'موقوف'**
+  String get staffInactive;
+
+  /// No description provided for @staffLoginCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'كود الدخول'**
+  String get staffLoginCode;
+
+  /// No description provided for @staffCodeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كود دخول {name}'**
+  String staffCodeTitle(String name);
+
+  /// No description provided for @copyAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخ'**
+  String get copyAction;
+
+  /// No description provided for @toastCopied.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم النسخ'**
+  String get toastCopied;
+
+  /// No description provided for @staffAddTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'موظف جديد'**
+  String get staffAddTitle;
+
+  /// No description provided for @fieldName.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم'**
+  String get fieldName;
+
+  /// No description provided for @fieldMobile.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموبايل'**
+  String get fieldMobile;
+
+  /// No description provided for @mobileError.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل رقمًا صحيحًا يبدأ بـ 01'**
+  String get mobileError;
+
+  /// No description provided for @roleLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوظيفة'**
+  String get roleLabel;
+
+  /// No description provided for @branchLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفرع'**
+  String get branchLabel;
+
+  /// No description provided for @toastStaffAdded.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمت إضافة الموظف'**
+  String get toastStaffAdded;
+
+  /// No description provided for @toastStaffActive.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تفعيل الموظف'**
+  String get toastStaffActive;
+
+  /// No description provided for @toastStaffInactive.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إيقاف الموظف'**
+  String get toastStaffInactive;
+
+  /// No description provided for @codeValidFor.
+  ///
+  /// In ar, this message translates to:
+  /// **'صالح لمدة {time}'**
+  String codeValidFor(String time);
+
+  /// No description provided for @staffEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد موظفون مطابقون'**
+  String get staffEmpty;
+
+  /// No description provided for @roleCashier.
+  ///
+  /// In ar, this message translates to:
+  /// **'كاشير'**
+  String get roleCashier;
+
+  /// No description provided for @roleWaiter.
+  ///
+  /// In ar, this message translates to:
+  /// **'ويتر'**
+  String get roleWaiter;
+
+  /// No description provided for @roleManager.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدير فرع'**
+  String get roleManager;
+
+  /// No description provided for @devicesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأجهزة'**
+  String get devicesTitle;
+
+  /// No description provided for @devicesPlan.
+  ///
+  /// In ar, this message translates to:
+  /// **'أجهزة الباقة {used}/{limit}'**
+  String devicesPlan(int used, int limit);
+
+  /// No description provided for @devicesPending.
+  ///
+  /// In ar, this message translates to:
+  /// **'بانتظار موافقتك'**
+  String get devicesPending;
+
+  /// No description provided for @devicesList.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأجهزة المسجلة'**
+  String get devicesList;
+
+  /// No description provided for @devicesAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة جهاز'**
+  String get devicesAdd;
+
+  /// No description provided for @addByCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'كود تفعيل'**
+  String get addByCode;
+
+  /// No description provided for @addByQr.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح QR'**
+  String get addByQr;
+
+  /// No description provided for @deviceApprove.
+  ///
+  /// In ar, this message translates to:
+  /// **'موافقة'**
+  String get deviceApprove;
+
+  /// No description provided for @deviceDecline.
+  ///
+  /// In ar, this message translates to:
+  /// **'رفض'**
+  String get deviceDecline;
+
+  /// No description provided for @deviceSync.
+  ///
+  /// In ar, this message translates to:
+  /// **'مزامنة'**
+  String get deviceSync;
+
+  /// No description provided for @deviceSuspend.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيقاف'**
+  String get deviceSuspend;
+
+  /// No description provided for @deviceResume.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفعيل'**
+  String get deviceResume;
+
+  /// No description provided for @deviceOffline.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير متصل'**
+  String get deviceOffline;
+
+  /// No description provided for @deviceOnline.
+  ///
+  /// In ar, this message translates to:
+  /// **'متصل'**
+  String get deviceOnline;
+
+  /// No description provided for @deviceLastSync.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر مزامنة {time}'**
+  String deviceLastSync(String time);
+
+  /// No description provided for @devicePendingOrders.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} طلبات معلقة'**
+  String devicePendingOrders(int count);
+
+  /// No description provided for @deviceSuspendTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيقاف الجهاز؟'**
+  String get deviceSuspendTitle;
+
+  /// No description provided for @deviceSuspendBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'هيتقفل ومش هيقدر يستقبل طلبات لحد ما ترجّعه.'**
+  String get deviceSuspendBody;
+
+  /// No description provided for @activationCodeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كود تفعيل جهاز'**
+  String get activationCodeTitle;
+
+  /// No description provided for @planLimitReached.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصلت لحد أجهزة الباقة'**
+  String get planLimitReached;
+
+  /// No description provided for @shareAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة'**
+  String get shareAction;
+
+  /// No description provided for @devicesEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد أجهزة'**
+  String get devicesEmpty;
+
+  /// No description provided for @fieldEmail.
+  ///
+  /// In ar, this message translates to:
+  /// **'البريد الإلكتروني'**
+  String get fieldEmail;
+
+  /// No description provided for @emailError.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل بريدًا إلكترونيًا صحيحًا'**
+  String get emailError;
+
+  /// No description provided for @fieldPassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة المرور'**
+  String get fieldPassword;
+
+  /// No description provided for @passwordHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'8 أحرف على الأقل'**
+  String get passwordHint;
+
+  /// No description provided for @passwordError.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة المرور 8 أحرف على الأقل'**
+  String get passwordError;
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {

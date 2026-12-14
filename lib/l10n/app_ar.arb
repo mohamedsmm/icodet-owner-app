@@ -239,5 +239,208 @@
         "type": "int"
       }
     }
-  }
+  },
+  "reportNetSales": "صافي المبيعات",
+  "reportVsPrevious": "{pct}% عن الفترة السابقة",
+  "@reportVsPrevious": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "reportNoPrevious": "لا توجد فترة سابقة للمقارنة",
+  "statProfit": "الربح التقديري",
+  "statDiscounts": "الخصومات",
+  "statRefunds": "المرتجعات",
+  "statTax": "الضريبة",
+  "notAvailable": "غير متاح",
+  "grossToNet": "من الإجمالي إلى الصافي",
+  "labelGross": "الإجمالي",
+  "labelDiscounts": "الخصومات",
+  "labelRefunds": "المرتجعات",
+  "labelNet": "الصافي",
+  "labelCost": "التكلفة",
+  "labelTax": "الضريبة",
+  "labelProfit": "الربح التقديري",
+  "orderTypes": "أنواع الطلبات",
+  "paymentMethods": "طرق الدفع",
+  "branchCompare": "مقارنة الفروع",
+  "sectionSales": "المبيعات",
+  "sectionItems": "الأصناف",
+  "sectionStaff": "الموظفين",
+  "sectionHours": "ساعات الذروة",
+  "periodDay": "اليوم",
+  "periodWeek": "الأسبوع",
+  "periodMonth": "الشهر",
+  "exportAction": "تصدير",
+  "orderTypeDineIn": "صالة",
+  "orderTypeTakeaway": "تيك أواي",
+  "orderTypeDelivery": "دليفري",
+  "orderTypeApps": "تطبيقات",
+  "payCash": "كاش",
+  "payCard": "بطاقة",
+  "payWallet": "محافظ",
+  "currentPeriod": "الحالي",
+  "previousPeriod": "السابق",
+  "sortBestSelling": "الأكثر مبيعًا",
+  "sortMostProfit": "الأعلى ربحًا",
+  "sortLowestMargin": "الأقل هامش",
+  "marginLabel": "الهامش",
+  "itemQtyLabel": "الكمية",
+  "staffDiscountsLabel": "الخصومات",
+  "staffCancelsLabel": "الإلغاءات",
+  "flagReview": "أعلى من الطبيعي · راجع التنبيه",
+  "busiestTime": "أزحم وقت",
+  "quietestTime": "أهدأ وقت",
+  "heatmapHint": "اضغط على مربع لمعرفة قيمته",
+  "noData": "لا توجد بيانات",
+  "menuHiddenCount": "{count} صنف مخفي",
+  "@menuHiddenCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "menuAllAvailable": "كل الأصناف متاحة",
+  "searchItemHint": "ابحث عن صنف",
+  "menuAllCategories": "الكل",
+  "editPriceTitle": "تعديل السعر",
+  "priceError": "أدخل سعرًا أكبر من صفر",
+  "saveAction": "حفظ",
+  "priceLabel": "السعر",
+  "menuSyncNote": "أي تغيير يصل كل أجهزة الكاشير في ثوانٍ",
+  "toastItemHidden": "الصنف أصبح غير متاح",
+  "toastItemShown": "الصنف أصبح متاحًا",
+  "toastPriceSaved": "تم حفظ السعر",
+  "menuEmpty": "لا توجد أصناف مطابقة",
+  "shiftsTitle": "الشيفتات والخزنة",
+  "shiftsOpen": "مفتوحة",
+  "shiftsClosed": "مقفولة اليوم",
+  "shiftShortage": "عجز {amount}",
+  "@shiftShortage": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "shiftSurplus": "زيادة {amount}",
+  "@shiftSurplus": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "shiftMatch": "مطابق",
+  "withinTolerance": "في حدود المسموح",
+  "shiftExpected": "المتوقع",
+  "shiftCounted": "المعدود",
+  "shiftCashIn": "رصيد البداية",
+  "shiftCashSales": "مبيعات كاش",
+  "shiftCashOut": "المصروفات",
+  "shiftOrders": "عدد الطلبات",
+  "actionApproveShift": "اعتمد الشيفت",
+  "actionRequestExplanation": "اطلب تفسير",
+  "actionRequestClose": "اطلب قفل الشيفت",
+  "toastShiftApproved": "تم اعتماد الشيفت",
+  "toastExplanationSent": "تم إرسال الطلب للكاشير",
+  "toastCloseRequested": "تم إرسال طلب القفل",
+  "shiftApproveTitle": "اعتماد الشيفت؟",
+  "shiftApproveBody": "سيتم اعتماد العجز أو المطابقة كما هي.",
+  "shiftCloseTitle": "طلب قفل الشيفت؟",
+  "shiftCloseBody": "سيصل طلب للكاشير لقفل الشيفت.",
+  "shiftsEmpty": "لا توجد شيفتات اليوم",
+  "staffTitle": "الموظفين",
+  "staffAdd": "إضافة موظف",
+  "staffSearchHint": "ابحث بالاسم",
+  "staffDeactivateTitle": "إيقاف الموظف؟",
+  "staffDeactivateBody": "سيتم إخراجه من كل الأجهزة وإغلاق رمزه فورًا.",
+  "staffActive": "نشط",
+  "staffInactive": "موقوف",
+  "staffLoginCode": "كود الدخول",
+  "staffCodeTitle": "كود دخول {name}",
+  "@staffCodeTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "copyAction": "نسخ",
+  "toastCopied": "تم النسخ",
+  "staffAddTitle": "موظف جديد",
+  "fieldName": "الاسم",
+  "fieldMobile": "الموبايل",
+  "mobileError": "أدخل رقمًا صحيحًا يبدأ بـ 01",
+  "roleLabel": "الوظيفة",
+  "branchLabel": "الفرع",
+  "toastStaffAdded": "تمت إضافة الموظف",
+  "toastStaffActive": "تم تفعيل الموظف",
+  "toastStaffInactive": "تم إيقاف الموظف",
+  "codeValidFor": "صالح لمدة {time}",
+  "@codeValidFor": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "staffEmpty": "لا يوجد موظفون مطابقون",
+  "roleCashier": "كاشير",
+  "roleWaiter": "ويتر",
+  "roleManager": "مدير فرع",
+  "devicesTitle": "الأجهزة",
+  "devicesPlan": "أجهزة الباقة {used}/{limit}",
+  "@devicesPlan": {
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "devicesPending": "بانتظار موافقتك",
+  "devicesList": "الأجهزة المسجلة",
+  "devicesAdd": "إضافة جهاز",
+  "addByCode": "كود تفعيل",
+  "addByQr": "مسح QR",
+  "deviceApprove": "موافقة",
+  "deviceDecline": "رفض",
+  "deviceSync": "مزامنة",
+  "deviceSuspend": "إيقاف",
+  "deviceResume": "تفعيل",
+  "deviceOffline": "غير متصل",
+  "deviceOnline": "متصل",
+  "deviceLastSync": "آخر مزامنة {time}",
+  "@deviceLastSync": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "devicePendingOrders": "{count} طلبات معلقة",
+  "@devicePendingOrders": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deviceSuspendTitle": "إيقاف الجهاز؟",
+  "deviceSuspendBody": "هيتقفل ومش هيقدر يستقبل طلبات لحد ما ترجّعه.",
+  "activationCodeTitle": "كود تفعيل جهاز",
+  "planLimitReached": "وصلت لحد أجهزة الباقة",
+  "shareAction": "مشاركة",
+  "devicesEmpty": "لا توجد أجهزة",
+  "fieldEmail": "البريد الإلكتروني",
+  "emailError": "أدخل بريدًا إلكترونيًا صحيحًا",
+  "fieldPassword": "كلمة المرور",
+  "passwordHint": "8 أحرف على الأقل",
+  "passwordError": "كلمة المرور 8 أحرف على الأقل"
 }

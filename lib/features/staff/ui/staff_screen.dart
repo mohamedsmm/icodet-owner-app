@@ -1,0 +1,458 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/l10n.dart';
+import '../../../core/providers.dart';
+import '../../../core/ui/tokens.dart';
+import '../../../core/ui/widgets.dart';
+import '../controllers/staff_controller.dart';
+import '../data/staff_repository.dart';
+import '../domain/staff_member.dart';
+
+class StaffScreen extends ConsumerStatefulWidget {
+  const StaffScreen({super.key});
+
+  @override
+  ConsumerState<StaffScreen> createState() => _StaffScreenState();
+}
+
+class _StaffScreenState extends ConsumerState<StaffScreen> {
+  final _search = TextEditingController();
+  String _query = '';
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  Future<void> _toggle(StaffMember member) async {
+    final l10n = context.l10n;
+    if (member.active) {
+      final confirmed = await showConfirmSheet(
+        context: context,
+        title: l10n.staffDeactivateTitle,
+        body: l10n.staffDeactivateBody,
+        confirmLabel: l10n.staffInactive,
+        cancelLabel: l10n.cancel,
+      );
+      if (!confirmed) return;
+    }
+    final ok = await ref
+        .read(staffControllerProvider.notifier)
+        .setActive(member, !member.active);
+    if (!mounted) return;
+    AppToast.show(
+      context,
+      ok
+          ? (member.active ? l10n.toastStaffInactive : l10n.toastStaffActive)
+          : l10n.toastFailed,
+    );
+  }
+
+  Future<void> _showCode(StaffMember member) async {
+    final l10n = context.l10n;
+    final p = context.palette;
+    try {
+      final code = await ref
+          .read(staffControllerProvider.notifier)
+          .activationCode(member);
+      if (!mounted) return;
+      await showModalBottomSheet<void>(
+        context: context,
+        backgroundColor: p.raised,
+        builder: (context) => SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(18, 16, 18, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(l10n.staffCodeTitle(member.name),
+                    style: context.texts.titleMedium),
+                const SizedBox(height: 12),
+                Center(
+                  child: Text(
+                    code.code,
+                    style: context.texts.displayLarge?.copyWith(
+                      letterSpacing: 4,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Center(
+                  child: Text(
+                    code.expiresAt == null
+                        ? ''
+                        : l10n.codeValidFor(_remaining(code.expiresAt!)),
+                    style: context.texts.bodySmall,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                SizedBox(
+                  height: AppSizes.heightButton,
+                  child: FilledButton.icon(
+                    onPressed: () async {
+                      await Clipboard.setData(ClipboardData(text: code.code));
+                      if (context.mounted) {
+                        AppToast.show(context, l10n.toastCopied);
+                      }
+                    },
+                    icon: const Icon(Icons.copy_rounded,
+                        size: 18, color: Colors.white),
+                    label: Text(
+                      l10n.copyAction,
+                      style: context.texts.labelLarge
+                          ?.copyWith(color: Colors.white),
+                    ),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: p.brand,
+                      shape: RoundedRectangleBorder(
+                        borderRadius:
+                            BorderRadius.circular(AppSizes.radiusField),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    } on Object {
+      if (mounted) AppToast.show(context, l10n.toastFailed);
+    }
+  }
+
+  Future<void> _add() async {
+    final l10n = context.l10n;
+    final p = context.palette;
+    final session = ref.read(sessionProvider);
+    final branches = session?.branches ?? const [];
+    final controller = ref.read(staffControllerProvider.notifier);
+
+    List<StaffRole> roles;
+    try {
+      roles = await controller.roles();
+    } on Object {
+      if (mounted) AppToast.show(context, l10n.toastFailed);
+      return;
+    }
+    if (!mounted || roles.isEmpty) {
+      if (mounted) AppToast.show(context, l10n.toastFailed);
+      return;
+    }
+
+    final nameController = TextEditingController();
+    final emailController = TextEditingController();
+    final phoneController = TextEditingController();
+    final passwordController = TextEditingController();
+    final formKey = GlobalKey<FormState>();
+    var roleId = roles.first.id;
+    var branchId = branches.isEmpty ? 0 : branches.first.id;
+
+    final added = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: p.raised,
+      builder: (context) => Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.of(context).viewInsets.bottom,
+        ),
+        child: StatefulBuilder(
+          builder: (context, setSheetState) => SafeArea(
+            child: Form(
+              key: formKey,
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(18, 16, 18, 20),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(l10n.staffAddTitle, style: context.texts.titleMedium),
+                    const SizedBox(height: 12),
+                    TextFormField(
+                      controller: nameController,
+                      decoration: InputDecoration(labelText: l10n.fieldName),
+                      validator: (value) =>
+                          (value == null || value.trim().isEmpty)
+                              ? l10n.errGeneric
+                              : null,
+                    ),
+                    const SizedBox(height: 10),
+                    TextFormField(
+                      controller: emailController,
+                      keyboardType: TextInputType.emailAddress,
+                      decoration: InputDecoration(labelText: l10n.fieldEmail),
+                      validator: (value) {
+                        final text = value?.trim() ?? '';
+                        return text.contains('@') && text.contains('.')
+                            ? null
+                            : l10n.emailError;
+                      },
+                    ),
+                    const SizedBox(height: 10),
+                    TextFormField(
+                      controller: phoneController,
+                      keyboardType: TextInputType.phone,
+                      inputFormatters: [
+                        FilteringTextInputFormatter.digitsOnly,
+                        LengthLimitingTextInputFormatter(11),
+                      ],
+                      decoration: InputDecoration(labelText: l10n.fieldMobile),
+                      validator: (value) {
+                        final text = value?.trim() ?? '';
+                        if (text.length != 11 || !text.startsWith('01')) {
+                          return l10n.mobileError;
+                        }
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: 10),
+                    TextFormField(
+                      controller: passwordController,
+                      obscureText: true,
+                      decoration: InputDecoration(
+                        labelText: l10n.fieldPassword,
+                        helperText: l10n.passwordHint,
+                      ),
+                      validator: (value) => (value ?? '').length >= 8
+                          ? null
+                          : l10n.passwordError,
+                    ),
+                    const SizedBox(height: 10),
+                    Text(l10n.roleLabel, style: context.texts.bodySmall),
+                    const SizedBox(height: 6),
+                    ChipsRow(
+                      labels: roles.map((role) => role.name).toList(),
+                      selected: roles
+                              .where((role) => role.id == roleId)
+                              .map((role) => role.name)
+                              .firstOrNull ??
+                          '',
+                      onSelected: (value) => setSheetState(() {
+                        roleId =
+                            roles.firstWhere((role) => role.name == value).id;
+                      }),
+                    ),
+                    if (branches.length > 1) ...[
+                      const SizedBox(height: 10),
+                      Text(l10n.branchLabel, style: context.texts.bodySmall),
+                      const SizedBox(height: 6),
+                      ChipsRow(
+                        labels: branches.map((b) => b.name).toList(),
+                        selected: branches
+                                .where((b) => b.id == branchId)
+                                .map((b) => b.name)
+                                .firstOrNull ??
+                            '',
+                        onSelected: (value) => setSheetState(() {
+                          branchId =
+                              branches.firstWhere((b) => b.name == value).id;
+                        }),
+                      ),
+                    ],
+                    const SizedBox(height: 16),
+                    SizedBox(
+                      height: AppSizes.heightButton,
+                      child: FilledButton(
+                        onPressed: () {
+                          if (formKey.currentState?.validate() ?? false) {
+                            Navigator.of(context).pop(true);
+                          }
+                        },
+                        style: FilledButton.styleFrom(
+                          backgroundColor: p.brand,
+                          shape: RoundedRectangleBorder(
+                            borderRadius:
+                                BorderRadius.circular(AppSizes.radiusField),
+                          ),
+                        ),
+                        child: Text(
+                          l10n.saveAction,
+                          style: context.texts.labelLarge
+                              ?.copyWith(color: Colors.white),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    if (added == true) {
+      final ok = await controller.add(
+        name: nameController.text.trim(),
+        email: emailController.text.trim(),
+        phone: phoneController.text.trim(),
+        password: passwordController.text,
+        roleId: roleId,
+        branchId: branchId,
+      );
+      if (!mounted) return;
+      AppToast.show(context, ok ? l10n.toastStaffAdded : l10n.toastFailed);
+    }
+    nameController.dispose();
+    emailController.dispose();
+    phoneController.dispose();
+    passwordController.dispose();
+  }
+
+  String _remaining(DateTime at) {
+    final diff = at.difference(DateTime.now());
+    if (diff.isNegative) return context.l10n.timeMinutes(0);
+    return context.l10n.timeMinutes(diff.inMinutes);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final p = context.palette;
+    final async = ref.watch(staffControllerProvider);
+
+    return Scaffold(
+      body: SafeArea(
+        bottom: false,
+        child: RefreshIndicator(
+          onRefresh: () => ref.read(staffControllerProvider.notifier).refresh(),
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(
+                AppSizes.pagePadding, 6, AppSizes.pagePadding, 24),
+            children: [
+              Row(
+                children: [
+                  GestureDetector(
+                    onTap: () => context.go('/more'),
+                    child: Container(
+                      width: 38,
+                      height: 38,
+                      margin: const EdgeInsetsDirectional.only(end: 8),
+                      decoration: BoxDecoration(
+                        border: Border.all(color: p.line),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Icon(Icons.arrow_forward, size: 19, color: p.t1),
+                    ),
+                  ),
+                  Expanded(
+                    child: Text(l10n.staffTitle,
+                        style: context.texts.headlineSmall),
+                  ),
+                  GestureDetector(
+                    onTap: _add,
+                    child: Container(
+                      height: 34,
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      decoration: BoxDecoration(
+                        color: p.brand,
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.add, size: 16, color: Colors.white),
+                          const SizedBox(width: 4),
+                          Text(l10n.staffAdd,
+                              style: context.texts.labelSmall
+                                  ?.copyWith(color: Colors.white)),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller: _search,
+                onChanged: (value) => setState(() => _query = value.trim()),
+                style: context.texts.bodyLarge,
+                decoration: InputDecoration(
+                  hintText: l10n.staffSearchHint,
+                  prefixIcon: Icon(Icons.search, size: 20, color: p.t2),
+                ),
+              ),
+              ...switch (async) {
+                AsyncData(:final value) => _list(context, value),
+                AsyncError() => [
+                    EmptyState(
+                      icon: Icons.cloud_off_rounded,
+                      title: l10n.toastFailed,
+                      color: p.bad,
+                    )
+                  ],
+                _ => [
+                    const Padding(
+                      padding: EdgeInsets.only(top: 16),
+                      child: SkeletonBox(height: 220),
+                    )
+                  ],
+              },
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _list(BuildContext context, StaffState state) {
+    final l10n = context.l10n;
+    final p = context.palette;
+    final staff = state.staff
+        .where((member) => _query.isEmpty || member.name.contains(_query))
+        .toList();
+
+    if (staff.isEmpty) {
+      return [
+        EmptyState(
+          icon: Icons.search_off_rounded,
+          title: l10n.staffEmpty,
+          color: p.t2,
+        )
+      ];
+    }
+
+    return [
+      AppCard(
+        margin: const EdgeInsets.only(top: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        child: Column(
+          children: [
+            for (final member in staff)
+              InkWell(
+                onTap: () => _showCode(member),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(member.name,
+                                style: context.texts.titleMedium),
+                            Text(
+                              '${member.role} · ${member.branch}',
+                              style: context.texts.bodySmall,
+                            ),
+                          ],
+                        ),
+                      ),
+                      AppSwitch(
+                        value: member.active,
+                        onChanged: (_) => _toggle(member),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    ];
+  }
+}

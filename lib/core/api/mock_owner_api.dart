@@ -9,6 +9,76 @@ class MockOwnerApi {
     if (path == '/owner/overview') {
       return overview(branchId: _int(query?['branch_id']));
     }
+    if (path == '/owner/devices') {
+      return {'devices': _devices, 'plan': _plan};
+    }
+    if (RegExp(r'^/owner/devices/\d+/(approve|decline|suspend|resume|sync)$')
+        .hasMatch(path)) {
+      return {'status': 'ok'};
+    }
+    if (path == '/owner/devices/activation-codes') {
+      return {
+        'code': 'K7M4P2QX',
+        'expires_at':
+            DateTime.now().add(const Duration(minutes: 10)).toIso8601String(),
+        'share_text':
+            'كود تفعيل جهاز iCodet: K7M4-P2QX، صالح لمدة 10 دقائق.',
+      };
+    }
+    if (path == '/owner/staff') {
+      return {'staff': _staff};
+    }
+    if (path == '/pos/roles') {
+      return {
+        'roles': [
+          {'id': 1, 'name': 'cashier', 'display_name': 'كاشير'},
+          {'id': 2, 'name': 'waiter', 'display_name': 'ويتر'},
+          {'id': 3, 'name': 'branch_manager', 'display_name': 'مدير فرع'},
+        ],
+      };
+    }
+    if (path == '/pos/staff') {
+      return {'staff': _staff};
+    }
+    if (RegExp(r'^/owner/staff/\d+/active$').hasMatch(path)) {
+      return {'status': 'ok'};
+    }
+    if (RegExp(r'^/owner/staff/\d+/activation-code$').hasMatch(path)) {
+      return {
+        'code': 'ABCD2345',
+        'expires_at':
+            DateTime.now().add(const Duration(minutes: 30)).toIso8601String(),
+        'share_text':
+            'كود دخول iCodet POS: ABCD2345، صالح 30 دقيقة ولمرة واحدة.',
+      };
+    }
+    if (path == '/owner/shifts') {
+      return {'shifts': _shifts};
+    }
+    final shiftDetail = RegExp(r'^/owner/shifts/(\d+)$').firstMatch(path);
+    if (shiftDetail != null) {
+      final id = int.parse(shiftDetail.group(1)!);
+      return _shifts.firstWhere(
+        (shift) => shift['id'] == id,
+        orElse: () => _shifts.first,
+      );
+    }
+    if (RegExp(r'^/owner/shifts/\d+/(approve|request-explanation|request-close)$')
+        .hasMatch(path)) {
+      return {'status': 'ok'};
+    }
+    if (path == '/owner/menu/items') {
+      return {
+        'branch': {'id': 1, 'name': 'المعادي'},
+        'items': _items,
+      };
+    }
+    if (RegExp(r'^/owner/menu/items/\d+$').hasMatch(path)) {
+      return {'status': 'ok'};
+    }
+    if (path == '/owner/reports/sales') {
+      return salesReport(period: (query?['period'] ?? 'week').toString());
+    }
     if (path == '/owner/approval-requests') {
       final decided = query?['status'] == 'decided';
       return {
@@ -20,6 +90,116 @@ class MockOwnerApi {
       return {'status': 'ok'};
     }
     return null;
+  }
+
+  static Map<String, dynamic> salesReport({String period = 'week'}) {
+    final isDay = period == 'day';
+    final isMonth = period == 'month';
+    final series = isDay
+        ? const [
+            ['12م', 2100, 2400],
+            ['2م', 5400, 4900],
+            ['4م', 6900, 6100],
+            ['6م', 9800, 8700],
+            ['8م', 14200, 12300],
+            ['9م', 9850, 8700],
+          ]
+        : isMonth
+            ? const [
+                ['أ1', 251000, 244000],
+                ['أ2', 268400, 251300],
+                ['أ3', 274100, 259900],
+                ['أ4', 282000, 257000],
+              ]
+            : const [
+                ['سبت', 39000, 37500],
+                ['حد', 31500, 33100],
+                ['اتنين', 33800, 30200],
+                ['تلات', 35200, 34900],
+                ['أربع', 41900, 38800],
+                ['خميس', 52300, 47100],
+                ['جمعة', 48250, 46400],
+              ];
+    final gross = series.fold<num>(0, (sum, row) => sum + (row[1] as num));
+    final previousNet = series.fold<num>(0, (sum, row) => sum + (row[2] as num));
+    final discounts = (gross * 0.031).roundToDouble();
+    final refunds = (gross * 0.012).roundToDouble();
+    final net = gross - discounts - refunds;
+    final tax = (net * 0.14).roundToDouble();
+    final orders = isDay ? 186 : isMonth ? 4380 : 1214;
+
+    return {
+      'period': {
+        'from': DateTime.now().toIso8601String(),
+        'to': DateTime.now().toIso8601String(),
+        'label': isDay ? 'اليوم' : isMonth ? 'الشهر' : 'الأسبوع',
+      },
+      'summary': {
+        'gross': gross,
+        'discounts': discounts,
+        'refunds': refunds,
+        'net': net,
+        'tax': tax,
+        'cost': null,
+        'profit': null,
+        'orders': orders,
+        'avg_ticket': (net / orders).roundToDouble(),
+      },
+      'previous': {
+        'net': previousNet,
+        'orders': (orders * 0.92).round(),
+        'avg_ticket': (previousNet / (orders * 0.92)).roundToDouble(),
+        'discounts': (previousNet * 0.028).roundToDouble(),
+        'refunds': (previousNet * 0.015).roundToDouble(),
+      },
+      'series': [
+        for (final row in series)
+          {'label': row[0], 'value': row[1], 'previous': row[2]},
+      ],
+      'order_types': [
+        {'key': 'dine_in', 'sales': (net * 0.46).roundToDouble(), 'pct': 46},
+        {'key': 'takeaway', 'sales': (net * 0.22).roundToDouble(), 'pct': 22},
+        {'key': 'delivery', 'sales': (net * 0.19).roundToDouble(), 'pct': 19},
+        {'key': 'apps', 'sales': (net * 0.13).roundToDouble(), 'pct': 13},
+      ],
+      'payment_methods': [
+        {'key': 'cash', 'sales': (net * 0.58).roundToDouble(), 'pct': 58},
+        {'key': 'card', 'sales': (net * 0.31).roundToDouble(), 'pct': 31},
+        {'key': 'wallet', 'sales': (net * 0.11).roundToDouble(), 'pct': 11},
+      ],
+      'branches': const [
+        {'id': 1, 'name': 'المعادي', 'sales': 21400.0, 'delta_pct': 8},
+        {'id': 2, 'name': 'مدينة نصر', 'sales': 18250.0, 'delta_pct': 21},
+        {'id': 3, 'name': 'الشيخ زايد', 'sales': 8600.0, 'delta_pct': -6},
+      ],
+      'items': const [
+        {'id': 1, 'name': 'شاورما فراخ', 'qty': 64, 'sales': 5440.0, 'cost': 2176.0, 'profit': 3264.0, 'margin_pct': 60},
+        {'id': 2, 'name': 'شاورما لحمة', 'qty': 41, 'sales': 4510.0, 'cost': 2542.0, 'profit': 1968.0, 'margin_pct': 43.6},
+        {'id': 3, 'name': 'وجبة عائلية', 'qty': 31, 'sales': 13020.0, 'cost': 6355.0, 'profit': 6665.0, 'margin_pct': 51.2},
+        {'id': 4, 'name': 'وجبة فراخ مشوية', 'qty': 22, 'sales': 3960.0, 'cost': 2596.0, 'profit': 1364.0, 'margin_pct': 34.4},
+        {'id': 5, 'name': 'بيبسي', 'qty': 96, 'sales': 1920.0, 'cost': 1056.0, 'profit': 864.0, 'margin_pct': 45},
+        {'id': 6, 'name': 'عصير مانجا', 'qty': 28, 'sales': 1260.0, 'cost': 392.0, 'profit': 868.0, 'margin_pct': 68.9},
+      ],
+      'staff': const [
+        {'id': 1, 'name': 'سارة أحمد', 'sales': 18600.0, 'orders': 64, 'discount_pct': 2.1, 'cancels': 1, 'flag': false},
+        {'id': 2, 'name': 'كريم حسن', 'sales': 15900.0, 'orders': 52, 'discount_pct': 6.8, 'cancels': 7, 'flag': true},
+        {'id': 3, 'name': 'محمود علي', 'sales': 13200.0, 'orders': 48, 'discount_pct': 1.4, 'cancels': 0, 'flag': false},
+        {'id': 4, 'name': 'منى سمير', 'sales': 7100.0, 'orders': 22, 'discount_pct': 0.9, 'cancels': 0, 'flag': false},
+      ],
+      'heatmap': {
+        'days': const ['سبت', 'حد', 'اتنين', 'تلات', 'أربع', 'خميس', 'جمعة'],
+        'hours': const [12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23],
+        'values': const [
+          [900, 1400, 1800, 1300, 900, 1000, 1400, 1900, 2400, 2600, 2000, 1100],
+          [700, 1100, 1400, 1000, 700, 800, 1100, 1500, 1900, 2000, 1600, 900],
+          [650, 1000, 1300, 950, 650, 750, 1000, 1400, 1800, 1900, 1500, 850],
+          [700, 1100, 1400, 1000, 700, 800, 1100, 1500, 1900, 2000, 1600, 900],
+          [800, 1300, 1650, 1200, 800, 950, 1300, 1800, 2200, 2400, 1900, 1050],
+          [1000, 1600, 2000, 1450, 1000, 1150, 1600, 2150, 2700, 2900, 2300, 1300],
+          [950, 1500, 1900, 1400, 950, 1100, 1500, 2050, 2600, 2750, 2200, 1200],
+        ],
+      },
+    };
   }
 
   static List<Map<String, Object?>> get _pending {
@@ -66,6 +246,143 @@ class MockOwnerApi {
       },
     ];
   }
+
+  static const Map<String, Object?> _plan = {
+    'devices_used': 4,
+    'devices_limit': 6,
+  };
+
+  static List<Map<String, Object?>> get _devices => [
+        {
+          'id': 1,
+          'name': 'كاشير 1',
+          'branch': 'المعادي',
+          'status': 'active',
+          'last_seen_at': DateTime.now()
+              .subtract(const Duration(seconds: 8))
+              .toIso8601String(),
+        },
+        {
+          'id': 2,
+          'name': 'كاشير 2',
+          'branch': 'المعادي',
+          'status': 'active',
+          'last_seen_at': DateTime.now()
+              .subtract(const Duration(seconds: 3))
+              .toIso8601String(),
+        },
+        {
+          'id': 3,
+          'name': 'كاشير 1',
+          'branch': 'مدينة نصر',
+          'status': 'active',
+          'last_seen_at': DateTime.now()
+              .subtract(const Duration(seconds: 30))
+              .toIso8601String(),
+        },
+        {
+          'id': 9,
+          'name': 'كاشير 1',
+          'branch': 'الشيخ زايد',
+          'status': 'offline',
+          'last_seen_at': DateTime.now()
+              .subtract(const Duration(minutes: 47))
+              .toIso8601String(),
+          'pending_orders': 6,
+        },
+        {
+          'id': 10,
+          'name': 'DESKTOP-4F2K',
+          'branch': 'مدينة نصر',
+          'status': 'pending',
+          'os': 'Windows 11',
+          'requested_by': 'كريم حسن',
+          'city': 'القاهرة',
+          'last_seen_at': DateTime.now().toIso8601String(),
+        },
+      ];
+
+  static const List<Map<String, Object?>> _staff = [
+    {'id': 1, 'name': 'سارة أحمد', 'role': 'كاشير', 'branch': 'المعادي', 'active': true, 'mobile': '01011112222'},
+    {'id': 2, 'name': 'محمود علي', 'role': 'كاشير', 'branch': 'المعادي', 'active': true, 'mobile': '01022223333'},
+    {'id': 3, 'name': 'كريم حسن', 'role': 'كاشير', 'branch': 'مدينة نصر', 'active': true, 'mobile': '01033334444'},
+    {'id': 4, 'name': 'منى سمير', 'role': 'مدير فرع', 'branch': 'مدينة نصر', 'active': true, 'mobile': '01044445555'},
+    {'id': 5, 'name': 'يوسف عادل', 'role': 'ويتر', 'branch': 'الشيخ زايد', 'active': false, 'mobile': '01055556666'},
+  ];
+
+  static const List<Map<String, Object?>> _shifts = [
+    {
+      'id': 1,
+      'cashier': 'محمود علي',
+      'branch': 'المعادي',
+      'is_open': false,
+      'expected': 14820.0,
+      'counted': 14500.0,
+      'cash_in': 500.0,
+      'cash_out': 260.0,
+      'cash_sales': 13980.0,
+      'orders': 64,
+      'approved': false,
+      'tolerance': 200.0,
+      'opened_at': '2026-12-14T09:00:00+02:00',
+      'closed_at': '2026-12-14T20:50:00+02:00',
+    },
+    {
+      'id': 2,
+      'cashier': 'سارة أحمد',
+      'branch': 'المعادي',
+      'is_open': true,
+      'expected': 6580.0,
+      'cash_in': 300.0,
+      'cash_out': 0.0,
+      'cash_sales': 6280.0,
+      'orders': 18,
+      'approved': false,
+      'tolerance': 200.0,
+      'opened_at': '2026-12-14T16:00:00+02:00',
+    },
+    {
+      'id': 3,
+      'cashier': 'كريم حسن',
+      'branch': 'مدينة نصر',
+      'is_open': true,
+      'expected': 11240.0,
+      'cash_in': 500.0,
+      'cash_out': 120.0,
+      'cash_sales': 10860.0,
+      'orders': 52,
+      'approved': false,
+      'tolerance': 200.0,
+      'opened_at': '2026-12-14T12:00:00+02:00',
+    },
+    {
+      'id': 4,
+      'cashier': 'منى سمير',
+      'branch': 'مدينة نصر',
+      'is_open': false,
+      'expected': 4100.0,
+      'counted': 4100.0,
+      'cash_in': 500.0,
+      'cash_out': 0.0,
+      'cash_sales': 3600.0,
+      'orders': 21,
+      'approved': true,
+      'tolerance': 200.0,
+      'opened_at': '2026-12-14T08:00:00+02:00',
+      'closed_at': '2026-12-14T12:05:00+02:00',
+    },
+  ];
+
+  static const List<Map<String, Object?>> _items = [
+    {'id': 1, 'name': 'شاورما فراخ', 'category_id': 1, 'category': 'ساندوتشات', 'price': 85.0, 'cost': 34.0, 'available': true},
+    {'id': 2, 'name': 'شاورما لحمة', 'category_id': 1, 'category': 'ساندوتشات', 'price': 110.0, 'cost': 62.0, 'available': true},
+    {'id': 3, 'name': 'كريسبي', 'category_id': 1, 'category': 'ساندوتشات', 'price': 95.0, 'cost': 41.0, 'available': false},
+    {'id': 4, 'name': 'وجبة عائلية', 'category_id': 2, 'category': 'وجبات', 'price': 420.0, 'cost': 205.0, 'available': true},
+    {'id': 5, 'name': 'وجبة فراخ مشوية', 'category_id': 2, 'category': 'وجبات', 'price': 180.0, 'cost': 118.0, 'available': true},
+    {'id': 6, 'name': 'بيبسي', 'category_id': 3, 'category': 'مشروبات', 'price': 20.0, 'cost': 11.0, 'available': true},
+    {'id': 7, 'name': 'عصير مانجا', 'category_id': 3, 'category': 'مشروبات', 'price': 45.0, 'cost': 14.0, 'available': true},
+    {'id': 8, 'name': 'أم علي', 'category_id': 4, 'category': 'حلويات', 'price': 60.0, 'cost': 19.0, 'available': true},
+  ];
 
   static const List<Map<String, Object?>> _decided = [
     {

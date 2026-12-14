@@ -81,17 +81,17 @@ class MoreScreen extends ConsumerWidget {
                   ListRow(
                     icon: Icons.point_of_sale_outlined,
                     title: 'الشيفتات والخزنة',
-                    onTap: () => _soon(context),
+                    onTap: () => context.go('/more/shifts'),
                   ),
                   ListRow(
                     icon: Icons.badge_outlined,
                     title: 'الموظفين',
-                    onTap: () => _soon(context),
+                    onTap: () => context.go('/more/staff'),
                   ),
                   ListRow(
                     icon: Icons.desktop_windows_outlined,
                     title: 'الأجهزة',
-                    onTap: () => _soon(context),
+                    onTap: () => context.go('/more/devices'),
                   ),
                   ListRow(
                     icon: Icons.notifications_none_rounded,

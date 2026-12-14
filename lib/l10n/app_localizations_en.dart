@@ -304,4 +304,437 @@ class AppL10nEn extends AppL10n {
   String secondsShort(int n) {
     return '${n}s';
   }
+
+  @override
+  String get reportNetSales => 'Net sales';
+
+  @override
+  String reportVsPrevious(String pct) {
+    return '$pct% vs previous period';
+  }
+
+  @override
+  String get reportNoPrevious => 'No previous period to compare';
+
+  @override
+  String get statProfit => 'Est. profit';
+
+  @override
+  String get statDiscounts => 'Discounts';
+
+  @override
+  String get statRefunds => 'Refunds';
+
+  @override
+  String get statTax => 'Tax';
+
+  @override
+  String get notAvailable => 'Not available';
+
+  @override
+  String get grossToNet => 'Gross to net';
+
+  @override
+  String get labelGross => 'Gross';
+
+  @override
+  String get labelDiscounts => 'Discounts';
+
+  @override
+  String get labelRefunds => 'Refunds';
+
+  @override
+  String get labelNet => 'Net';
+
+  @override
+  String get labelCost => 'Cost';
+
+  @override
+  String get labelTax => 'Tax';
+
+  @override
+  String get labelProfit => 'Est. profit';
+
+  @override
+  String get orderTypes => 'Order types';
+
+  @override
+  String get paymentMethods => 'Payment methods';
+
+  @override
+  String get branchCompare => 'Branch comparison';
+
+  @override
+  String get sectionSales => 'Sales';
+
+  @override
+  String get sectionItems => 'Items';
+
+  @override
+  String get sectionStaff => 'Staff';
+
+  @override
+  String get sectionHours => 'Peak hours';
+
+  @override
+  String get periodDay => 'Today';
+
+  @override
+  String get periodWeek => 'Week';
+
+  @override
+  String get periodMonth => 'Month';
+
+  @override
+  String get exportAction => 'Export';
+
+  @override
+  String get orderTypeDineIn => 'Dine in';
+
+  @override
+  String get orderTypeTakeaway => 'Takeaway';
+
+  @override
+  String get orderTypeDelivery => 'Delivery';
+
+  @override
+  String get orderTypeApps => 'Apps';
+
+  @override
+  String get payCash => 'Cash';
+
+  @override
+  String get payCard => 'Card';
+
+  @override
+  String get payWallet => 'Wallets';
+
+  @override
+  String get currentPeriod => 'Current';
+
+  @override
+  String get previousPeriod => 'Previous';
+
+  @override
+  String get sortBestSelling => 'Best selling';
+
+  @override
+  String get sortMostProfit => 'Most profit';
+
+  @override
+  String get sortLowestMargin => 'Lowest margin';
+
+  @override
+  String get marginLabel => 'Margin';
+
+  @override
+  String get itemQtyLabel => 'Qty';
+
+  @override
+  String get staffDiscountsLabel => 'Discounts';
+
+  @override
+  String get staffCancelsLabel => 'Cancels';
+
+  @override
+  String get flagReview => 'Above normal · review the alert';
+
+  @override
+  String get busiestTime => 'Busiest';
+
+  @override
+  String get quietestTime => 'Quietest';
+
+  @override
+  String get heatmapHint => 'Tap a square to see its value';
+
+  @override
+  String get noData => 'No data';
+
+  @override
+  String menuHiddenCount(int count) {
+    return '$count hidden items';
+  }
+
+  @override
+  String get menuAllAvailable => 'All items available';
+
+  @override
+  String get searchItemHint => 'Search items';
+
+  @override
+  String get menuAllCategories => 'All';
+
+  @override
+  String get editPriceTitle => 'Edit price';
+
+  @override
+  String get priceError => 'Enter a price above zero';
+
+  @override
+  String get saveAction => 'Save';
+
+  @override
+  String get priceLabel => 'Price';
+
+  @override
+  String get menuSyncNote =>
+      'Every change reaches all cashier devices within seconds';
+
+  @override
+  String get toastItemHidden => 'Item is now hidden';
+
+  @override
+  String get toastItemShown => 'Item is now available';
+
+  @override
+  String get toastPriceSaved => 'Price saved';
+
+  @override
+  String get menuEmpty => 'No matching items';
+
+  @override
+  String get shiftsTitle => 'Shifts & cash';
+
+  @override
+  String get shiftsOpen => 'Open';
+
+  @override
+  String get shiftsClosed => 'Closed today';
+
+  @override
+  String shiftShortage(String amount) {
+    return 'Shortage $amount';
+  }
+
+  @override
+  String shiftSurplus(String amount) {
+    return 'Surplus $amount';
+  }
+
+  @override
+  String get shiftMatch => 'Matched';
+
+  @override
+  String get withinTolerance => 'Within the allowed limit';
+
+  @override
+  String get shiftExpected => 'Expected';
+
+  @override
+  String get shiftCounted => 'Counted';
+
+  @override
+  String get shiftCashIn => 'Opening balance';
+
+  @override
+  String get shiftCashSales => 'Cash sales';
+
+  @override
+  String get shiftCashOut => 'Expenses';
+
+  @override
+  String get shiftOrders => 'Orders';
+
+  @override
+  String get actionApproveShift => 'Approve shift';
+
+  @override
+  String get actionRequestExplanation => 'Ask for an explanation';
+
+  @override
+  String get actionRequestClose => 'Ask to close';
+
+  @override
+  String get toastShiftApproved => 'Shift approved';
+
+  @override
+  String get toastExplanationSent => 'Request sent to the cashier';
+
+  @override
+  String get toastCloseRequested => 'Close request sent';
+
+  @override
+  String get shiftApproveTitle => 'Approve this shift?';
+
+  @override
+  String get shiftApproveBody =>
+      'The shortage or match is recorded as it stands.';
+
+  @override
+  String get shiftCloseTitle => 'Ask to close the shift?';
+
+  @override
+  String get shiftCloseBody => 'The cashier gets a request to close the shift.';
+
+  @override
+  String get shiftsEmpty => 'No shifts today';
+
+  @override
+  String get staffTitle => 'Staff';
+
+  @override
+  String get staffAdd => 'Add staff';
+
+  @override
+  String get staffSearchHint => 'Search by name';
+
+  @override
+  String get staffDeactivateTitle => 'Deactivate this staff member?';
+
+  @override
+  String get staffDeactivateBody =>
+      'They are signed out of every device and their PIN is closed.';
+
+  @override
+  String get staffActive => 'Active';
+
+  @override
+  String get staffInactive => 'Inactive';
+
+  @override
+  String get staffLoginCode => 'Login code';
+
+  @override
+  String staffCodeTitle(String name) {
+    return '$name\'s login code';
+  }
+
+  @override
+  String get copyAction => 'Copy';
+
+  @override
+  String get toastCopied => 'Copied';
+
+  @override
+  String get staffAddTitle => 'New staff member';
+
+  @override
+  String get fieldName => 'Name';
+
+  @override
+  String get fieldMobile => 'Mobile';
+
+  @override
+  String get mobileError => 'Enter a number starting with 01';
+
+  @override
+  String get roleLabel => 'Role';
+
+  @override
+  String get branchLabel => 'Branch';
+
+  @override
+  String get toastStaffAdded => 'Staff member added';
+
+  @override
+  String get toastStaffActive => 'Staff member activated';
+
+  @override
+  String get toastStaffInactive => 'Staff member deactivated';
+
+  @override
+  String codeValidFor(String time) {
+    return 'Valid for $time';
+  }
+
+  @override
+  String get staffEmpty => 'No matching staff';
+
+  @override
+  String get roleCashier => 'Cashier';
+
+  @override
+  String get roleWaiter => 'Waiter';
+
+  @override
+  String get roleManager => 'Branch manager';
+
+  @override
+  String get devicesTitle => 'Devices';
+
+  @override
+  String devicesPlan(int used, int limit) {
+    return 'Plan devices $used/$limit';
+  }
+
+  @override
+  String get devicesPending => 'Waiting for you';
+
+  @override
+  String get devicesList => 'Registered devices';
+
+  @override
+  String get devicesAdd => 'Add device';
+
+  @override
+  String get addByCode => 'Activation code';
+
+  @override
+  String get addByQr => 'Scan QR';
+
+  @override
+  String get deviceApprove => 'Approve';
+
+  @override
+  String get deviceDecline => 'Decline';
+
+  @override
+  String get deviceSync => 'Sync';
+
+  @override
+  String get deviceSuspend => 'Suspend';
+
+  @override
+  String get deviceResume => 'Resume';
+
+  @override
+  String get deviceOffline => 'Offline';
+
+  @override
+  String get deviceOnline => 'Online';
+
+  @override
+  String deviceLastSync(String time) {
+    return 'Last sync $time';
+  }
+
+  @override
+  String devicePendingOrders(int count) {
+    return '$count pending orders';
+  }
+
+  @override
+  String get deviceSuspendTitle => 'Suspend this device?';
+
+  @override
+  String get deviceSuspendBody =>
+      'It locks and stops taking orders until you resume it.';
+
+  @override
+  String get activationCodeTitle => 'Device activation code';
+
+  @override
+  String get planLimitReached => 'You reached the plan device limit';
+
+  @override
+  String get shareAction => 'Share';
+
+  @override
+  String get devicesEmpty => 'No devices';
+
+  @override
+  String get fieldEmail => 'Email';
+
+  @override
+  String get emailError => 'Enter a valid email';
+
+  @override
+  String get fieldPassword => 'Password';
+
+  @override
+  String get passwordHint => 'At least 8 characters';
+
+  @override
+  String get passwordError => 'Password must be at least 8 characters';
 }
