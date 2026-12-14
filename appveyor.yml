@@ -1,0 +1,21 @@
+version: 1.0.{build}
+image: Ubuntu2204
+clone_depth: 1
+
+environment:
+  FLUTTER_VERSION: 3.50.3
+
+install:
+  - git clone --depth 1 --branch $FLUTTER_VERSION https://github.com/flutter/flutter.git $HOME/flutter
+  - export PATH="$PATH:$HOME/flutter/bin"
+  - flutter --version
+  - flutter config --no-analytics
+  - flutter pub get
+  - flutter gen-l10n
+
+build_script:
+  - flutter build apk --release --split-per-abi --dart-define=FLAVOR=production --dart-define=ALLOW_DEMO=false
+
+artifacts:
+  - path: build/app/outputs/flutter-apk/*.apk
+    name: release-apk
