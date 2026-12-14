@@ -91,7 +91,7 @@ class Overview {
     required this.tablesBusy,
     required this.tablesTotal,
     required this.vsYesterdayPct,
-    required this.forecast,
+    required this.sameWeekdayAvg,
     required this.hourly,
     required this.branches,
     required this.alerts,
@@ -106,7 +106,9 @@ class Overview {
   final int tablesTotal;
   /// Null when the server had nothing to compare with yesterday.
   final double? vsYesterdayPct;
-  final Money forecast;
+  /// The average of the same weekday over the last four weeks. Null when the
+  /// restaurant has not been open long enough to have one.
+  final Money? sameWeekdayAvg;
   final List<HourPoint> hourly;
   final List<BranchOverview> branches;
   final OverviewAlerts alerts;
@@ -123,7 +125,9 @@ class Overview {
       tablesBusy: _int(tables['busy']),
       tablesTotal: _int(tables['total']),
       vsYesterdayPct: _nullableDouble(json['vs_yesterday_same_time_pct']),
-      forecast: Money.fromApi(json['forecast_end_of_day']),
+      sameWeekdayAvg: json['same_weekday_avg_4w'] == null
+          ? null
+          : Money.fromApi(json['same_weekday_avg_4w']),
       hourly: _list(json['hourly'])
           .map((e) => HourPoint(
                 hour: _int(_map(e)['hour']),

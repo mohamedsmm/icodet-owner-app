@@ -673,7 +673,7 @@ class MockOwnerApi {
       'avg_ticket': orders == 0 ? 0 : double.parse((sales / orders).toStringAsFixed(2)),
       'tables': {'busy': tablesBusy, 'total': tablesTotal},
       'vs_yesterday_same_time_pct': delta,
-      'forecast_end_of_day': (sales * 1.17 / 100).round() * 100,
+      'same_weekday_avg_4w': (sales * 1.15 / 100).round() * 100,
       'hourly': _hourly,
       'branches': branches
           .map((b) => {

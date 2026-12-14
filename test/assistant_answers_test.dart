@@ -10,7 +10,7 @@ Overview _overview({
   int orders = 4,
   Money avg = const Money(112621),
   double? vsYesterday = 12,
-  Money forecast = const Money(650000),
+  Money? sameWeekday = const Money(650000),
 }) =>
     Overview(
       sales: sales,
@@ -19,7 +19,7 @@ Overview _overview({
       tablesBusy: 0,
       tablesTotal: 20,
       vsYesterdayPct: vsYesterday,
-      forecast: forecast,
+      sameWeekdayAvg: sameWeekday,
       hourly: const [],
       branches: const [],
       alerts: OverviewAlerts.empty,
@@ -34,7 +34,7 @@ void main() {
     expect(answerFor('عدد الطلبات؟', overview), contains('4'));
     expect(answerFor('متوسط الفاتورة؟', overview), contains('1,126.21'));
     expect(answerFor('مقارنة بامبارح؟', overview), contains('12%'));
-    expect(answerFor('التوقع لآخر اليوم؟', overview), contains('6,500'));
+    expect(answerFor('مقارنة بيوم عادي؟', overview), contains('69%'));
   });
 
   test('says «مش متاح» instead of a zero it does not have', () {
@@ -43,14 +43,14 @@ void main() {
       orders: 0,
       avg: const Money(0),
       vsYesterday: null,
-      forecast: const Money(0),
+      sameWeekday: null,
     );
     for (final question in [
       'مبيعات النهاردة كام؟',
       'عدد الطلبات؟',
       'متوسط الفاتورة؟',
       'مقارنة بامبارح؟',
-      'التوقع لآخر اليوم؟',
+      'مقارنة بيوم عادي؟',
     ]) {
       expect(answerFor(question, empty), startsWith('مش متاح'), reason: question);
     }

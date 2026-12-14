@@ -165,7 +165,7 @@ class _RecordingHomeApi implements HomeApi {
       tablesBusy: branch ? 1 : 2,
       tablesTotal: branch ? 12 : 20,
       vsYesterdayPct: branch ? -4 : 12,
-      forecast: const Money(0),
+      sameWeekdayAvg: null,
       hourly: const [],
       branches: const [],
       alerts: OverviewAlerts.empty,

@@ -244,11 +244,11 @@ abstract class AppL10n {
   /// **'{pct}% عن أمس'**
   String deltaVsYesterday(String pct);
 
-  /// No description provided for @forecastEndOfDay.
+  /// No description provided for @sameWeekdayAvg.
   ///
   /// In ar, this message translates to:
-  /// **'متوقع تقفل على {amount}'**
-  String forecastEndOfDay(String amount);
+  /// **'متوسط آخر 4 أيام زي النهاردة: {amount}'**
+  String sameWeekdayAvg(String amount);
 
   /// No description provided for @statOrders.
   ///

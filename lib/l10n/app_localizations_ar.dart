@@ -93,8 +93,8 @@ class AppL10nAr extends AppL10n {
   }
 
   @override
-  String forecastEndOfDay(String amount) {
-    return 'متوقع تقفل على $amount';
+  String sameWeekdayAvg(String amount) {
+    return 'متوسط آخر 4 أيام زي النهاردة: $amount';
   }
 
   @override

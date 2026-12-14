@@ -242,7 +242,7 @@ void main() {
       tablesBusy: 0,
       tablesTotal: 20,
       vsYesterdayPct: 0,
-      forecast: const Money(0),
+      sameWeekdayAvg: null,
       hourly: const [],
       branches: const [],
       alerts: OverviewAlerts.empty,
@@ -264,7 +264,7 @@ void main() {
       tablesBusy: 0,
       tablesTotal: 20,
       vsYesterdayPct: 0,
-      forecast: const Money(0),
+      sameWeekdayAvg: null,
       hourly: [
         for (var hour = 0; hour < 24; hour++)
           HourPoint(hour: hour, sales: const Money(0)),
@@ -289,7 +289,7 @@ void main() {
       tablesBusy: 2,
       tablesTotal: 20,
       vsYesterdayPct: 12,
-      forecast: const Money(650000),
+      sameWeekdayAvg: const Money(650000),
       hourly: [
         for (var hour = 9; hour < 15; hour++)
           HourPoint(
@@ -326,7 +326,7 @@ void main() {
       tablesBusy: 0,
       tablesTotal: 20,
       vsYesterdayPct: 0,
-      forecast: const Money(0),
+      sameWeekdayAvg: null,
       hourly: const [],
       branches: const [],
       alerts: OverviewAlerts.empty,
@@ -361,7 +361,7 @@ void main() {
       tablesBusy: 1,
       tablesTotal: 12,
       vsYesterdayPct: -4,
-      forecast: const Money(0),
+      sameWeekdayAvg: null,
       hourly: const [],
       branches: const [],
       alerts: OverviewAlerts.empty,

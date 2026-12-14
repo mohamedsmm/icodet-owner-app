@@ -53,8 +53,8 @@
       }
     }
   },
-  "forecastEndOfDay": "متوقع تقفل على {amount}",
-  "@forecastEndOfDay": {
+  "sameWeekdayAvg": "متوسط آخر 4 أيام زي النهاردة: {amount}",
+  "@sameWeekdayAvg": {
     "placeholders": {
       "amount": {
         "type": "String"

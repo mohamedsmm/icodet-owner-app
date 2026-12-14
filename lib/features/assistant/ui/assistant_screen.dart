@@ -28,7 +28,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
     'متوسط الفاتورة؟',
     'أفضل صنف؟',
     'مقارنة بامبارح؟',
-    'التوقع لآخر اليوم؟',
+    'مقارنة بيوم عادي؟',
   ];
 
   @override
@@ -143,7 +143,7 @@ String answerFor(String question, Overview? overview) {
   if (q.contains('صنف') || q.contains('مبيعاً')) {
     return '$missing: قايمة الأصناف مبقتش تظهر على الرئيسية، افتح التقارير ← الأصناف.';
   }
-  if (q.contains('امبارح') || q.contains('مقارنة')) {
+  if (q.contains('امبارح') || q.contains('مقارنة بامبارح')) {
     final delta = overview.vsYesterdayPct;
     if (delta == null || delta == 0) {
       return '$missing: مفيش بيانات كافية لنفس الوقت من امبارح.';
@@ -151,14 +151,26 @@ String answerFor(String question, Overview? overview) {
     final direction = delta > 0 ? 'أعلى' : 'أقل';
     return 'النهاردة $direction من نفس الوقت امبارح بـ${delta.abs().toStringAsFixed(0)}%.';
   }
-  if (q.contains('توقع')) {
-    if (overview.forecast.piastres <= 0) {
-      return '$missing: مفيش توقع محسوب لآخر اليوم.';
+  if (q.contains('امبارح') || q.contains('مقارنة بامبارح')) {
+    final delta = overview.vsYesterdayPct;
+    if (delta == null || delta == 0) {
+      return '$missing: مفيش بيانات كافية لنفس الوقت من امبارح.';
     }
-    return 'متوقع تقفل اليوم على ${overview.forecast.formatted} ج.م.';
+    final direction = delta > 0 ? 'أعلى' : 'أقل';
+    return 'النهاردة $direction من نفس الوقت امبارح بـ${delta.abs().toStringAsFixed(0)}%.';
+  }
+  if (q.contains('عادي')) {
+    final baseline = overview.sameWeekdayAvg?.piastres ?? 0;
+    if (baseline <= 0) {
+      return '$missing: مفيش متوسط 4 أسابيع لنفس اليوم لسه.';
+    }
+    final pct =
+        (overview.sales.piastres / baseline * 100).clamp(0, 999).round();
+    return 'النهاردة عند $pct% من يوم عادي زي النهاردة '
+        '(${overview.sameWeekdayAvg!.formatted} ج.م).';
   }
   return '$missing: مش عارف أجاوب على السؤال ده من الأرقام اللي عندي. '
-      'اسألني عن المبيعات، الطلبات، متوسط الفاتورة، المقارنة بامبارح، أو التوقع.';
+      'اسألني عن المبيعات، الطلبات، متوسط الفاتورة، المقارنة بامبارح، أو يوم عادي زي النهاردة.';
 }
 
 class _Intro extends StatelessWidget {

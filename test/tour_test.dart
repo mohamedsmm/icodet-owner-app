@@ -62,7 +62,7 @@ class _OverviewApi implements HomeApi {
           tablesBusy: 2,
           tablesTotal: 20,
           vsYesterdayPct: 12,
-          forecast: const Money(0),
+          sameWeekdayAvg: null,
           hourly: const [],
           branches: const [],
           alerts: OverviewAlerts.empty,

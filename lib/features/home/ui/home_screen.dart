@@ -634,12 +634,13 @@ class _HeroSalesCard extends StatelessWidget {
     // is true instead of claiming «0% عن أمس».
     final hasComparison = delta != null && delta != 0;
     final positive = (delta ?? 0) >= 0;
-    final forecast = overview.forecast.piastres;
-    // With no target set the server sends zero: the bar and the line would
-    // both read «0%» for the rest of the day, so neither is drawn.
-    final hasForecast = forecast > 0;
+    // Today measured against an ordinary same weekday. A restaurant without
+    // four weeks behind it has no such average, and then neither the line nor
+    // the bar is drawn: a zero would read as a real comparison.
+    final baseline = overview.sameWeekdayAvg?.piastres ?? 0;
+    final hasBaseline = baseline > 0;
     final progress =
-        !hasForecast ? 0.0 : overview.sales.piastres / forecast;
+        !hasBaseline ? 0.0 : overview.sales.piastres / baseline;
 
     return Container(
       margin: const EdgeInsets.only(top: AppSizes.cardGap),
@@ -738,16 +739,17 @@ class _HeroSalesCard extends StatelessWidget {
               zeroColor: Colors.white.withValues(alpha: .22),
             ),
           ],
-          if (hasForecast) ...[
+          if (hasBaseline) ...[
             const SizedBox(height: 12),
             Row(
               children: [
-                const Icon(Icons.flag_outlined, size: 14, color: Colors.white),
+                const Icon(Icons.event_repeat_outlined,
+                    size: 14, color: Colors.white),
                 const SizedBox(width: 4),
                 Expanded(
                   child: Text(
-                    l10n.forecastEndOfDay(
-                        '${overview.forecast.formatted} ${l10n.currency}'),
+                    l10n.sameWeekdayAvg(
+                        '${overview.sameWeekdayAvg!.formatted} ${l10n.currency}'),
                     style: context.texts.bodySmall
                         ?.copyWith(color: Colors.white.withValues(alpha: .9)),
                   ),
@@ -859,8 +861,9 @@ class _AssistantBrief extends ConsumerWidget {
           ? 'أعلى من نفس الوقت امبارح بـ${delta.abs().toStringAsFixed(0)}%.'
           : 'أقل من نفس الوقت امبارح بـ${delta.abs().toStringAsFixed(0)}%.');
     }
-    if (overview.forecast.piastres > 0) {
-      lines.add('متوقع تقفل اليوم على ${overview.forecast.formatted} ج.م.');
+    final baseline = overview.sameWeekdayAvg;
+    if (baseline != null && baseline.piastres > 0) {
+      lines.add('النهاردة عند ${_shareOfUsual(overview)} من يوم عادي زي النهاردة.');
     }
     if (lines.isEmpty) return const SizedBox.shrink();
 
@@ -944,4 +947,14 @@ class _AssistantFab extends StatelessWidget {
       ),
     );
   }
+}
+
+
+/// «69%» — today's sales as a share of the same weekday's four-week average.
+/// Empty when the server sent no average.
+String _shareOfUsual(Overview overview) {
+  final baseline = overview.sameWeekdayAvg?.piastres ?? 0;
+  if (baseline <= 0) return '';
+  final pct = (overview.sales.piastres / baseline * 100).clamp(0, 999).round();
+  return '\u2066$pct%\u2069';
 }
