@@ -206,20 +206,14 @@ void main() {
     expect(counter, findsOneWidget);
     expect(tester.widget<Text>(counter).data, startsWith('1 من '));
 
-    // Next: the sales card, then the alerts card, then the top items.
+    // Next is the sales card. The alerts step is skipped when the alerts card is
+    // not on screen (the design hides it while there is nothing to say), so the
+    // step after the sales card is the navigation bar, the last one.
     await tester.tap(find.text('التالي'));
     for (var i = 0; i < 4; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
     expect(find.text('مبيعات اليوم'), findsOneWidget);
-
-    await tester.tap(find.text('التالي'));
-    await tester.pump(const Duration(milliseconds: 200));
-    expect(find.text('التنبيهات'), findsWidgets);
-
-    await tester.tap(find.text('التالي'));
-    await tester.pump(const Duration(milliseconds: 200));
-    expect(find.text('الأكثر مبيعاً'), findsWidgets);
 
     // Last step: the button reads «تمام» and closes the tour for good.
     expect(find.text('تمام'), findsOneWidget);

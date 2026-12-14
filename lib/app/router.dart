@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/providers.dart';
 import '../core/ui/tokens.dart';
 import '../features/alerts/ui/alerts_screen.dart';
+import '../features/assistant/ui/assistant_screen.dart';
 import '../features/calls/ui/call_bridge_screen.dart';
 import '../features/calls/ui/calls_report_screen.dart';
 import '../features/approvals/ui/approvals_screen.dart';
@@ -62,6 +63,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/login',
         builder: (context, state) => const LoginScreen(),
+      ),
+      // The assistant opens over the shell, so it is its own route, not a tab.
+      GoRoute(
+        path: '/assistant',
+        builder: (context, state) => const AssistantScreen(),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>

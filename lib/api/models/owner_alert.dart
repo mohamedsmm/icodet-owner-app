@@ -13,6 +13,7 @@ class OwnerAlert {
     required this.createdAt,
     required this.read,
     required this.url,
+    this.data = const {},
   });
 
   final String id;
@@ -27,6 +28,10 @@ class OwnerAlert {
 
   /// A link the server attached to the notification, when it sent one.
   final String? url;
+
+  /// The notification's own payload, kept so a row can show the number the POS
+  /// shows instead of the internal code the server writes in its text.
+  final Map<String, dynamic> data;
 
   /// Types that belong to the tills, not the owner app.
   static const tillTypes = {'new_order', 'order_paid', 'kitchen_ticket'};
@@ -50,6 +55,54 @@ class OwnerAlert {
         _ => '/today',
       };
 
+  Map<String, dynamic> get _inner => data['data'] is Map
+      ? Map<String, dynamic>.from(data['data'] as Map)
+      : const <String, dynamic>{};
+
+  String _field(String key) =>
+      (data[key] ?? _inner[key])?.toString().trim() ?? '';
+
+  /// The POS's own key for the order, e.g. `ORD_2026_12_14_1714_00005`.
+  String get orderNumber => _field('order_number');
+
+  /// The customer the order was taken for. The server sends an empty string for
+  /// a cash sale, so an empty value is a cash sale, not a missing name.
+  String get customerName => _field('customer_name');
+
+  /// `ORD_...` is the POS's own key. Where the server puts it inside a sentence
+  /// it is stripped, so a row never prints it twice or half of it.
+  static final _internalCode = RegExp(r'#?\s*ORD_[A-Za-z0-9_]+');
+
+  static String _clean(String text) => text
+      .replaceAll(_internalCode, ' ')
+      .replaceAll(RegExp(r'\s*#\s*'), ' ')
+      .replaceAll(RegExp(r'\s{2,}'), ' ')
+      .trim();
+
+  bool get _isOrder => type == 'new_order' || type == 'order_paid';
+
+  /// What the card prints first: the friendly order line for an order alert,
+  /// the server's own title for everything else.
+  String get displayTitle {
+    if (!_isOrder) return _clean(title);
+    final base = type == 'order_paid' ? 'أوردر اتدفع' : 'أوردر جديد';
+    final customer = customerName;
+    // An order with no customer is a cash sale; the row says so instead of
+    // printing an empty gap.
+    return customer.isEmpty
+        ? '$base · عميل نقدي'
+        : '$base · \u2066$customer\u2069';
+  }
+
+  /// The second line: the order number the till shows, isolated so the Arabic
+  /// around it cannot cut its first digit, and empty when there is none.
+  String get displayBody {
+    if (!_isOrder) return _clean(body);
+    final number = orderNumber;
+    if (number.isEmpty) return '';
+    return 'رقم الأوردر \u2066$number\u2069';
+  }
+
   OwnerAlert copyWith({bool? read}) => OwnerAlert(
         id: id,
         type: type,
@@ -59,6 +112,7 @@ class OwnerAlert {
         createdAt: createdAt,
         read: read ?? this.read,
         url: url,
+        data: data,
       );
 
   /// `App\Notifications\OwnerApprovalRequestNotification` → `owner_approval_request`.
@@ -116,6 +170,7 @@ class OwnerAlert {
       createdAt: DateTime.tryParse(text(json['created_at'])),
       read: readAt != null && readAt.toString().isNotEmpty,
       url: text(data['url']).isEmpty ? null : text(data['url']),
+      data: data,
     );
   }
 }

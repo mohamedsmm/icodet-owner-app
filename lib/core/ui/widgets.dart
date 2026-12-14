@@ -265,6 +265,7 @@ class MiniBars extends StatelessWidget {
     this.dimColor,
     this.highlightLast = true,
     this.gap = 5,
+    this.zeroColor,
   });
 
   final List<double> values;
@@ -273,6 +274,10 @@ class MiniBars extends StatelessWidget {
   final Color? dimColor;
   final bool highlightLast;
   final double gap;
+
+  /// Drawn as a flat floor mark for an hour with no sales, so an empty hour
+  /// reads as empty instead of as a tiny sale.
+  final Color? zeroColor;
 
   @override
   Widget build(BuildContext context) {
@@ -288,13 +293,17 @@ class MiniBars extends StatelessWidget {
             if (i > 0) SizedBox(width: gap),
             Expanded(
               child: FractionallySizedBox(
-                heightFactor: (values[i] / safeMax).clamp(0.06, 1.0),
+                heightFactor: values[i] <= 0
+                    ? 0.03
+                    : (values[i] / safeMax).clamp(0.06, 1.0),
                 alignment: Alignment.bottomCenter,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: highlightLast && i == values.length - 1
-                        ? color
-                        : (dimColor ?? color.withValues(alpha: .4)),
+                    color: values[i] <= 0
+                        ? (zeroColor ?? dimColor ?? color.withValues(alpha: .2))
+                        : highlightLast && i == values.length - 1
+                            ? color
+                            : (dimColor ?? color.withValues(alpha: .4)),
                     borderRadius: BorderRadius.circular(4),
                   ),
                 ),

@@ -30,6 +30,18 @@ import 'package:owner/api/models/overview.dart';
 ///
 /// A failure here must never disturb the home screen, so the card simply does
 /// not appear when the section is unavailable.
+/// Whether the assistant's brief is still on the home screen. The design gives
+/// it an X, and the choice lasts for the session.
+final assistantBriefOpenProvider =
+    NotifierProvider<AssistantBriefOpen, bool>(AssistantBriefOpen.new);
+
+class AssistantBriefOpen extends Notifier<bool> {
+  @override
+  bool build() => true;
+
+  void close() => state = false;
+}
+
 final homeTopItemsProvider = FutureProvider<List<ItemRow>>((ref) async {
   final session = await ref.watch(authControllerProvider.future);
   if (session == null) return const [];
@@ -101,7 +113,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final async = ref.watch(overviewControllerProvider);
 
     return Scaffold(
-      body: SafeArea(
+      body: Stack(
+        children: [
+          SafeArea(
         bottom: false,
         child: RefreshIndicator(
           onRefresh: () =>
@@ -129,6 +143,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ],
           ),
         ),
+          ),
+          // The design's floating assistant button, bottom-start, above the bar.
+          PositionedDirectional(
+            start: 16,
+            bottom: 16,
+            child: _AssistantFab(onTap: () => context.push('/assistant')),
+          ),
+        ],
       ),
     );
   }
@@ -160,6 +182,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ),
           ),
         ),
+      _AssistantBrief(overview: overview),
       _HeroSalesCard(
         key: TourKeys.salesKey,
         overview: overview,
@@ -250,13 +273,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               _formatAgo(context, device.lastSyncAt)),
           onTap: () => context.go('/more/devices'),
         ),
-      if (overview.hourly.any((point) => point.sales.piastres > 0))
-        _HourlyCard(hourly: overview.hourly),
-      if (ref.watch(selectedBranchProvider) == null && overview.branches.isNotEmpty)
-        _BranchesCard(branches: overview.branches),
       const _NotificationPermissionNotice(),
       _RecentAlertsCard(key: TourKeys.alertsKey),
-      _TopItemsCard(key: TourKeys.topItemsKey),
       Padding(
         padding: const EdgeInsets.only(top: 12),
         child: Row(
@@ -331,47 +349,18 @@ String _formatAgo(BuildContext context, DateTime? at) {
 }
 
 
-/// The day's sales by hour, drawn as its own card so the hero stays about the
-/// number and the chart has room for labels.
-class _HourlyCard extends StatelessWidget {
-  const _HourlyCard({required this.hourly});
-
-  final List<HourPoint> hourly;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = context.palette;
-    final values = hourly
-        .map((point) => point.sales.piastres.toDouble())
-        .toList(growable: false);
-    return AppCard(
-      margin: const EdgeInsets.only(top: AppSizes.cardGap),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Icon(Icons.show_chart_rounded, size: 18, color: p.brand),
-              const SizedBox(width: 6),
-              Text('المبيعات بالساعة', style: context.texts.titleMedium),
-            ],
-          ),
-          const SizedBox(height: 12),
-          MiniBars(values: values, height: 64, color: p.brand),
-          const SizedBox(height: 6),
-          Row(
-            children: [
-              Text('12 ص', style: context.texts.labelSmall),
-              const Spacer(),
-              Text('12 م', style: context.texts.labelSmall),
-              const Spacer(),
-              Text('11 م', style: context.texts.labelSmall),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
+/// Every hour of the day from midnight to the hour it has reached, so a gap in
+/// the server's series is a visible zero rather than a missing slot.
+List<double> _dayHours(Overview overview) {
+  final stamp = overview.generatedAt?.hour ?? DateTime.now().hour;
+  final newest = overview.hourly.isEmpty
+      ? -1
+      : overview.hourly.map((point) => point.hour).reduce((a, b) => a > b ? a : b);
+  final last = (stamp > newest ? stamp : newest).clamp(0, 23);
+  final byHour = <int, double>{
+    for (final point in overview.hourly) point.hour: point.sales.piastres.toDouble(),
+  };
+  return [for (var hour = 0; hour <= last; hour++) byHour[hour] ?? 0.0];
 }
 
 /// Says plainly that notifications are off, and offers the settings page.
@@ -434,6 +423,8 @@ class _RecentAlertsCard extends ConsumerWidget {
     final async = ref.watch(alertsControllerProvider);
     final alerts = async.value?.alerts ?? const <OwnerAlert>[];
     final newest = alerts.take(3).toList(growable: false);
+    // Nothing to show and nothing loading: the card leaves the screen.
+    if (!async.isLoading && newest.isEmpty) return const SizedBox.shrink();
 
     return AppCard(
       margin: const EdgeInsets.only(top: AppSizes.cardGap),
@@ -467,23 +458,9 @@ class _RecentAlertsCard extends ConsumerWidget {
               child: SkeletonBox(height: 16),
             )
           else if (newest.isEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 16),
-              child: Column(
-                children: [
-                  Icon(Icons.check_circle_outline_rounded,
-                      size: 28, color: p.t2),
-                  const SizedBox(height: 6),
-                  Text('مفيش تنبيهات جديدة',
-                      style: context.texts.titleSmall),
-                  Text(
-                    'هنبلّغك أول ما يحصل حاجة محتاجة قرارك.',
-                    textAlign: TextAlign.center,
-                    style: context.texts.bodySmall?.copyWith(color: p.t2),
-                  ),
-                ],
-              ),
-            )
+            // Nothing to say: the card leaves the screen instead of printing an
+            // empty state the design does not have.
+            const SizedBox.shrink()
           else
             for (final alert in newest) ...[
               InkWell(
@@ -506,17 +483,18 @@ class _RecentAlertsCard extends ConsumerWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              alert.title,
-                              maxLines: 1,
+                              alert.displayTitle,
+                              maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: context.texts.titleSmall,
                             ),
-                            Text(
-                              alert.body,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: context.texts.bodySmall,
-                            ),
+                            if (alert.displayBody.isNotEmpty)
+                              Text(
+                                alert.displayBody,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: context.texts.bodySmall,
+                              ),
                           ],
                         ),
                       ),
@@ -526,76 +504,6 @@ class _RecentAlertsCard extends ConsumerWidget {
               ),
               if (alert != newest.last) Divider(height: 1, color: p.line),
             ],
-        ],
-      ),
-    );
-  }
-}
-
-
-/// The three best sellers of the day: real lines from the items report.
-class _TopItemsCard extends ConsumerWidget {
-  const _TopItemsCard({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final p = context.palette;
-    final items = ref.watch(homeTopItemsProvider).value ?? const <ItemRow>[];
-    if (items.isEmpty) return const SizedBox.shrink();
-    return AppCard(
-      margin: const EdgeInsets.only(top: AppSizes.cardGap),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 10, bottom: 2),
-            child: Row(
-              children: [
-                Icon(Icons.local_fire_department_outlined,
-                    size: 18, color: p.brand),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text('الأكثر مبيعاً النهاردة',
-                      style: context.texts.titleMedium),
-                ),
-                GestureDetector(
-                  onTap: () => context.go('/reports'),
-                  behavior: HitTestBehavior.opaque,
-                  child: Text('التقرير', style: context.texts.labelSmall),
-                ),
-              ],
-            ),
-          ),
-          for (final item in items) ...[
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 9),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      item.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: context.texts.titleSmall,
-                    ),
-                  ),
-                  AppChip(
-                    label: '\u2066${item.qty}\u2069',
-                    icon: Icons.local_dining_outlined,
-                    background: p.soft,
-                    foreground: p.t1,
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    '${item.sales.formatted} ${context.l10n.currency}',
-                    style: context.texts.labelSmall,
-                  ),
-                ],
-              ),
-            ),
-            if (item != items.last) Divider(height: 1, color: p.line),
-          ],
         ],
       ),
     );
@@ -721,7 +629,11 @@ class _HeroSalesCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final delta = overview.vsYesterdayPct;
-    final positive = delta >= 0;
+    // A zero or a missing comparison means the server had nothing to compare
+    // with, not that today matches yesterday to the piastre. The chip says what
+    // is true instead of claiming «0% عن أمس».
+    final hasComparison = delta != null && delta != 0;
+    final positive = (delta ?? 0) >= 0;
     final forecast = overview.forecast.piastres;
     // With no target set the server sends zero: the bar and the line would
     // both read «0%» for the rest of the day, so neither is drawn.
@@ -758,7 +670,15 @@ class _HeroSalesCard extends StatelessWidget {
                   color: Colors.white.withValues(alpha: .95),
                   borderRadius: BorderRadius.circular(999),
                 ),
-                child: Row(
+                child: !hasComparison
+                    ? Text(
+                        'مفيش بيانات امبارح',
+                        style: context.texts.labelSmall?.copyWith(
+                          color: const Color(0xFF51696F),
+                          fontWeight: FontWeight.w600,
+                        ),
+                      )
+                    : Row(
                   children: [
                     Icon(
                       positive
@@ -803,6 +723,21 @@ class _HeroSalesCard extends StatelessWidget {
               ),
             ],
           ),
+          if (overview.hourly.any((point) => point.sales.piastres > 0)) ...[
+            const SizedBox(height: 12),
+            // The design keeps the day's shape inside the hero instead of a
+            // separate chart card: one bar per hour from midnight to now, so the
+            // empty morning shows as a floor instead of disappearing.
+            MiniBars(
+              values: _dayHours(overview),
+              height: 46,
+              gap: 4,
+              color: Colors.white,
+              highlightLast: false,
+              dimColor: Colors.white.withValues(alpha: .5),
+              zeroColor: Colors.white.withValues(alpha: .22),
+            ),
+          ],
           if (hasForecast) ...[
             const SizedBox(height: 12),
             Row(
@@ -873,93 +808,6 @@ class _LiveDotState extends State<_LiveDot>
     );
   }
 }
-
-class _BranchesCard extends ConsumerWidget {
-  const _BranchesCard({required this.branches});
-
-  final List<BranchOverview> branches;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
-    final p = context.palette;
-    final maxSales = branches
-        .map((b) => b.sales.piastres)
-        .reduce((a, b) => a > b ? a : b);
-
-    return AppCard(
-      raised: true,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(l10n.branchesNow, style: context.texts.titleMedium),
-              ),
-              Text(l10n.branchesNowHint, style: context.texts.bodySmall),
-            ],
-          ),
-          for (final branch in branches)
-            GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () => ref
-                  .read(selectedBranchProvider.notifier)
-                  .select(branch.id),
-              child: Padding(
-                padding: const EdgeInsets.only(top: 10),
-                child: Column(
-                  children: [
-                    Row(
-                      children: [
-                        Container(
-                          width: 8,
-                          height: 8,
-                          decoration: BoxDecoration(
-                            color: branch.online ? p.ok : p.warn,
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        Expanded(
-                          child: Text(branch.name,
-                              style: context.texts.bodyMedium),
-                        ),
-                        Text(
-                          '${branch.sales.formatted} ${l10n.currency} · ',
-                          style: context.texts.bodySmall,
-                        ),
-                        Text(
-                          formatPercent(branch.deltaPct),
-                          style: context.texts.bodySmall?.copyWith(
-                            color: branch.deltaPct >= 0 ? p.ok : p.bad,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        Text('%',
-                            style: context.texts.bodySmall?.copyWith(
-                              color: branch.deltaPct >= 0 ? p.ok : p.bad,
-                              fontWeight: FontWeight.w600,
-                            )),
-                      ],
-                    ),
-                    const SizedBox(height: 4),
-                    AppProgressBar(
-                      value: maxSales == 0
-                          ? 0
-                          : branch.sales.piastres / maxSales,
-                      height: 6,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
 class _HomeSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -985,6 +833,115 @@ class _HomeSkeleton extends StatelessWidget {
         const SizedBox(height: AppSizes.cardGap),
         const SkeletonBox(height: 140),
       ],
+    );
+  }
+}
+
+
+/// The design's assistant brief: two sentences the owner reads at a glance,
+/// with an X and a way into the assistant.
+class _AssistantBrief extends ConsumerWidget {
+  const _AssistantBrief({required this.overview});
+
+  final Overview overview;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final p = context.palette;
+    if (!ref.watch(assistantBriefOpenProvider)) return const SizedBox.shrink();
+    final lines = <String>[];
+    if (overview.sales.piastres > 0) {
+      lines.add('مبيعات النهاردة ${overview.sales.formatted} ج.م على ${overview.orders} طلب.');
+    }
+    final delta = overview.vsYesterdayPct;
+    if (delta != null && delta != 0) {
+      lines.add(delta > 0
+          ? 'أعلى من نفس الوقت امبارح بـ${delta.abs().toStringAsFixed(0)}%.'
+          : 'أقل من نفس الوقت امبارح بـ${delta.abs().toStringAsFixed(0)}%.');
+    }
+    if (overview.forecast.piastres > 0) {
+      lines.add('متوقع تقفل اليوم على ${overview.forecast.formatted} ج.م.');
+    }
+    if (lines.isEmpty) return const SizedBox.shrink();
+
+    return Container(
+      margin: const EdgeInsets.only(top: AppSizes.cardGap),
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
+      decoration: BoxDecoration(
+        color: p.violetBg,
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.auto_awesome, size: 18, color: p.violet),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text('ملخصك من المساعد',
+                    style: context.texts.titleSmall?.copyWith(
+                        color: p.violet, fontWeight: FontWeight.w600)),
+              ),
+              GestureDetector(
+                onTap: () =>
+                    ref.read(assistantBriefOpenProvider.notifier).close(),
+                behavior: HitTestBehavior.opaque,
+                child: Icon(Icons.close_rounded, size: 18, color: p.t2),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(lines.join(' '), style: context.texts.bodySmall),
+          const SizedBox(height: 4),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: GestureDetector(
+              onTap: () => context.push('/assistant'),
+              behavior: HitTestBehavior.opaque,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text('اسأل المساعد',
+                      style: context.texts.labelSmall?.copyWith(
+                          color: p.violet, fontWeight: FontWeight.w600)),
+                  Icon(Icons.chevron_left_rounded, size: 16, color: p.violet),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The floating button the design puts at the bottom-start of the home screen.
+class _AssistantFab extends StatelessWidget {
+  const _AssistantFab({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: 54,
+        height: 54,
+        decoration: BoxDecoration(
+          gradient: AppPalette.heroGradient,
+          borderRadius: BorderRadius.circular(18),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF087E8B).withValues(alpha: .35),
+              blurRadius: 20,
+              offset: const Offset(0, 8),
+            ),
+          ],
+        ),
+        child: const Icon(Icons.auto_awesome, color: Colors.white, size: 24),
+      ),
     );
   }
 }

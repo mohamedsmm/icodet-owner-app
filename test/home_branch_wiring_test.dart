@@ -72,9 +72,9 @@ void main() {
       await tester.pump(const Duration(milliseconds: 120));
     }
 
-    // No branch picked yet: both calls ask for all branches.
+    // No branch picked yet: the overview asks for all branches. The items
+    // report is no longer requested here: the design has no top-items card.
     expect(overviewApi.calls, [null]);
-    expect(reportsApi.calls, [null]);
 
     // The notifier sets its state before it writes the cache, and a Hive write
     // does not settle inside the widget-test zone, so this is not awaited.
@@ -83,9 +83,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 120));
     }
 
-    // Picking branch 3 re-asks both endpoints with the branch.
+    // Picking branch 3 re-asks the overview with the branch.
     expect(overviewApi.calls, [null, 3]);
-    expect(reportsApi.calls, [null, 3]);
 
     // And the numbers on screen are that branch's, not the all-branch answer.
     expect(find.text('الفرع الرئيسي'), findsOneWidget);
@@ -149,7 +148,6 @@ void main() {
 
     expect(container.read(selectedBranchProvider), 3);
     expect(overviewApi.calls.last, 3);
-    expect(reportsApi.calls.last, 3);
   });
 }
 

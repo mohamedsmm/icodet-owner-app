@@ -104,7 +104,8 @@ class Overview {
   final Money avgTicket;
   final int tablesBusy;
   final int tablesTotal;
-  final double vsYesterdayPct;
+  /// Null when the server had nothing to compare with yesterday.
+  final double? vsYesterdayPct;
   final Money forecast;
   final List<HourPoint> hourly;
   final List<BranchOverview> branches;
@@ -121,7 +122,7 @@ class Overview {
       avgTicket: Money.fromApi(json['avg_ticket']),
       tablesBusy: _int(tables['busy']),
       tablesTotal: _int(tables['total']),
-      vsYesterdayPct: _double(json['vs_yesterday_same_time_pct']),
+      vsYesterdayPct: _nullableDouble(json['vs_yesterday_same_time_pct']),
       forecast: Money.fromApi(json['forecast_end_of_day']),
       hourly: _list(json['hourly'])
           .map((e) => HourPoint(
@@ -179,6 +180,12 @@ class Overview {
     if (value is int) return value;
     if (value is num) return value.round();
     return int.tryParse(value?.toString() ?? '') ?? 0;
+  }
+
+  static double? _nullableDouble(Object? value) {
+    if (value == null) return null;
+    if (value is num) return value.toDouble();
+    return double.tryParse(value.toString());
   }
 
   static double _double(Object? value) {

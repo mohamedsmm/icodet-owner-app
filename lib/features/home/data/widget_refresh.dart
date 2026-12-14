@@ -66,7 +66,9 @@ Future<OwnerWidgetData?> loadWidgetData({
       amount: today.sales.formatted,
       currency: AppConfig.currency,
       orders: today.orders,
-      deltaPct: today.vsYesterdayPct,
+      // The widget's chip has a fixed shape, so it keeps a number here; the
+      // home screen is where «مفيش بيانات امبارح» is said out loud.
+      deltaPct: today.vsYesterdayPct ?? 0,
       spark: spark,
       updatedLabel: 'آخر تحديث ${_clock(generatedAt)}',
       // No daily target exists, so the ring compares today with the average of
