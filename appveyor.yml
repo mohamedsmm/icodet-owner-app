@@ -2,9 +2,18 @@ version: 1.0.{build}
 image: Ubuntu2204
 clone_depth: 1
 
+# Gradle and the Flutter SDK are the slow, silent part of this build. Keep them between
+# builds so a cold download cannot eat the build timeout again.
+cache:
+  - /home/appveyor/.gradle -> android/gradle/wrapper/gradle-wrapper.properties
+  - /home/appveyor/.pub-cache -> pubspec.lock
+  - /home/appveyor/flutter-3.50.3 -> appveyor.yml
+
 environment:
   FLUTTER_VERSION: 3.50.3
   FLUTTER_HOME: /home/appveyor/flutter-3.50.3
+  GRADLE_USER_HOME: /home/appveyor/.gradle
+  PUB_CACHE: /home/appveyor/.pub-cache
 
 install:
   - if [ ! -x "$FLUTTER_HOME/bin/flutter" ]; then git clone --depth 1 --branch $FLUTTER_VERSION https://github.com/flutter/flutter.git $FLUTTER_HOME; fi
@@ -15,7 +24,7 @@ install:
   - cp android/gradle.properties.ci android/gradle.properties
 
 build_script:
-  - export PATH="$FLUTTER_HOME/bin:$PATH"; flutter build apk --release --split-per-abi --dart-define=FLAVOR=production --dart-define=ALLOW_DEMO=false
+  - export PATH="$FLUTTER_HOME/bin:$PATH"; flutter build apk --release --target-platform android-arm64 --dart-define=FLAVOR=production --dart-define=ALLOW_DEMO=false
 
 artifacts:
   - path: build/app/outputs/flutter-apk/*.apk
