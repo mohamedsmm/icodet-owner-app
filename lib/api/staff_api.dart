@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:owner/api/messages.dart';
 import 'package:owner/api/owner_api.dart';
+import 'package:owner/api/api_error.dart';
 import 'package:owner/api/result.dart';
 import 'package:owner/core/providers.dart';
 import 'package:owner/api/models/staff_member.dart';
@@ -102,9 +103,17 @@ class StaffApi {
         genericMessage: ApiMessages.generic,
       );
 
+  /// The server answers `{staff: [...]}`. A shape the app does not recognise
+  /// throws instead of reading as «no staff»: an empty list the app cannot
+  /// vouch for is worse than an error the owner can retry.
   static List<StaffMember> _list(Map<String, dynamic> data) {
-    final raw = data['staff'] ?? data['users'] ?? data['data'] ?? data;
-    if (raw is! List) return const [];
+    final raw = data['staff'] ?? data['users'];
+    if (raw is! List) {
+      throw const ApiError(
+        message: 'unexpected_staff_payload',
+        kind: ApiErrorKind.parse,
+      );
+    }
     return raw
         .whereType<Map>()
         .map((e) => StaffMember.fromJson(Map<String, dynamic>.from(e)))

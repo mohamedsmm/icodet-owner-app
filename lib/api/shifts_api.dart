@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:owner/api/api_error.dart';
 import 'package:owner/api/guard_write.dart';
 import 'package:owner/api/messages.dart';
 import 'package:owner/api/owner_api.dart';
@@ -72,13 +73,41 @@ class ShiftsApi {
   Future<ApiResult<void>> requestClose(int id) =>
       guardWrite(() => _api.post('/owner/shifts/$id/request-close'));
 
+  /// The server answers `{date, open: [...], closed: [...]}`.
+  ///
+  /// A shape the app does not recognise throws instead of reading as «no
+  /// shifts»: an empty list the app cannot vouch for is worse than an error the
+  /// owner can retry.
+  /// The same parsing the request path uses, for tests that run the real
+  /// server answer through it.
+  static List<ShiftSession> listForTest(Map<String, dynamic> data) =>
+      _list(data);
+
   static List<ShiftSession> _list(Map<String, dynamic> data) {
-    final raw = data['shifts'] ?? data['sessions'] ?? data['data'] ?? data;
-    if (raw is! List) return const [];
-    return raw
-        .whereType<Map>()
-        .map((e) => ShiftSession.fromJson(Map<String, dynamic>.from(e)))
-        .where((shift) => shift.id != 0)
-        .toList(growable: false);
+    final open = data['open'];
+    final closed = data['closed'];
+    if (open is List || closed is List) {
+      final rows = <dynamic>[
+        if (open is List) ...open,
+        if (closed is List) ...closed,
+      ];
+      return rows
+          .whereType<Map>()
+          .map((e) => ShiftSession.fromJson(Map<String, dynamic>.from(e)))
+          .where((shift) => shift.id != 0)
+          .toList(growable: false);
+    }
+    final raw = data['shifts'] ?? data['sessions'];
+    if (raw is List) {
+      return raw
+          .whereType<Map>()
+          .map((e) => ShiftSession.fromJson(Map<String, dynamic>.from(e)))
+          .where((shift) => shift.id != 0)
+          .toList(growable: false);
+    }
+    throw const ApiError(
+      message: 'unexpected_shifts_payload',
+      kind: ApiErrorKind.parse,
+    );
   }
 }

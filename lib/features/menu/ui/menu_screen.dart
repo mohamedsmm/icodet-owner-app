@@ -18,12 +18,14 @@ class MenuScreen extends ConsumerStatefulWidget {
 
 class _MenuScreenState extends ConsumerState<MenuScreen> {
   final _search = TextEditingController();
+  final _price = TextEditingController();
   String _query = '';
   int? _categoryId;
 
   @override
   void dispose() {
     _search.dispose();
+    _price.dispose();
     super.dispose();
   }
 
@@ -43,8 +45,10 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
   Future<void> _editPrice(MenuItem item) async {
     final l10n = context.l10n;
     final p = context.palette;
-    final controller =
-        TextEditingController(text: item.price.asDouble.toStringAsFixed(0));
+    // The sheet's exit animation still rebuilds the field, so this controller
+    // lives as long as the screen instead of being disposed right after the pop.
+    final controller = _price
+      ..text = item.price.asDouble.toStringAsFixed(0);
     final saved = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
@@ -165,7 +169,6 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
       if (!mounted) return;
       AppToast.show(context, ok ? l10n.toastPriceSaved : l10n.toastFailed);
     }
-    controller.dispose();
   }
 
   @override

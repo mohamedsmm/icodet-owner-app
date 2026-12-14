@@ -73,7 +73,10 @@ class StaffController extends AsyncNotifier<StaffState> {
   Future<StaffActivationCode> activationCode(StaffMember member) async =>
       (await ref.read(staffApiProvider).activationCode(member.id)).unwrap();
 
-  Future<bool> add({
+  /// Adds a staff member. On failure the answer carries the sentence to show:
+  /// the server's own field errors when it sent any, because «حصل خطأ» hides
+  /// which field it refused and the owner cannot fix what he cannot see.
+  Future<({bool ok, String? message})> add({
     required String name,
     required String email,
     required String phone,
@@ -94,10 +97,25 @@ class StaffController extends AsyncNotifier<StaffState> {
       ))
           .unwrap();
       await refresh();
-      return true;
-    } on ApiError {
-      return false;
+      return (ok: true, message: null);
+    } on ApiError catch (error) {
+      return (ok: false, message: _refusal(error));
     }
+  }
+
+  static String? _refusal(ApiError error) {
+    final fields = error.errors;
+    if (fields != null && fields.isNotEmpty) {
+      final lines = <String>[];
+      for (final entry in fields.entries) {
+        final text = entry.value.join('، ');
+        if (text.isEmpty) continue;
+        lines.add('${entry.key}: $text');
+      }
+      if (lines.isNotEmpty) return lines.join('\n');
+    }
+    if (error.isNetwork || error.isTimeout) return null;
+    return error.message.isEmpty ? null : error.message;
   }
 
   Future<List<StaffRole>> roles() async =>

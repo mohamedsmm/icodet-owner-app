@@ -2,6 +2,10 @@
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <!-- Asked for at runtime from the call bridge; without the declaration the
+         request can never be granted. The screening role supplies the number,
+         this permission supplies the call state (answered, duration). -->
+    <uses-permission android:name="android.permission.READ_PHONE_STATE"/>
     <application
         android:label="iCodet Owner"
         android:name="${applicationName}"
@@ -35,6 +39,7 @@
              never appears in the picker and never updates. -->
         <receiver
             android:name=".OwnerWidgetProvider"
+            android:label="@string/widget_name"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />

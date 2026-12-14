@@ -155,7 +155,16 @@ class _ShiftRow extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               AppChip(label: label, background: background, foreground: color),
-              if (!shift.isOpen && !shift.approved)
+              if (shift.isPendingApproval)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: AppChip(
+                    label: 'مستني موافقة',
+                    background: p.warnBg,
+                    foreground: p.warnText,
+                  ),
+                )
+              else if (!shift.isOpen && !shift.approved)
                 Padding(
                   padding: const EdgeInsets.only(top: 6),
                   child: Text(l10n.actionApproveShift,

@@ -5,11 +5,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n.dart';
 import '../../../core/providers.dart';
+
 import 'package:owner/api/models/session.dart';
 import 'package:owner/features/home/controllers/branches_controller.dart';
+
 import '../../../core/ui/tokens.dart';
 import '../../../core/ui/widgets.dart';
 import '../controllers/staff_controller.dart';
+
 import 'package:owner/api/staff_api.dart';
 import 'package:owner/api/models/staff_member.dart';
 
@@ -21,11 +24,22 @@ class StaffScreen extends ConsumerStatefulWidget {
 }
 
 class _StaffScreenState extends ConsumerState<StaffScreen> {
+  final _name = TextEditingController();
+  final _email = TextEditingController();
+  final _phone = TextEditingController();
+  final _password = TextEditingController();
+  final _pin = TextEditingController();
+
   final _search = TextEditingController();
   String _query = '';
 
   @override
   void dispose() {
+    _name.dispose();
+    _email.dispose();
+    _phone.dispose();
+    _password.dispose();
+    _pin.dispose();
     _search.dispose();
     super.dispose();
   }
@@ -72,8 +86,10 @@ class _StaffScreenState extends ConsumerState<StaffScreen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(l10n.staffCodeTitle(member.name),
-                    style: context.texts.titleMedium),
+                Text(
+                  l10n.staffCodeTitle(member.name),
+                  style: context.texts.titleMedium,
+                ),
                 const SizedBox(height: 12),
                 Center(
                   child: Text(
@@ -102,18 +118,23 @@ class _StaffScreenState extends ConsumerState<StaffScreen> {
                         AppToast.show(context, l10n.toastCopied);
                       }
                     },
-                    icon: const Icon(Icons.copy_rounded,
-                        size: 18, color: Colors.white),
+                    icon: const Icon(
+                      Icons.copy_rounded,
+                      size: 18,
+                      color: Colors.white,
+                    ),
                     label: Text(
                       l10n.copyAction,
-                      style: context.texts.labelLarge
-                          ?.copyWith(color: Colors.white),
+                      style: context.texts.labelLarge?.copyWith(
+                        color: Colors.white,
+                      ),
                     ),
                     style: FilledButton.styleFrom(
                       backgroundColor: p.brand,
                       shape: RoundedRectangleBorder(
-                        borderRadius:
-                            BorderRadius.circular(AppSizes.radiusField),
+                        borderRadius: BorderRadius.circular(
+                          AppSizes.radiusField,
+                        ),
                       ),
                     ),
                   ),
@@ -161,12 +182,34 @@ class _StaffScreenState extends ConsumerState<StaffScreen> {
       }
     }
 
-    final nameController = TextEditingController();
-    final emailController = TextEditingController();
-    final phoneController = TextEditingController();
-    final passwordController = TextEditingController();
+    // Reused across sheets: the sheet's exit animation still rebuilds these
+    // fields, so disposing them right after the pop threw «a TextEditingController
+    // was used after being disposed».
+    final nameController = _name;
+    final emailController = _email;
+    final phoneController = _phone;
+    final passwordController = _password;
+    final pinController = _pin;
+    for (final field in [
+      nameController,
+      emailController,
+      phoneController,
+      passwordController,
+      pinController,
+    ]) {
+      field.clear();
+    }
     final formKey = GlobalKey<FormState>();
     var roleId = roles.first.id;
+    // A cashier or a waiter signs in at the till with the PIN; without one the
+    // member is created inactive and cannot log in, so the sheet asks for it.
+    String roleName(int id) => roles
+        .firstWhere((role) => role.id == id, orElse: () => roles.first)
+        .name;
+    bool needsPin(int id) => RegExp(
+      'cashier|waiter|كاشير|ويتر|سيرفس',
+      caseSensitive: false,
+    ).hasMatch(roleName(id));
     var branchId = branches.isEmpty ? 0 : branches.first.id;
 
     final added = await showModalBottomSheet<bool>(
@@ -194,8 +237,8 @@ class _StaffScreenState extends ConsumerState<StaffScreen> {
                       decoration: InputDecoration(labelText: l10n.fieldName),
                       validator: (value) =>
                           (value == null || value.trim().isEmpty)
-                              ? l10n.errGeneric
-                              : null,
+                          ? l10n.errGeneric
+                          : null,
                     ),
                     const SizedBox(height: 10),
                     TextFormField(
@@ -234,23 +277,47 @@ class _StaffScreenState extends ConsumerState<StaffScreen> {
                         labelText: l10n.fieldPassword,
                         helperText: l10n.passwordHint,
                       ),
-                      validator: (value) => (value ?? '').length >= 8
-                          ? null
-                          : l10n.passwordError,
+                      validator: (value) =>
+                          (value ?? '').length >= 8 ? null : l10n.passwordError,
+                    ),
+                    const SizedBox(height: 10),
+                    TextFormField(
+                      controller: pinController,
+                      keyboardType: TextInputType.number,
+                      inputFormatters: [
+                        FilteringTextInputFormatter.digitsOnly,
+                        LengthLimitingTextInputFormatter(6),
+                      ],
+                      decoration: InputDecoration(
+                        labelText: 'PIN الكاشير',
+                        helperText: needsPin(roleId)
+                            ? 'مطلوب للكاشير والويتر عشان يدخلوا على نقطة البيع'
+                            : 'اختياري للدور ده',
+                      ),
+                      validator: (value) {
+                        final text = value?.trim() ?? '';
+                        if (text.isEmpty) {
+                          return needsPin(roleId) ? 'PIN مطلوب للدور ده' : null;
+                        }
+                        if (text.length < 4) return 'PIN من 4 لـ6 أرقام';
+                        return null;
+                      },
                     ),
                     const SizedBox(height: 10),
                     Text(l10n.roleLabel, style: context.texts.bodySmall),
                     const SizedBox(height: 6),
                     ChipsRow(
                       labels: roles.map((role) => role.name).toList(),
-                      selected: roles
+                      selected:
+                          roles
                               .where((role) => role.id == roleId)
                               .map((role) => role.name)
                               .firstOrNull ??
                           '',
                       onSelected: (value) => setSheetState(() {
-                        roleId =
-                            roles.firstWhere((role) => role.name == value).id;
+                        roleId = roles
+                            .firstWhere((role) => role.name == value)
+                            .id;
                       }),
                     ),
                     if (branches.length > 1) ...[
@@ -259,14 +326,16 @@ class _StaffScreenState extends ConsumerState<StaffScreen> {
                       const SizedBox(height: 6),
                       ChipsRow(
                         labels: branches.map((b) => b.name).toList(),
-                        selected: branches
+                        selected:
+                            branches
                                 .where((b) => b.id == branchId)
                                 .map((b) => b.name)
                                 .firstOrNull ??
                             '',
                         onSelected: (value) => setSheetState(() {
-                          branchId =
-                              branches.firstWhere((b) => b.name == value).id;
+                          branchId = branches
+                              .firstWhere((b) => b.name == value)
+                              .id;
                         }),
                       ),
                     ],
@@ -282,14 +351,16 @@ class _StaffScreenState extends ConsumerState<StaffScreen> {
                         style: FilledButton.styleFrom(
                           backgroundColor: p.brand,
                           shape: RoundedRectangleBorder(
-                            borderRadius:
-                                BorderRadius.circular(AppSizes.radiusField),
+                            borderRadius: BorderRadius.circular(
+                              AppSizes.radiusField,
+                            ),
                           ),
                         ),
                         child: Text(
                           l10n.saveAction,
-                          style: context.texts.labelLarge
-                              ?.copyWith(color: Colors.white),
+                          style: context.texts.labelLarge?.copyWith(
+                            color: Colors.white,
+                          ),
                         ),
                       ),
                     ),
@@ -303,21 +374,21 @@ class _StaffScreenState extends ConsumerState<StaffScreen> {
     );
 
     if (added == true) {
-      final ok = await controller.add(
+      final result = await controller.add(
         name: nameController.text.trim(),
         email: emailController.text.trim(),
         phone: phoneController.text.trim(),
         password: passwordController.text,
         roleId: roleId,
         branchId: branchId,
+        posPin: pinController.text.trim(),
       );
       if (!mounted) return;
-      AppToast.show(context, ok ? l10n.toastStaffAdded : l10n.toastFailed);
+      AppToast.show(
+        context,
+        result.ok ? l10n.toastStaffAdded : (result.message ?? l10n.toastFailed),
+      );
     }
-    nameController.dispose();
-    emailController.dispose();
-    phoneController.dispose();
-    passwordController.dispose();
   }
 
   String _remaining(DateTime at) {
@@ -339,7 +410,11 @@ class _StaffScreenState extends ConsumerState<StaffScreen> {
           onRefresh: () => ref.read(staffControllerProvider.notifier).refresh(),
           child: ListView(
             padding: const EdgeInsets.fromLTRB(
-                AppSizes.pagePadding, 6, AppSizes.pagePadding, 24),
+              AppSizes.pagePadding,
+              6,
+              AppSizes.pagePadding,
+              24,
+            ),
             children: [
               Row(
                 children: [
@@ -353,12 +428,19 @@ class _StaffScreenState extends ConsumerState<StaffScreen> {
                         border: Border.all(color: p.line),
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: Icon(Icons.arrow_forward, size: 19, color: p.t1, textDirection: TextDirection.ltr),
+                      child: Icon(
+                        Icons.arrow_forward,
+                        size: 19,
+                        color: p.t1,
+                        textDirection: TextDirection.ltr,
+                      ),
                     ),
                   ),
                   Expanded(
-                    child: Text(l10n.staffTitle,
-                        style: context.texts.headlineSmall),
+                    child: Text(
+                      l10n.staffTitle,
+                      style: context.texts.headlineSmall,
+                    ),
                   ),
                   GestureDetector(
                     onTap: _add,
@@ -373,9 +455,12 @@ class _StaffScreenState extends ConsumerState<StaffScreen> {
                         children: [
                           const Icon(Icons.add, size: 16, color: Colors.white),
                           const SizedBox(width: 4),
-                          Text(l10n.staffAdd,
-                              style: context.texts.labelSmall
-                                  ?.copyWith(color: Colors.white)),
+                          Text(
+                            l10n.staffAdd,
+                            style: context.texts.labelSmall?.copyWith(
+                              color: Colors.white,
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -395,18 +480,19 @@ class _StaffScreenState extends ConsumerState<StaffScreen> {
               ...switch (async) {
                 AsyncData(:final value) => _list(context, value),
                 AsyncError() => [
-                    AppErrorCard(
-                      title: l10n.staffLoadFailed,
-                      retryLabel: l10n.retry,
-                      onRetry: () => ref.read(staffControllerProvider.notifier).refresh(),
-                    )
-                  ],
+                  AppErrorCard(
+                    title: l10n.staffLoadFailed,
+                    retryLabel: l10n.retry,
+                    onRetry: () =>
+                        ref.read(staffControllerProvider.notifier).refresh(),
+                  ),
+                ],
                 _ => [
-                    const Padding(
-                      padding: EdgeInsets.only(top: 16),
-                      child: SkeletonBox(height: 220),
-                    )
-                  ],
+                  const Padding(
+                    padding: EdgeInsets.only(top: 16),
+                    child: SkeletonBox(height: 220),
+                  ),
+                ],
               },
             ],
           ),
@@ -428,7 +514,7 @@ class _StaffScreenState extends ConsumerState<StaffScreen> {
           icon: Icons.search_off_rounded,
           title: l10n.staffEmpty,
           color: p.t2,
-        )
+        ),
       ];
     }
 
@@ -449,8 +535,7 @@ class _StaffScreenState extends ConsumerState<StaffScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(member.name,
-                                style: context.texts.titleMedium),
+                            Text(member.name, style: context.texts.titleMedium),
                             Text(
                               '${member.role} · ${member.branch}',
                               style: context.texts.bodySmall,

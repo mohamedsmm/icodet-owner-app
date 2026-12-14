@@ -16,6 +16,7 @@ class ShiftSession {
     required this.openedAt,
     required this.closedAt,
     required this.tolerance,
+    this.status = '',
   });
 
   final int id;
@@ -33,6 +34,12 @@ class ShiftSession {
   final bool approved;
   final DateTime? openedAt;
   final DateTime? closedAt;
+
+  /// open | pending_approval | closed, straight from the server.
+  final String status;
+
+  /// A shift the cashier closed but the owner has not approved yet.
+  bool get isPendingApproval => status == 'pending_approval';
 
   /// Allowed shortage from the cash settings, in piastres.
   final Money tolerance;
@@ -64,6 +71,7 @@ class ShiftSession {
               (json['branch'] is Map ? (json['branch'] as Map)['name'] : null) ??
               '')
           .toString(),
+      status: (json['status'] ?? '').toString(),
       isOpen: json['is_open'] == true || json['status'] == 'open',
       expected: Money.fromApi(json['expected'] ?? json['expected_cash']),
       counted: counted == null ? null : Money.fromApi(counted),
