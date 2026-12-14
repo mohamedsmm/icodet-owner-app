@@ -10,9 +10,9 @@ install:
   - if [ ! -x "$FLUTTER_HOME/bin/flutter" ]; then git clone --depth 1 --branch $FLUTTER_VERSION https://github.com/flutter/flutter.git $FLUTTER_HOME; fi
   - export PATH="$FLUTTER_HOME/bin:$PATH"; flutter --version
   - export PATH="$FLUTTER_HOME/bin:$PATH"; flutter config --no-analytics
-  - export PATH="$FLUTTER_HOME/bin:$PATH"; flutter doctor -v
   - export PATH="$FLUTTER_HOME/bin:$PATH"; flutter pub get
   - export PATH="$FLUTTER_HOME/bin:$PATH"; flutter gen-l10n
+  - cp android/gradle.properties.ci android/gradle.properties
 
 build_script:
   - export PATH="$FLUTTER_HOME/bin:$PATH"; flutter build apk --release --split-per-abi --dart-define=FLAVOR=production --dart-define=ALLOW_DEMO=false
