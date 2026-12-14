@@ -43,6 +43,10 @@ class DevicesApi {
                   .where((device) => device.id != 0)
                   .toList(growable: false)
               : <PosDevice>[];
+          // The usage counter is not in this answer: it lives on
+          // GET /owner/license and the devices screen reads it there. Counting
+          // the list here would disagree with the server, which also returns
+          // revoked rows.
           return DevicesResult(
             devices: devices,
             plan: PlanUsage.fromJson(result.data),

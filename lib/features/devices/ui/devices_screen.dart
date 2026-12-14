@@ -8,11 +8,15 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../../core/l10n.dart';
 import '../../../core/providers.dart';
+
 import 'package:owner/api/models/session.dart';
 import 'package:owner/features/home/controllers/branches_controller.dart';
+
 import '../../../core/ui/tokens.dart';
 import '../../../core/ui/widgets.dart';
+import '../controllers/device_usage.dart';
 import '../controllers/devices_controller.dart';
+
 import 'package:owner/api/models/pos_device.dart';
 
 class DevicesScreen extends ConsumerWidget {
@@ -28,10 +32,15 @@ class DevicesScreen extends ConsumerWidget {
       body: SafeArea(
         bottom: false,
         child: RefreshIndicator(
-          onRefresh: () => ref.read(devicesControllerProvider.notifier).refresh(),
+          onRefresh: () =>
+              ref.read(devicesControllerProvider.notifier).refresh(),
           child: ListView(
             padding: const EdgeInsets.fromLTRB(
-                AppSizes.pagePadding, 6, AppSizes.pagePadding, 24),
+              AppSizes.pagePadding,
+              6,
+              AppSizes.pagePadding,
+              24,
+            ),
             children: [
               Row(
                 children: [
@@ -45,12 +54,19 @@ class DevicesScreen extends ConsumerWidget {
                         border: Border.all(color: p.line),
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: Icon(Icons.arrow_forward, size: 19, color: p.t1, textDirection: TextDirection.ltr),
+                      child: Icon(
+                        Icons.arrow_forward,
+                        size: 19,
+                        color: p.t1,
+                        textDirection: TextDirection.ltr,
+                      ),
                     ),
                   ),
                   Expanded(
-                    child: Text(l10n.devicesTitle,
-                        style: context.texts.headlineSmall),
+                    child: Text(
+                      l10n.devicesTitle,
+                      style: context.texts.headlineSmall,
+                    ),
                   ),
                   GestureDetector(
                     onTap: () => _addDevice(context, ref),
@@ -65,9 +81,12 @@ class DevicesScreen extends ConsumerWidget {
                         children: [
                           const Icon(Icons.add, size: 16, color: Colors.white),
                           const SizedBox(width: 4),
-                          Text(l10n.devicesAdd,
-                              style: context.texts.labelSmall
-                                  ?.copyWith(color: Colors.white)),
+                          Text(
+                            l10n.devicesAdd,
+                            style: context.texts.labelSmall?.copyWith(
+                              color: Colors.white,
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -77,18 +96,19 @@ class DevicesScreen extends ConsumerWidget {
               ...switch (async) {
                 AsyncData(:final value) => _body(context, ref, value),
                 AsyncError() => [
-                    AppErrorCard(
-                      title: l10n.devicesLoadFailed,
-                      retryLabel: l10n.retry,
-                      onRetry: () => ref.read(devicesControllerProvider.notifier).refresh(),
-                    )
-                  ],
+                  AppErrorCard(
+                    title: l10n.devicesLoadFailed,
+                    retryLabel: l10n.retry,
+                    onRetry: () =>
+                        ref.read(devicesControllerProvider.notifier).refresh(),
+                  ),
+                ],
                 _ => [
-                    const Padding(
-                      padding: EdgeInsets.only(top: 16),
-                      child: SkeletonBox(height: 220),
-                    )
-                  ],
+                  const Padding(
+                    padding: EdgeInsets.only(top: 16),
+                    child: SkeletonBox(height: 220),
+                  ),
+                ],
               },
             ],
           ),
@@ -109,35 +129,49 @@ class DevicesScreen extends ConsumerWidget {
     }
 
     return [
-      if (state.plan.limit > 0)
-        AppCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
+      // The count and the cap come from GET /owner/license. Until they arrive
+      // the card is absent rather than showing an invented number.
+      ...switch (ref.watch(deviceUsageProvider)) {
+        AsyncData(:final value) => [
+            AppCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(
-                    child: Text(
-                      l10n.devicesPlan(state.plan.used, state.plan.limit),
-                      style: context.texts.titleMedium,
-                    ),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'أجهزة الباقة ${value.label}',
+                          style: context.texts.titleMedium,
+                        ),
+                      ),
+                      if (value.atLimit)
+                        AppChip(
+                          label: l10n.planLimitReached,
+                          background: p.badBg,
+                          foreground: p.badText,
+                        ),
+                    ],
                   ),
-                  if (state.plan.atLimit)
-                    AppChip(
-                      label: l10n.planLimitReached,
-                      background: p.badBg,
-                      foreground: p.badText,
+                  if (value.hasLimit) ...[
+                    const SizedBox(height: 6),
+                    AppProgressBar(
+                      value: value.ratio,
+                      color: value.atLimit ? p.bad : p.brand,
                     ),
+                  ] else ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      'الباقة مالهاش حد أجهزة، تقدر تقترن زي ما تحب.',
+                      style: context.texts.bodySmall,
+                    ),
+                  ],
                 ],
               ),
-              const SizedBox(height: 6),
-              AppProgressBar(
-                value: state.plan.ratio,
-                color: state.plan.atLimit ? p.bad : p.brand,
-              ),
-            ],
-          ),
-        ),
+            ),
+          ],
+        _ => const <Widget>[],
+      },
       if (state.pending.isNotEmpty) ...[
         Padding(
           padding: const EdgeInsets.only(top: 16, bottom: 2),
@@ -150,12 +184,17 @@ class DevicesScreen extends ConsumerWidget {
               children: [
                 Row(
                   children: [
-                    Icon(Icons.desktop_windows_outlined,
-                        size: 22, color: p.warn),
+                    Icon(
+                      Icons.desktop_windows_outlined,
+                      size: 22,
+                      color: p.warn,
+                    ),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: Text(device.name,
-                          style: context.texts.titleMedium),
+                      child: Text(
+                        device.name,
+                        style: context.texts.titleMedium,
+                      ),
                     ),
                   ],
                 ),
@@ -176,18 +215,24 @@ class DevicesScreen extends ConsumerWidget {
                       child: SizedBox(
                         height: AppSizes.heightButton,
                         child: OutlinedButton(
-                          onPressed: () =>
-                              act(() => controller.decline(device), l10n.toastFailed),
+                          onPressed: () => act(
+                            () => controller.decline(device),
+                            l10n.toastFailed,
+                          ),
                           style: OutlinedButton.styleFrom(
                             side: BorderSide(color: p.line),
                             shape: RoundedRectangleBorder(
-                              borderRadius:
-                                  BorderRadius.circular(AppSizes.radiusField),
+                              borderRadius: BorderRadius.circular(
+                                AppSizes.radiusField,
+                              ),
                             ),
                           ),
-                          child: Text(l10n.deviceDecline,
-                              style: context.texts.labelLarge
-                                  ?.copyWith(color: p.t1)),
+                          child: Text(
+                            l10n.deviceDecline,
+                            style: context.texts.labelLarge?.copyWith(
+                              color: p.t1,
+                            ),
+                          ),
                         ),
                       ),
                     ),
@@ -203,13 +248,17 @@ class DevicesScreen extends ConsumerWidget {
                           style: FilledButton.styleFrom(
                             backgroundColor: p.brand,
                             shape: RoundedRectangleBorder(
-                              borderRadius:
-                                  BorderRadius.circular(AppSizes.radiusField),
+                              borderRadius: BorderRadius.circular(
+                                AppSizes.radiusField,
+                              ),
                             ),
                           ),
-                          child: Text(l10n.deviceApprove,
-                              style: context.texts.labelLarge
-                                  ?.copyWith(color: Colors.white)),
+                          child: Text(
+                            l10n.deviceApprove,
+                            style: context.texts.labelLarge?.copyWith(
+                              color: Colors.white,
+                            ),
+                          ),
                         ),
                       ),
                     ),
@@ -240,27 +289,41 @@ class DevicesScreen extends ConsumerWidget {
                     width: 8,
                     height: 8,
                     decoration: BoxDecoration(
-                      color: device.isOnline
+                      color:
+                          !device.isAlive ||
+                              device.status == DeviceStatus.suspended
+                          ? p.t2
+                          : device.isOnline
                           ? p.ok
-                          : device.status == DeviceStatus.suspended
-                              ? p.t2
-                              : p.bad,
+                          : p.bad,
                       shape: BoxShape.circle,
                     ),
                   ),
                   const SizedBox(width: 6),
                   Expanded(
-                    child: Text('${device.name} · ${device.branch}',
-                        style: context.texts.titleMedium),
+                    child: Text(
+                      '${device.name} · ${device.branch}',
+                      style: context.texts.titleMedium,
+                    ),
                   ),
                   AppChip(
-                    label: device.status == DeviceStatus.suspended
+                    label: !device.isAlive
+                        ? 'ملغي'
+                        : device.status == DeviceStatus.suspended
                         ? l10n.staffInactive
                         : device.isOnline
-                            ? l10n.deviceOnline
-                            : l10n.deviceOffline,
-                    background: device.isOnline ? p.okBg : p.badBg,
-                    foreground: device.isOnline ? p.okText : p.badText,
+                        ? l10n.deviceOnline
+                        : l10n.deviceOffline,
+                    background: !device.isAlive
+                        ? p.soft
+                        : device.isOnline
+                        ? p.okBg
+                        : p.badBg,
+                    foreground: !device.isAlive
+                        ? p.t2
+                        : device.isOnline
+                        ? p.okText
+                        : p.badText,
                   ),
                 ],
               ),
@@ -271,46 +334,60 @@ class DevicesScreen extends ConsumerWidget {
                 style: context.texts.bodySmall,
               ),
               const SizedBox(height: 4),
-              Row(
-                children: [
-                  TextButton.icon(
-                    onPressed: () =>
-                        act(() => controller.sync(device), l10n.deviceSync),
-                    icon: Icon(Icons.sync, size: 16, color: p.brandDark),
-                    label: Text(l10n.deviceSync,
-                        style: context.texts.labelSmall
-                            ?.copyWith(color: p.brandDark)),
-                  ),
-                  const Spacer(),
-                  if (device.status == DeviceStatus.suspended)
-                    TextButton(
+              if (device.isAlive)
+                Row(
+                  children: [
+                    TextButton.icon(
                       onPressed: () =>
-                          act(() => controller.resume(device), l10n.deviceResume),
-                      child: Text(l10n.deviceResume,
-                          style:
-                              context.texts.labelSmall?.copyWith(color: p.ok)),
-                    )
-                  else
-                    TextButton(
-                      onPressed: () async {
-                        final confirmed = await showConfirmSheet(
-                          context: context,
-                          title: l10n.deviceSuspendTitle,
-                          body: l10n.deviceSuspendBody,
-                          confirmLabel: l10n.deviceSuspend,
-                          cancelLabel: l10n.cancel,
-                        );
-                        if (confirmed) {
-                          await act(() => controller.suspend(device),
-                              l10n.deviceSuspend);
-                        }
-                      },
-                      child: Text(l10n.deviceSuspend,
-                          style:
-                              context.texts.labelSmall?.copyWith(color: p.bad)),
+                          act(() => controller.sync(device), l10n.deviceSync),
+                      icon: Icon(Icons.sync, size: 16, color: p.brandDark),
+                      label: Text(
+                        l10n.deviceSync,
+                        style: context.texts.labelSmall?.copyWith(
+                          color: p.brandDark,
+                        ),
+                      ),
                     ),
-                ],
-              ),
+                    const Spacer(),
+                    if (device.status == DeviceStatus.suspended)
+                      TextButton(
+                        onPressed: () => act(
+                          () => controller.resume(device),
+                          l10n.deviceResume,
+                        ),
+                        child: Text(
+                          l10n.deviceResume,
+                          style: context.texts.labelSmall?.copyWith(
+                            color: p.ok,
+                          ),
+                        ),
+                      )
+                    else
+                      TextButton(
+                        onPressed: () async {
+                          final confirmed = await showConfirmSheet(
+                            context: context,
+                            title: l10n.deviceSuspendTitle,
+                            body: l10n.deviceSuspendBody,
+                            confirmLabel: l10n.deviceSuspend,
+                            cancelLabel: l10n.cancel,
+                          );
+                          if (confirmed) {
+                            await act(
+                              () => controller.suspend(device),
+                              l10n.deviceSuspend,
+                            );
+                          }
+                        },
+                        child: Text(
+                          l10n.deviceSuspend,
+                          style: context.texts.labelSmall?.copyWith(
+                            color: p.bad,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
             ],
           ),
         ),
@@ -391,8 +468,7 @@ class DevicesScreen extends ConsumerWidget {
       await showModalBottomSheet<void>(
         context: context,
         backgroundColor: p.raised,
-        builder: (context) =>
-            _ActivationSheet(code: code, branch: branch.name),
+        builder: (context) => _ActivationSheet(code: code, branch: branch.name),
       );
     } on Object {
       if (context.mounted) AppToast.show(context, l10n.toastFailed);
@@ -432,8 +508,9 @@ class _ActivationSheetState extends State<_ActivationSheet> {
     final l10n = context.l10n;
     final p = context.palette;
     final expires = widget.code.expiresAt;
-    final remaining =
-        expires == null ? Duration.zero : expires.difference(DateTime.now());
+    final remaining = expires == null
+        ? Duration.zero
+        : expires.difference(DateTime.now());
     final seconds = remaining.isNegative ? 0 : remaining.inSeconds;
 
     return SafeArea(
@@ -471,20 +548,23 @@ class _ActivationSheetState extends State<_ActivationSheet> {
                     child: OutlinedButton.icon(
                       onPressed: () async {
                         await Clipboard.setData(
-                            ClipboardData(text: widget.code.formatted));
+                          ClipboardData(text: widget.code.formatted),
+                        );
                         if (context.mounted) {
                           AppToast.show(context, l10n.toastCopied);
                         }
                       },
                       icon: Icon(Icons.copy_rounded, size: 18, color: p.t1),
-                      label: Text(l10n.copyAction,
-                          style:
-                              context.texts.labelLarge?.copyWith(color: p.t1)),
+                      label: Text(
+                        l10n.copyAction,
+                        style: context.texts.labelLarge?.copyWith(color: p.t1),
+                      ),
                       style: OutlinedButton.styleFrom(
                         side: BorderSide(color: p.line),
                         shape: RoundedRectangleBorder(
-                          borderRadius:
-                              BorderRadius.circular(AppSizes.radiusField),
+                          borderRadius: BorderRadius.circular(
+                            AppSizes.radiusField,
+                          ),
                         ),
                       ),
                     ),
@@ -497,20 +577,27 @@ class _ActivationSheetState extends State<_ActivationSheet> {
                     child: FilledButton.icon(
                       onPressed: () => SharePlus.instance.share(
                         ShareParams(
-                          text: widget.code.shareText ??
-                              l10n.activationCodeTitle,
+                          text:
+                              widget.code.shareText ?? l10n.activationCodeTitle,
                         ),
                       ),
-                      icon: const Icon(Icons.share_rounded,
-                          size: 18, color: Colors.white),
-                      label: Text(l10n.shareAction,
-                          style: context.texts.labelLarge
-                              ?.copyWith(color: Colors.white)),
+                      icon: const Icon(
+                        Icons.share_rounded,
+                        size: 18,
+                        color: Colors.white,
+                      ),
+                      label: Text(
+                        l10n.shareAction,
+                        style: context.texts.labelLarge?.copyWith(
+                          color: Colors.white,
+                        ),
+                      ),
                       style: FilledButton.styleFrom(
                         backgroundColor: p.brand,
                         shape: RoundedRectangleBorder(
-                          borderRadius:
-                              BorderRadius.circular(AppSizes.radiusField),
+                          borderRadius: BorderRadius.circular(
+                            AppSizes.radiusField,
+                          ),
                         ),
                       ),
                     ),

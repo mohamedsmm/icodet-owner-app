@@ -1,4 +1,12 @@
-enum DeviceStatus { pending, active, suspended, declined, offline, unknown }
+enum DeviceStatus {
+  pending,
+  active,
+  suspended,
+  declined,
+  revoked,
+  offline,
+  unknown,
+}
 
 DeviceStatus parseDeviceStatus(Object? raw) {
   final value = raw?.toString().toLowerCase();
@@ -7,9 +15,20 @@ DeviceStatus parseDeviceStatus(Object? raw) {
     'active' => DeviceStatus.active,
     'suspended' => DeviceStatus.suspended,
     'declined' => DeviceStatus.declined,
+    'revoked' => DeviceStatus.revoked,
     'offline' => DeviceStatus.offline,
     _ => DeviceStatus.unknown,
   };
+}
+
+/// A device that still belongs to the restaurant. A revoked or declined row is
+/// a record of a device that is gone: it is not counted against the plan and it
+/// cannot be synced or suspended.
+extension DeviceLiveness on PosDevice {
+  bool get isAlive =>
+      status != DeviceStatus.revoked &&
+      status != DeviceStatus.declined &&
+      status != DeviceStatus.unknown;
 }
 
 class PosDevice {
