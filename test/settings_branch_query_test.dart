@@ -68,6 +68,19 @@ void main() {
     expect(request.uri.queryParameters['branch_id'], '7');
   });
 
+  test('the approvals save sends the cashier discount threshold', () async {
+    await repository.save('approvals', {
+      'discount_threshold_percent': 20,
+      'approval_wait_minutes': 5,
+    });
+    final request = adapter.requests.single;
+    expect(request.method, 'PUT');
+    expect(request.path, '/owner/settings/approvals');
+    expect(request.uri.queryParameters['branch_id'], '7');
+    final body = request.data as Map;
+    expect(body['discount_threshold_percent'], 20);
+  });
+
   test('approvers load and save carry branch_id', () async {
     await repository.approvers();
     await repository.saveApprovers(const []);

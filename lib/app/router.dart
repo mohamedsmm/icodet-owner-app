@@ -18,6 +18,7 @@ import '../features/menu/ui/menu_screen.dart';
 import '../features/reports/ui/reports_screen.dart';
 import '../features/shell/ui/app_shell.dart';
 import '../features/settings/ui/settings_screen.dart';
+import '../features/settings/ui/approvals_settings_screen.dart';
 import '../features/settings/ui/receipt_settings_screen.dart';
 import '../features/settings/ui/restaurant_settings_screen.dart';
 import '../features/settings/ui/settings_section_screen.dart';
@@ -124,6 +125,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                         path: 'receipt',
                         builder: (context, state) =>
                             const ReceiptSettingsScreen(),
+                      ),
+                      GoRoute(
+                        path: 'approvals',
+                        builder: (context, state) =>
+                            const ApprovalsSettingsScreen(),
                       ),
                       GoRoute(
                         path: ':section',

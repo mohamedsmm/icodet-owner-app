@@ -6,6 +6,7 @@ import 'package:owner/api/models/receipt_settings.dart';
 import 'package:owner/core/l10n.dart';
 import 'package:owner/core/ui/tokens.dart';
 import 'package:owner/core/ui/widgets.dart';
+
 import '../controllers/receipt_settings_controller.dart';
 import 'receipt_preview.dart';
 
@@ -14,48 +15,80 @@ import 'receipt_preview.dart';
 class ReceiptSettingsScreen extends ConsumerWidget {
   const ReceiptSettingsScreen({super.key});
 
+  /// Leaving with unsaved edits asks first. Before this, the back arrow threw
+  /// away everything the owner typed without a word.
+  Future<void> _leave(BuildContext context, WidgetRef ref) async {
+    final state = ref.read(receiptSettingsControllerProvider).value;
+    if (state != null && state.dirty) {
+      final l10n = context.l10n;
+      final leave = await showConfirmSheet(
+        context: context,
+        title: l10n.unsavedTitle,
+        body: l10n.unsavedBody,
+        confirmLabel: l10n.discard,
+        cancelLabel: l10n.cancel,
+      );
+      if (!leave || !context.mounted) return;
+    }
+    if (context.mounted) context.go('/more/settings');
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final p = context.palette;
     final async = ref.watch(receiptSettingsControllerProvider);
 
-    return Scaffold(
-      body: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                  AppSizes.pagePadding, 6, AppSizes.pagePadding, 0),
-              child: Row(
-                children: [
-                  GestureDetector(
-                    onTap: () => context.go('/more/settings'),
-                    child: Container(
-                      width: 38,
-                      height: 38,
-                      margin: const EdgeInsetsDirectional.only(end: 8),
-                      decoration: BoxDecoration(
-                        border: Border.all(color: p.line),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Icon(Icons.arrow_forward,
+    return PopScope(
+      // Leaving with unsaved edits used to throw them away without a word.
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _leave(context, ref);
+      },
+      child: Scaffold(
+        body: SafeArea(
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSizes.pagePadding,
+                  6,
+                  AppSizes.pagePadding,
+                  0,
+                ),
+                child: Row(
+                  children: [
+                    GestureDetector(
+                      onTap: () => _leave(context, ref),
+                      child: Container(
+                        width: 38,
+                        height: 38,
+                        margin: const EdgeInsetsDirectional.only(end: 8),
+                        decoration: BoxDecoration(
+                          border: Border.all(color: p.line),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Icon(
+                          Icons.arrow_forward,
                           size: 19,
                           color: p.t1,
-                          textDirection: TextDirection.ltr),
+                          textDirection: TextDirection.ltr,
+                        ),
+                      ),
                     ),
-                  ),
-                  Expanded(
-                    child: Text('إعدادات الشيك',
-                        style: context.texts.headlineSmall),
-                  ),
-                ],
+                    Expanded(
+                      child: Text(
+                        'إعدادات الشيك',
+                        style: context.texts.headlineSmall,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            Expanded(
-              child: switch (async) {
-                AsyncData(:final value) => _Body(state: value),
-                AsyncError() => Center(
+              Expanded(
+                child: switch (async) {
+                  AsyncData(:final value) => _Body(state: value),
+                  AsyncError() => Center(
                     child: Padding(
                       padding: const EdgeInsets.all(AppSizes.pagePadding),
                       child: AppErrorCard(
@@ -68,13 +101,14 @@ class ReceiptSettingsScreen extends ConsumerWidget {
                       ),
                     ),
                   ),
-                _ => const Padding(
+                  _ => const Padding(
                     padding: EdgeInsets.all(AppSizes.pagePadding),
                     child: SkeletonBox(height: 260),
                   ),
-              },
-            ),
-          ],
+                },
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -89,6 +123,7 @@ class _Body extends ConsumerStatefulWidget {
   @override
   ConsumerState<_Body> createState() => _BodyState();
 }
+
 class _BodyState extends ConsumerState<_Body> {
   ReceiptSettingsController get _controller =>
       ref.read(receiptSettingsControllerProvider.notifier);
@@ -118,15 +153,22 @@ class _BodyState extends ConsumerState<_Body> {
         Expanded(
           child: ListView(
             padding: const EdgeInsets.fromLTRB(
-                AppSizes.pagePadding, 10, AppSizes.pagePadding, 24),
+              AppSizes.pagePadding,
+              10,
+              AppSizes.pagePadding,
+              24,
+            ),
             children: [
               if (readOnly)
                 AppCard(
                   padding: const EdgeInsets.all(12),
                   child: Row(
                     children: [
-                      Icon(Icons.lock_outline_rounded,
-                          size: 18, color: p.warnText),
+                      Icon(
+                        Icons.lock_outline_rounded,
+                        size: 18,
+                        color: p.warnText,
+                      ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
@@ -139,7 +181,8 @@ class _BodyState extends ConsumerState<_Body> {
                 ),
               _Group(
                 title: 'معاينة',
-                subtitle: 'أرقام الطلب للعرض بس؛ الشيك الحقيقي بيتطبع من الكاشير.',
+                subtitle:
+                    'أرقام الطلب للعرض بس؛ الشيك الحقيقي بيتطبع من الكاشير.',
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(12),
                   child: ReceiptPreview(settings: settings),
@@ -147,8 +190,7 @@ class _BodyState extends ConsumerState<_Body> {
               ),
               _Group(
                 title: 'الخصم',
-                subtitle:
-                    'العميل بيشوف وفّر كام بنفسه. الرقم بيطلع من فاتورته مش من كلام الكاشير.',
+                subtitle: 'العميل بيشوف وفّر كام بنفسه. الرقم بيطلع من فاتورته مش من كلام الكاشير.',
                 child: _SwitchRow(
                   label: 'سطر «وفّرت اليوم» على الشيك',
                   value: settings.savings,
@@ -159,7 +201,8 @@ class _BodyState extends ConsumerState<_Body> {
               ),
               _Group(
                 title: 'الكوبون',
-                subtitle: 'كود بيرجّع العميل تاني. إنت اللي تحدد نسبته وصلاحيته.',
+                subtitle:
+                    'كود بيرجّع العميل تاني. إنت اللي تحدد نسبته وصلاحيته.',
                 child: Column(
                   children: [
                     _SwitchRow(
@@ -171,8 +214,10 @@ class _BodyState extends ConsumerState<_Body> {
                           'coupon',
                           on
                               ? const ReceiptCoupon(
-                                      code: 'WELCOME10', percent: 10, days: 30)
-                                  .toJson()
+                                  code: 'WELCOME10',
+                                  percent: 10,
+                                  days: 30,
+                                ).toJson()
                               : null,
                         ),
                       ),
@@ -274,8 +319,7 @@ class _BodyState extends ConsumerState<_Body> {
               ),
               _Group(
                 title: 'رسائل الشيك',
-                subtitle:
-                    'سطر منك على كل شيك: عرض النهاردة، ولا كلمة تشكّر بيها عميلك.',
+                subtitle: 'سطر منك على كل شيك: عرض النهاردة، ولا كلمة تشكّر بيها عميلك.',
                 child: Column(
                   children: [
                     _DailyLines(
@@ -290,8 +334,9 @@ class _BodyState extends ConsumerState<_Body> {
                       value: settings.signature,
                       maxLength: 60,
                       enabled: !readOnly,
-                      onChanged: (value) => _controller
-                          .edit((d) => d.withExtra('signature', value)),
+                      onChanged: (value) => _controller.edit(
+                        (d) => d.withExtra('signature', value),
+                      ),
                     ),
                   ],
                 ),
@@ -302,7 +347,11 @@ class _BodyState extends ConsumerState<_Body> {
         if (!readOnly)
           Container(
             padding: const EdgeInsets.fromLTRB(
-                AppSizes.pagePadding, 8, AppSizes.pagePadding, 10),
+              AppSizes.pagePadding,
+              8,
+              AppSizes.pagePadding,
+              10,
+            ),
             decoration: BoxDecoration(
               color: p.raised,
               border: Border(top: BorderSide(color: p.line)),
@@ -380,9 +429,7 @@ class _SwitchRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 7),
       child: Row(
         children: [
-          Expanded(
-            child: Text(label, style: context.texts.bodyMedium),
-          ),
+          Expanded(child: Text(label, style: context.texts.bodyMedium)),
           Opacity(
             opacity: enabled ? 1 : 0.45,
             child: IgnorePointer(
@@ -420,8 +467,9 @@ class _TextFieldRow extends StatefulWidget {
 }
 
 class _TextFieldRowState extends State<_TextFieldRow> {
-  late final TextEditingController _controller =
-      TextEditingController(text: widget.value);
+  late final TextEditingController _controller = TextEditingController(
+    text: widget.value,
+  );
 
   @override
   void didUpdateWidget(covariant _TextFieldRow oldWidget) {
@@ -513,8 +561,10 @@ class _DailyLines extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SizedBox(height: 10),
-        Text('السطر اليومي (حتى 30 سطر، بيتغير كل يوم)',
-            style: context.texts.bodySmall),
+        Text(
+          'السطر اليومي (حتى 30 سطر، بيتغير كل يوم)',
+          style: context.texts.bodySmall,
+        ),
         for (var index = 0; index < lines.length; index++)
           Padding(
             padding: const EdgeInsets.only(top: 6),
@@ -539,8 +589,7 @@ class _DailyLines extends StatelessWidget {
                 ),
                 if (enabled)
                   IconButton(
-                    onPressed: () =>
-                        onChanged([...lines]..removeAt(index)),
+                    onPressed: () => onChanged([...lines]..removeAt(index)),
                     icon: Icon(Icons.close_rounded, size: 18, color: p.bad),
                   ),
               ],

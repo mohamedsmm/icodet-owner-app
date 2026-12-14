@@ -1,0 +1,158 @@
+{
+    "success": true,
+    "message": "Success",
+    "data": {
+        "branch_id": 1,
+        "operations": [
+            {
+                "operation": "discount",
+                "unit": "percent"
+            },
+            {
+                "operation": "void_item",
+                "unit": "amount"
+            },
+            {
+                "operation": "refund",
+                "unit": "amount"
+            }
+        ],
+        "roles": [
+            {
+                "role_id": 1479,
+                "name": "Branch Head_payload_demo",
+                "limits": {
+                    "discount": {
+                        "unit": "percent",
+                        "branch": {
+                            "set": false,
+                            "value": null
+                        },
+                        "restaurant": {
+                            "set": false,
+                            "value": null
+                        },
+                        "effective": null,
+                        "configured": false
+                    },
+                    "void_item": {
+                        "unit": "amount",
+                        "branch": {
+                            "set": false,
+                            "value": null
+                        },
+                        "restaurant": {
+                            "set": false,
+                            "value": null
+                        },
+                        "effective": null,
+                        "configured": false
+                    },
+                    "refund": {
+                        "unit": "amount",
+                        "branch": {
+                            "set": false,
+                            "value": null
+                        },
+                        "restaurant": {
+                            "set": false,
+                            "value": null
+                        },
+                        "effective": null,
+                        "configured": false
+                    }
+                }
+            },
+            {
+                "role_id": 1477,
+                "name": "Cashier_payload_demo",
+                "limits": {
+                    "discount": {
+                        "unit": "percent",
+                        "branch": {
+                            "set": true,
+                            "value": 5
+                        },
+                        "restaurant": {
+                            "set": true,
+                            "value": 10
+                        },
+                        "effective": 5,
+                        "configured": true
+                    },
+                    "void_item": {
+                        "unit": "amount",
+                        "branch": {
+                            "set": false,
+                            "value": null
+                        },
+                        "restaurant": {
+                            "set": true,
+                            "value": 200
+                        },
+                        "effective": 200,
+                        "configured": true
+                    },
+                    "refund": {
+                        "unit": "amount",
+                        "branch": {
+                            "set": false,
+                            "value": null
+                        },
+                        "restaurant": {
+                            "set": false,
+                            "value": null
+                        },
+                        "effective": null,
+                        "configured": false
+                    }
+                }
+            },
+            {
+                "role_id": 1478,
+                "name": "Restaurant Manager_payload_demo",
+                "limits": {
+                    "discount": {
+                        "unit": "percent",
+                        "branch": {
+                            "set": false,
+                            "value": null
+                        },
+                        "restaurant": {
+                            "set": true,
+                            "value": 25
+                        },
+                        "effective": 25,
+                        "configured": true
+                    },
+                    "void_item": {
+                        "unit": "amount",
+                        "branch": {
+                            "set": false,
+                            "value": null
+                        },
+                        "restaurant": {
+                            "set": true,
+                            "value": null
+                        },
+                        "effective": null,
+                        "configured": true
+                    },
+                    "refund": {
+                        "unit": "amount",
+                        "branch": {
+                            "set": false,
+                            "value": null
+                        },
+                        "restaurant": {
+                            "set": true,
+                            "value": 500
+                        },
+                        "effective": 500,
+                        "configured": true
+                    }
+                }
+            }
+        ]
+    }
+}

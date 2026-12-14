@@ -32,8 +32,8 @@ import 'package:owner/features/license/ui/license_screen.dart';
 import 'package:owner/features/menu/ui/menu_screen.dart';
 import 'package:owner/features/reports/ui/reports_screen.dart';
 import 'package:owner/features/settings/ui/settings_screen.dart';
+import 'package:owner/features/settings/ui/approvals_settings_screen.dart';
 import 'package:owner/features/settings/ui/restaurant_settings_screen.dart';
-import 'package:owner/features/settings/ui/settings_section_screen.dart';
 import 'package:owner/features/shifts/ui/shifts_screen.dart';
 import 'package:owner/features/staff/ui/staff_screen.dart';
 import 'package:owner/features/home/ui/home_screen.dart';
@@ -871,7 +871,7 @@ void main() {
   testWidgets('settings approvals light', (tester) async {
     await pumpScreen(
       tester,
-      const SettingsSectionScreen(section: 'approvals'),
+      const ApprovalsSettingsScreen(),
       dark: false,
     );
     await expectLater(

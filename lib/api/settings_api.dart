@@ -53,6 +53,23 @@ class SettingsApi {
         () => _api.put('/owner/settings/$section', body: values, query: _query),
       );
 
+  /// Per-role approval limits: what each role may do alone, at this branch.
+  Future<ApiResult<Map<String, dynamic>>> approvalLimits() =>
+      guard<Map<String, dynamic>>(
+        () async => (await _api.get(
+          '/owner/settings/approval-limits',
+          query: _query,
+        ))
+            .data,
+        networkMessage: ApiMessages.network,
+        genericMessage: ApiMessages.generic,
+      );
+
+  /// One PUT replaces the whole screen: a row the server is not sent is
+  /// deleted, so the caller sends every role, operation and scope.
+  Future<ApiResult<void>> saveApprovalLimits(Map<String, dynamic> body) =>
+      guardWrite(() => _api.put('/owner/settings/approval-limits', body: body));
+
   Future<ApiResult<List<Map<String, dynamic>>>> approvers() =>
       guard<List<Map<String, dynamic>>>(
         () async {
@@ -252,6 +269,16 @@ int asInt(Object? value, {int fallback = 0}) {
   if (value is num) return value.round();
   if (value is bool) return value ? 1 : 0;
   return int.tryParse(value?.toString() ?? '') ?? fallback;
+}
+
+/// A number the server may not have set at all. Missing, null and an empty
+/// string all mean «never set», which is not the same as zero.
+num? asNumberOrNull(Object? value) {
+  if (value == null) return null;
+  if (value is num) return value;
+  final text = value.toString().trim();
+  if (text.isEmpty) return null;
+  return num.tryParse(text);
 }
 
 double asDouble(Object? value, {double fallback = 0}) {

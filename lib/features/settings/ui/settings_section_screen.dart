@@ -7,6 +7,7 @@ import '../../../core/l10n.dart';
 import '../../../core/providers.dart';
 import '../../../core/ui/tokens.dart';
 import '../../../core/ui/widgets.dart';
+
 import 'package:owner/api/settings_api.dart';
 import 'package:owner/api/result.dart';
 
@@ -62,10 +63,9 @@ class _SettingsSectionScreenState extends ConsumerState<SettingsSectionScreen> {
       await ref.read(authControllerProvider.future);
       final repo = ref.read(settingsApiProvider);
       final data = (await repo.load(widget.section)).unwrap();
-      final sessions =
-          widget.section == 'security'
-              ? (await repo.sessions()).unwrap()
-              : const <Map<String, dynamic>>[];
+      final sessions = widget.section == 'security'
+          ? (await repo.sessions()).unwrap()
+          : const <Map<String, dynamic>>[];
       if (!mounted) return;
       setState(() {
         _draft = Map<String, dynamic>.from(data);
@@ -89,9 +89,13 @@ class _SettingsSectionScreenState extends ConsumerState<SettingsSectionScreen> {
     await HapticFeedback.lightImpact();
     setState(() => _busy = true);
     try {
-      await ref
-          .read(settingsApiProvider)
-          .save(widget.section, Map<String, dynamic>.from(draft));
+      final body = Map<String, dynamic>.from(draft);
+      if (widget.section == 'approvals') {
+        // A key the server never set comes back null. Sending null back is not
+        // the same as clearing it, and the approvals endpoint rejects it.
+        body.removeWhere((_, value) => value == null);
+      }
+      await ref.read(settingsApiProvider).save(widget.section, body);
       if (!mounted) return;
       setState(() => _saved = Map<String, dynamic>.from(draft));
       AppToast.show(context, context.l10n.savedToDevices);
@@ -115,12 +119,12 @@ class _SettingsSectionScreenState extends ConsumerState<SettingsSectionScreen> {
   }
 
   String get _title => switch (widget.section) {
-        'approvals' => context.l10n.settingsApprovals,
-        'cash' => context.l10n.settingsCash,
-        'notifications' => context.l10n.settingsNotifications,
-        'security' => context.l10n.settingsSecurity,
-        _ => context.l10n.settingsTitle,
-      };
+    'approvals' => context.l10n.settingsApprovals,
+    'cash' => context.l10n.settingsCash,
+    'notifications' => context.l10n.settingsNotifications,
+    'security' => context.l10n.settingsSecurity,
+    _ => context.l10n.settingsTitle,
+  };
 
   void _set(String key, Object? value) {
     final draft = _draft;
@@ -146,7 +150,11 @@ class _SettingsSectionScreenState extends ConsumerState<SettingsSectionScreen> {
         body: SafeArea(
           child: ListView(
             padding: const EdgeInsets.fromLTRB(
-                AppSizes.pagePadding, 6, AppSizes.pagePadding, 24),
+              AppSizes.pagePadding,
+              6,
+              AppSizes.pagePadding,
+              24,
+            ),
             children: [
               Row(
                 children: [
@@ -164,7 +172,12 @@ class _SettingsSectionScreenState extends ConsumerState<SettingsSectionScreen> {
                         border: Border.all(color: p.line),
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: Icon(Icons.arrow_forward, size: 19, color: p.t1, textDirection: TextDirection.ltr),
+                      child: Icon(
+                        Icons.arrow_forward,
+                        size: 19,
+                        color: p.t1,
+                        textDirection: TextDirection.ltr,
+                      ),
                     ),
                   ),
                   Expanded(
@@ -193,14 +206,16 @@ class _SettingsSectionScreenState extends ConsumerState<SettingsSectionScreen> {
                     style: FilledButton.styleFrom(
                       backgroundColor: p.brand,
                       shape: RoundedRectangleBorder(
-                        borderRadius:
-                            BorderRadius.circular(AppSizes.radiusField),
+                        borderRadius: BorderRadius.circular(
+                          AppSizes.radiusField,
+                        ),
                       ),
                     ),
                     child: Text(
                       l10n.saveAction,
-                      style: context.texts.labelLarge
-                          ?.copyWith(color: Colors.white),
+                      style: context.texts.labelLarge?.copyWith(
+                        color: Colors.white,
+                      ),
                     ),
                   ),
                 ),
@@ -217,71 +232,19 @@ class _SettingsSectionScreenState extends ConsumerState<SettingsSectionScreen> {
     final p = context.palette;
 
     Widget toggleRow(String key, String label) => Padding(
-          padding: const EdgeInsets.symmetric(vertical: 10),
-          child: Row(
-            children: [
-              Expanded(child: Text(label, style: context.texts.titleMedium)),
-              AppSwitch(
-                value: asBool(draft[key]),
-                onChanged: (value) => _set(key, value),
-              ),
-            ],
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      child: Row(
+        children: [
+          Expanded(child: Text(label, style: context.texts.titleMedium)),
+          AppSwitch(
+            value: asBool(draft[key]),
+            onChanged: (value) => _set(key, value),
           ),
-        );
+        ],
+      ),
+    );
 
     switch (widget.section) {
-      case 'approvals':
-        final threshold = asInt(draft['discount_threshold_percent'], fallback: 15);
-        final wait = asInt(draft['approval_wait_minutes'], fallback: 5);
-        return [
-          AppCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(l10n.discountThreshold,
-                          style: context.texts.titleMedium),
-                    ),
-                    AppChip(label: '$threshold%', background: p.brandLight),
-                  ],
-                ),
-                Slider(
-                  value: threshold.toDouble().clamp(0, 50),
-                  min: 0,
-                  max: 50,
-                  divisions: 10,
-                  label: '$threshold%',
-                  activeColor: p.brand,
-                  onChanged: (value) =>
-                      _set('discount_threshold_percent', value.round()),
-                ),
-                Text(l10n.waitMinutes, style: context.texts.bodySmall),
-                SegmentedPicker<int>(
-                  options: [
-                    (value: 3, label: '3'),
-                    (value: 5, label: '5'),
-                    (value: 10, label: '10'),
-                  ],
-                  value: wait,
-                  onChanged: (value) => _set('approval_wait_minutes', value),
-                ),
-              ],
-            ),
-          ),
-          AppCard(
-            padding: const EdgeInsets.symmetric(horizontal: 14),
-            child: Column(
-              children: [
-                toggleRow('cancel_paid_requires_approval',
-                    l10n.cancelNeedsApproval),
-                toggleRow('refund_requires_approval', l10n.refundNeedsApproval),
-                toggleRow('biometric_for_big', l10n.biometricForBig),
-              ],
-            ),
-          ),
-        ];
       case 'cash':
         final tolerance = asDouble(draft['shortage_tolerance'], fallback: 200);
         return [
@@ -292,8 +255,10 @@ class _SettingsSectionScreenState extends ConsumerState<SettingsSectionScreen> {
                 Row(
                   children: [
                     Expanded(
-                      child: Text(l10n.shortageTolerance,
-                          style: context.texts.titleMedium),
+                      child: Text(
+                        l10n.shortageTolerance,
+                        style: context.texts.titleMedium,
+                      ),
                     ),
                     AppChip(
                       label: '${tolerance.round()} ${l10n.currency}',
@@ -368,21 +333,21 @@ class _SettingsSectionScreenState extends ConsumerState<SettingsSectionScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(l10n.settingsSecurity,
-                    style: context.texts.titleMedium),
+                Text(l10n.settingsSecurity, style: context.texts.titleMedium),
                 const SizedBox(height: 6),
                 for (final session in _sessions)
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 8),
                     child: Row(
                       children: [
-                        Icon(Icons.devices_other,
-                            size: 18, color: p.t2),
+                        Icon(Icons.devices_other, size: 18, color: p.t2),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            asString(session['name'] ?? session['hostname'],
-                                fallback: '—'),
+                            asString(
+                              session['name'] ?? session['hostname'],
+                              fallback: '—',
+                            ),
                             style: context.texts.bodyMedium,
                           ),
                         ),
@@ -408,8 +373,9 @@ class _SettingsSectionScreenState extends ConsumerState<SettingsSectionScreen> {
                             },
                             child: Text(
                               l10n.discard,
-                              style: context.texts.labelSmall
-                                  ?.copyWith(color: p.bad),
+                              style: context.texts.labelSmall?.copyWith(
+                                color: p.bad,
+                              ),
                             ),
                           ),
                       ],
@@ -474,6 +440,102 @@ class _TimeRow extends StatelessWidget {
                 border: Border.all(color: p.line),
               ),
               child: Text(value, style: context.texts.titleMedium),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A money amount the server may not have set at all.
+///
+/// Null and zero both mean «off» here, and the row says so instead of showing
+/// an empty box that looks like a number the owner typed.
+class _AmountRow extends StatefulWidget {
+  const _AmountRow({
+    required this.label,
+    required this.value,
+    required this.enabled,
+    required this.onChanged,
+  });
+
+  final String label;
+  final num? value;
+  final bool enabled;
+  final ValueChanged<num?> onChanged;
+
+  @override
+  State<_AmountRow> createState() => _AmountRowState();
+}
+
+class _AmountRowState extends State<_AmountRow> {
+  static String _text(num? value) {
+    if (value == null) return '';
+    if (value is int) return '$value';
+    return value.toString();
+  }
+
+  late final TextEditingController _controller = TextEditingController(
+    text: _text(widget.value),
+  );
+
+  bool _focused = false;
+
+  @override
+  void didUpdateWidget(covariant _AmountRow oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!_focused && _text(widget.value) != _controller.text) {
+      _controller.text = _text(widget.value);
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  static num? _parse(String text) {
+    final cleaned = text.trim();
+    if (cleaned.isEmpty) return null;
+    return num.tryParse(cleaned);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final closed = widget.value == null || widget.value == 0;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(widget.label, style: context.texts.titleMedium),
+                if (closed) Text('مقفول', style: context.texts.labelSmall),
+              ],
+            ),
+          ),
+          SizedBox(
+            width: 110,
+            child: Focus(
+              onFocusChange: (focused) => _focused = focused,
+              child: TextField(
+                controller: _controller,
+                enabled: widget.enabled,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                textAlign: TextAlign.end,
+                onChanged: (text) => widget.onChanged(_parse(text)),
+                decoration: InputDecoration(
+                  hintText: '0',
+                  suffixText: context.l10n.currency,
+                  isDense: true,
+                ),
+              ),
             ),
           ),
         ],

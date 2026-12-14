@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart' show HapticFeedback;
+
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,10 +9,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:owner/api/owner_api.dart';
 import 'package:owner/api/result.dart';
 import 'package:owner/api/models/session.dart';
+
 import '../../../core/l10n.dart';
 import '../../../core/providers.dart';
 import '../../../core/ui/tokens.dart';
 import '../../../core/ui/widgets.dart';
+
 import 'package:owner/api/settings_api.dart';
 
 /// Restaurant, tax, receipt and branch settings.
@@ -107,6 +110,26 @@ class _RestaurantSettingsScreenState
     return value;
   }
 
+  /// Any tab with unsaved edits counts: the back arrow leaves the whole screen.
+  bool get _anyDirty => _tabs.any(_dirty);
+
+  /// Leaving with unsaved edits asks first. The back arrow used to drop every
+  /// draft on this screen without a word.
+  Future<void> _leave() async {
+    if (_anyDirty) {
+      final l10n = context.l10n;
+      final leave = await showConfirmSheet(
+        context: context,
+        title: l10n.unsavedTitle,
+        body: l10n.unsavedBody,
+        confirmLabel: l10n.discard,
+        cancelLabel: l10n.cancel,
+      );
+      if (!leave || !mounted) return;
+    }
+    if (mounted) context.go('/more/settings');
+  }
+
   bool _dirty(String tab) {
     final draft = _draft[tab];
     final saved = _saved[tab];
@@ -135,11 +158,7 @@ class _RestaurantSettingsScreenState
       };
     }
     if (tab == 'tax') {
-      const keys = [
-        'tax_mode',
-        'tax_inclusive',
-        'include_charges_in_tax_base',
-      ];
+      const keys = ['tax_mode', 'tax_inclusive', 'include_charges_in_tax_base'];
       return {
         for (final key in keys)
           if (draft.containsKey(key)) key: draft[key],
@@ -196,108 +215,123 @@ class _RestaurantSettingsScreenState
     final p = context.palette;
     final tab = _current;
     final draft = _draft[tab];
-    final labels = [
-      l10n.rsTabInfo,
-      l10n.rsTabTax,
-      l10n.rsTabBranches,
-    ];
+    final labels = [l10n.rsTabInfo, l10n.rsTabTax, l10n.rsTabBranches];
 
-    return Scaffold(
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(
-              AppSizes.pagePadding, 6, AppSizes.pagePadding, 24),
-          children: [
-            Row(
-              children: [
-                GestureDetector(
-                  onTap: () => context.go('/more/settings'),
-                  child: Container(
-                    width: 38,
-                    height: 38,
-                    margin: const EdgeInsetsDirectional.only(end: 8),
-                    decoration: BoxDecoration(
-                      border: Border.all(color: p.line),
-                      borderRadius: BorderRadius.circular(12),
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _leave();
+      },
+      child: Scaffold(
+        body: SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(
+              AppSizes.pagePadding,
+              6,
+              AppSizes.pagePadding,
+              24,
+            ),
+            children: [
+              Row(
+                children: [
+                  GestureDetector(
+                    onTap: _leave,
+                    child: Container(
+                      width: 38,
+                      height: 38,
+                      margin: const EdgeInsetsDirectional.only(end: 8),
+                      decoration: BoxDecoration(
+                        border: Border.all(color: p.line),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Icon(
+                        Icons.arrow_forward,
+                        size: 19,
+                        color: p.t1,
+                        textDirection: TextDirection.ltr,
+                      ),
                     ),
-                    child: Icon(Icons.arrow_forward, size: 19, color: p.t1, textDirection: TextDirection.ltr),
                   ),
+                  Expanded(
+                    child: Text(
+                      l10n.settingsRestaurant,
+                      style: context.texts.headlineSmall,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              ChipsRow(
+                labels: labels,
+                selected: labels[_tab],
+                onSelected: (value) {
+                  final index = labels.indexOf(value);
+                  if (index == _tab) return;
+                  setState(() => _tab = index);
+                  _load(_tabs[index]);
+                },
+              ),
+              const SizedBox(height: 12),
+              // One editor for the receipt: this row opens it instead of a tab.
+              AppCard(
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                child: ListRow(
+                  icon: Icons.receipt_long_outlined,
+                  title: 'إعدادات الشيك',
+                  meta: 'شكل الإيصال والرسائل المطبوعة',
+                  onTap: () => context.go('/more/settings/receipt'),
                 ),
-                Expanded(
-                  child: Text(l10n.settingsRestaurant,
-                      style: context.texts.headlineSmall),
+              ),
+              const SizedBox(height: 12),
+              if (_loading.contains(tab))
+                const SkeletonBox(height: 240)
+              else if (_errors[tab] != null)
+                AppErrorCard(
+                  title: _errors[tab]!,
+                  retryLabel: l10n.retry,
+                  onRetry: () => _load(tab, force: true),
+                )
+              else if (tab == 'branches')
+                ..._branchesBody(context)
+              else if (draft != null) ...[
+                if (_mocked[tab] ?? false)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: AppChip(
+                        label: l10n.mockDataBadge,
+                        background: p.warnBg,
+                        foreground: p.warnText,
+                        icon: Icons.science_outlined,
+                      ),
+                    ),
+                  ),
+                ..._form(context, tab, draft),
+                const SizedBox(height: 16),
+                SizedBox(
+                  height: AppSizes.heightButton,
+                  child: FilledButton(
+                    onPressed: _busy || !_dirty(tab) ? null : _save,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: p.brand,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(
+                          AppSizes.radiusField,
+                        ),
+                      ),
+                    ),
+                    child: Text(
+                      l10n.saveAction,
+                      style: context.texts.labelLarge?.copyWith(
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
                 ),
               ],
-            ),
-            const SizedBox(height: 12),
-            ChipsRow(
-              labels: labels,
-              selected: labels[_tab],
-              onSelected: (value) {
-                final index = labels.indexOf(value);
-                if (index == _tab) return;
-                setState(() => _tab = index);
-                _load(_tabs[index]);
-              },
-            ),
-            const SizedBox(height: 12),
-            // One editor for the receipt: this row opens it instead of a tab.
-            AppCard(
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              child: ListRow(
-                icon: Icons.receipt_long_outlined,
-                title: 'إعدادات الشيك',
-                meta: 'شكل الإيصال والرسائل المطبوعة',
-                onTap: () => context.go('/more/settings/receipt'),
-              ),
-            ),
-            const SizedBox(height: 12),
-            if (_loading.contains(tab))
-              const SkeletonBox(height: 240)
-            else if (_errors[tab] != null)
-              AppErrorCard(
-                title: _errors[tab]!,
-                retryLabel: l10n.retry,
-                onRetry: () => _load(tab, force: true),
-              )
-            else if (tab == 'branches')
-              ..._branchesBody(context)
-            else if (draft != null) ...[
-              if (_mocked[tab] ?? false)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: AppChip(
-                      label: l10n.mockDataBadge,
-                      background: p.warnBg,
-                      foreground: p.warnText,
-                      icon: Icons.science_outlined,
-                    ),
-                  ),
-                ),
-              ..._form(context, tab, draft),
-              const SizedBox(height: 16),
-              SizedBox(
-                height: AppSizes.heightButton,
-                child: FilledButton(
-                  onPressed: _busy || !_dirty(tab) ? null : _save,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: p.brand,
-                    shape: RoundedRectangleBorder(
-                      borderRadius:
-                          BorderRadius.circular(AppSizes.radiusField),
-                    ),
-                  ),
-                  child: Text(
-                    l10n.saveAction,
-                    style:
-                        context.texts.labelLarge?.copyWith(color: Colors.white),
-                  ),
-                ),
-              ),
             ],
-          ],
+          ),
         ),
       ),
     );
@@ -305,8 +339,7 @@ class _RestaurantSettingsScreenState
 
   // ---------------------------------------------------------------- forms
 
-  Widget _label(String text) =>
-      Text(text, style: context.texts.bodySmall);
+  Widget _label(String text) => Text(text, style: context.texts.bodySmall);
 
   Widget _text({
     required String label,
@@ -332,8 +365,12 @@ class _RestaurantSettingsScreenState
     );
   }
 
-  Widget _toggle(String label, String key, Map<String, dynamic> draft,
-      {ValueChanged<bool>? onChanged}) {
+  Widget _toggle(
+    String label,
+    String key,
+    Map<String, dynamic> draft, {
+    ValueChanged<bool>? onChanged,
+  }) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 10),
       child: Row(
@@ -362,7 +399,10 @@ class _RestaurantSettingsScreenState
   }
 
   List<Widget> _form(
-      BuildContext context, String tab, Map<String, dynamic> draft) {
+    BuildContext context,
+    String tab,
+    Map<String, dynamic> draft,
+  ) {
     final l10n = context.l10n;
     if (tab == 'info') {
       return [
@@ -371,16 +411,18 @@ class _RestaurantSettingsScreenState
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _text(
-                  label: l10n.rsName,
-                  key: 'name',
-                  draft: draft,
-                  keyboard: TextInputType.name),
+                label: l10n.rsName,
+                key: 'name',
+                draft: draft,
+                keyboard: TextInputType.name,
+              ),
               const SizedBox(height: 12),
               _text(
-                  label: l10n.rsAddress,
-                  key: 'address',
-                  draft: draft,
-                  maxLines: 2),
+                label: l10n.rsAddress,
+                key: 'address',
+                draft: draft,
+                maxLines: 2,
+              ),
               const SizedBox(height: 12),
               _label(l10n.rsPhone),
               const SizedBox(height: 6),
@@ -406,10 +448,11 @@ class _RestaurantSettingsScreenState
               ),
               const SizedBox(height: 12),
               _text(
-                  label: l10n.rsEmail,
-                  key: 'email',
-                  draft: draft,
-                  keyboard: TextInputType.emailAddress),
+                label: l10n.rsEmail,
+                key: 'email',
+                draft: draft,
+                keyboard: TextInputType.emailAddress,
+              ),
               const SizedBox(height: 12),
               _text(label: l10n.rsTimezone, key: 'timezone', draft: draft),
             ],
@@ -423,10 +466,11 @@ class _RestaurantSettingsScreenState
               _label(l10n.rsDateFormat),
               const SizedBox(height: 6),
               SegmentedPicker<String>(
-                options: _choices(
-                        draft['date_format'], const ['d/m/Y', 'Y-m-d', 'd M Y'])
-                    .map((value) => (value: value, label: value))
-                    .toList(),
+                options: _choices(draft['date_format'], const [
+                  'd/m/Y',
+                  'Y-m-d',
+                  'd M Y',
+                ]).map((value) => (value: value, label: value)).toList(),
                 value: asString(draft['date_format'], fallback: 'd/m/Y'),
                 onChanged: (value) => _set('date_format', value),
               ),
@@ -434,10 +478,11 @@ class _RestaurantSettingsScreenState
               _label(l10n.rsTimeFormat),
               const SizedBox(height: 6),
               SegmentedPicker<String>(
-                options: _choices(
-                    draft['time_format'], const ['12', '24']).map((value) {
-                  return (value: value, label: value == '24' ? '24h' : '12h');
-                }).toList(),
+                options: _choices(draft['time_format'], const ['12', '24']).map(
+                  (value) {
+                    return (value: value, label: value == '24' ? '24h' : '12h');
+                  },
+                ).toList(),
                 value: asString(draft['time_format'], fallback: '12'),
                 onChanged: (value) => _set('time_format', value),
               ),
@@ -464,17 +509,19 @@ class _RestaurantSettingsScreenState
           padding: const EdgeInsets.symmetric(horizontal: 14),
           child: Column(
             children: [
+              _readOnly(l10n.rsTaxPercent, '${_num(draft['tax_percent'])}%'),
               _readOnly(
-                  l10n.rsTaxPercent, '${_num(draft['tax_percent'])}%'),
-              _readOnly(l10n.rsServicePercent,
-                  '${_num(draft['service_charge_percent'])}%'),
+                l10n.rsServicePercent,
+                '${_num(draft['service_charge_percent'])}%',
+              ),
               Padding(
                 padding: const EdgeInsets.only(top: 4),
                 child: Align(
                   alignment: AlignmentDirectional.centerStart,
-                  child: Text(l10n.rsReadOnly,
-                      style: context.texts.bodySmall
-                          ?.copyWith(color: p.t2)),
+                  child: Text(
+                    l10n.rsReadOnly,
+                    style: context.texts.bodySmall?.copyWith(color: p.t2),
+                  ),
                 ),
               ),
             ],
@@ -488,17 +535,22 @@ class _RestaurantSettingsScreenState
               _label(l10n.rsTaxMode),
               const SizedBox(height: 6),
               SegmentedPicker<String>(
-                options: _choices(draft['tax_mode'],
-                        const ['inclusive', 'exclusive'])
-                    .map((value) => (
-                          value: value,
-                          label: switch (value) {
-                            'inclusive' => l10n.rsTaxModeInclusive,
-                            'exclusive' => l10n.rsTaxModeExclusive,
-                            _ => value,
-                          },
-                        ))
-                    .toList(),
+                options:
+                    _choices(draft['tax_mode'], const [
+                          'inclusive',
+                          'exclusive',
+                        ])
+                        .map(
+                          (value) => (
+                            value: value,
+                            label: switch (value) {
+                              'inclusive' => l10n.rsTaxModeInclusive,
+                              'exclusive' => l10n.rsTaxModeExclusive,
+                              _ => value,
+                            },
+                          ),
+                        )
+                        .toList(),
                 value: asString(draft['tax_mode'], fallback: 'inclusive'),
                 onChanged: (value) => _set('tax_mode', value),
               ),
@@ -511,8 +563,11 @@ class _RestaurantSettingsScreenState
           child: Column(
             children: [
               _toggle(l10n.rsTaxInclusive, 'tax_inclusive', draft),
-              _toggle(l10n.rsIncludeCharges, 'include_charges_in_tax_base',
-                  draft),
+              _toggle(
+                l10n.rsIncludeCharges,
+                'include_charges_in_tax_base',
+                draft,
+              ),
             ],
           ),
         ),
@@ -539,10 +594,11 @@ class _RestaurantSettingsScreenState
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _text(
-                label: l10n.rsFooter,
-                key: 'footer_text',
-                draft: draft,
-                maxLines: 4),
+              label: l10n.rsFooter,
+              key: 'footer_text',
+              draft: draft,
+              maxLines: 4,
+            ),
             const SizedBox(height: 12),
             _text(
               label: l10n.rsLanguages,
@@ -562,17 +618,18 @@ class _RestaurantSettingsScreenState
             children: [
               Padding(
                 padding: const EdgeInsets.only(top: 10),
-                child: Text(l10n.rsExtras,
-                    style: context.texts.titleMedium),
+                child: Text(l10n.rsExtras, style: context.texts.titleMedium),
               ),
               for (final entry in extras.entries)
                 if (entry.value is bool)
-                  _toggle(_receiptLabel(context, entry.key.toString()),
-                      'receipt_extras',
-                      draft,
-                      onChanged: (value) => setState(() =>
-                          (draft['receipt_extras'] as Map)[entry.key] =
-                              value))
+                  _toggle(
+                    _receiptLabel(context, entry.key.toString()),
+                    'receipt_extras',
+                    draft,
+                    onChanged: (value) => setState(
+                      () => (draft['receipt_extras'] as Map)[entry.key] = value,
+                    ),
+                  )
                 else if (entry.key.toString() == 'qr')
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 8),
@@ -588,9 +645,10 @@ class _RestaurantSettingsScreenState
                             (value: 'payment', label: l10n.rsQrPayment),
                           ],
                           value: asString(entry.value, fallback: 'none'),
-                          onChanged: (value) => setState(() =>
-                              (draft['receipt_extras'] as Map)[entry.key] =
-                                  value),
+                          onChanged: (value) => setState(
+                            () => (draft['receipt_extras'] as Map)[entry.key] =
+                                value,
+                          ),
                         ),
                       ],
                     ),
@@ -607,15 +665,16 @@ class _RestaurantSettingsScreenState
                           initialValue: entry.value is List
                               ? (entry.value as List).join('، ')
                               : asString(entry.value),
-                          onChanged: (value) => setState(() =>
-                              (draft['receipt_extras'] as Map)[entry.key] =
-                                  entry.value is List
-                                      ? value
-                                          .split('،')
-                                          .map((part) => part.trim())
-                                          .where((part) => part.isNotEmpty)
-                                          .toList()
-                                      : value),
+                          onChanged: (value) => setState(
+                            () => (draft['receipt_extras'] as Map)[entry.key] =
+                                entry.value is List
+                                ? value
+                                      .split('،')
+                                      .map((part) => part.trim())
+                                      .where((part) => part.isNotEmpty)
+                                      .toList()
+                                : value,
+                          ),
                         ),
                       ],
                     ),
@@ -643,8 +702,10 @@ class _RestaurantSettingsScreenState
                     Icon(Icons.storefront_outlined, size: 18, color: p.t2),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: Text(branch.name,
-                          style: context.texts.titleMedium),
+                      child: Text(
+                        branch.name,
+                        style: context.texts.titleMedium,
+                      ),
                     ),
                     if (session?.branchId == branch.id) ...[
                       AppChip(
@@ -659,8 +720,9 @@ class _RestaurantSettingsScreenState
                         onPressed: () => _editBranch(branch),
                         child: Text(
                           l10n.branchEditCurrent,
-                          style: context.texts.labelSmall
-                              ?.copyWith(color: p.brandDark),
+                          style: context.texts.labelSmall?.copyWith(
+                            color: p.brandDark,
+                          ),
                         ),
                       ),
                     ],
@@ -670,8 +732,10 @@ class _RestaurantSettingsScreenState
             if (_branches.isEmpty)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 12),
-                child: Text(l10n.branchesEmpty,
-                    style: context.texts.bodyMedium),
+                child: Text(
+                  l10n.branchesEmpty,
+                  style: context.texts.bodyMedium,
+                ),
               ),
           ],
         ),
@@ -767,8 +831,9 @@ class _Field extends StatefulWidget {
 }
 
 class _FieldState extends State<_Field> {
-  late final TextEditingController _controller =
-      TextEditingController(text: widget.initialValue);
+  late final TextEditingController _controller = TextEditingController(
+    text: widget.initialValue,
+  );
 
   @override
   void dispose() {
@@ -803,8 +868,9 @@ class _BranchEditSheet extends ConsumerStatefulWidget {
 }
 
 class _BranchEditSheetState extends ConsumerState<_BranchEditSheet> {
-  late final TextEditingController _name =
-      TextEditingController(text: widget.branch.name);
+  late final TextEditingController _name = TextEditingController(
+    text: widget.branch.name,
+  );
   final TextEditingController _address = TextEditingController();
   final TextEditingController _cr = TextEditingController();
   final TextEditingController _vat = TextEditingController();
@@ -822,8 +888,8 @@ class _BranchEditSheetState extends ConsumerState<_BranchEditSheet> {
   Future<void> _loadConfig() async {
     try {
       await ref.read(authControllerProvider.future);
-      final data =
-          (await ref.read(settingsApiProvider).platformConfig()).unwrap();
+      final data = (await ref.read(settingsApiProvider).platformConfig())
+          .unwrap();
       final branch = data['branch'] is Map
           ? Map<String, dynamic>.from(data['branch'] as Map)
           : const <String, dynamic>{};
@@ -906,7 +972,11 @@ class _BranchEditSheetState extends ConsumerState<_BranchEditSheet> {
       child: SafeArea(
         child: Padding(
           padding: EdgeInsets.fromLTRB(
-              18, 16, 18, 20 + MediaQuery.of(context).viewInsets.bottom),
+            18,
+            16,
+            18,
+            20 + MediaQuery.of(context).viewInsets.bottom,
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -914,8 +984,10 @@ class _BranchEditSheetState extends ConsumerState<_BranchEditSheet> {
               Row(
                 children: [
                   Expanded(
-                    child: Text(l10n.branchEditTitle,
-                        style: context.texts.titleMedium),
+                    child: Text(
+                      l10n.branchEditTitle,
+                      style: context.texts.titleMedium,
+                    ),
                   ),
                   if (_loading)
                     SizedBox(
@@ -952,8 +1024,10 @@ class _BranchEditSheetState extends ConsumerState<_BranchEditSheet> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Text(l10n.branchCrLabel,
-                            style: context.texts.bodySmall),
+                        Text(
+                          l10n.branchCrLabel,
+                          style: context.texts.bodySmall,
+                        ),
                         const SizedBox(height: 6),
                         TextField(
                           controller: _cr,
@@ -969,8 +1043,10 @@ class _BranchEditSheetState extends ConsumerState<_BranchEditSheet> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Text(l10n.branchVatLabel,
-                            style: context.texts.bodySmall),
+                        Text(
+                          l10n.branchVatLabel,
+                          style: context.texts.bodySmall,
+                        ),
                         const SizedBox(height: 6),
                         TextField(
                           controller: _vat,
@@ -991,14 +1067,14 @@ class _BranchEditSheetState extends ConsumerState<_BranchEditSheet> {
                   style: FilledButton.styleFrom(
                     backgroundColor: p.brand,
                     shape: RoundedRectangleBorder(
-                      borderRadius:
-                          BorderRadius.circular(AppSizes.radiusField),
+                      borderRadius: BorderRadius.circular(AppSizes.radiusField),
                     ),
                   ),
                   child: Text(
                     l10n.saveAction,
-                    style:
-                        context.texts.labelLarge?.copyWith(color: Colors.white),
+                    style: context.texts.labelLarge?.copyWith(
+                      color: Colors.white,
+                    ),
                   ),
                 ),
               ),
