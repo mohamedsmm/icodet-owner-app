@@ -38,14 +38,21 @@ class _ItemsSectionState extends ConsumerState<ItemsSection> {
     final items = [...async.value!.report.items];
     items.sort((a, b) => b.qty.compareTo(a.qty));
 
+    if (items.isEmpty) {
+      return AppCard(
+        margin: const EdgeInsets.only(top: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 18),
+        child: Text(
+          l10n.noData,
+          textAlign: TextAlign.center,
+          style: context.texts.bodySmall,
+        ),
+      );
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ChipsRow(
-          labels: [l10n.sortBestSelling],
-          selected: l10n.sortBestSelling,
-          onSelected: (_) {},
-        ),
         AppCard(
           margin: const EdgeInsets.only(top: 10),
           padding: const EdgeInsets.symmetric(horizontal: 14),
@@ -113,11 +120,23 @@ class StaffSection extends ConsumerWidget {
       );
     }
 
+    final staff = async.value!.report.staff;
+    if (staff.isEmpty) {
+      return AppCard(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 18),
+        child: Text(
+          l10n.noData,
+          textAlign: TextAlign.center,
+          style: context.texts.bodySmall,
+        ),
+      );
+    }
+
     return AppCard(
       padding: const EdgeInsets.symmetric(horizontal: 14),
       child: Column(
         children: [
-          for (final person in async.value!.report.staff)
+          for (final person in staff)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 10),
               child: Column(

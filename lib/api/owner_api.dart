@@ -22,7 +22,9 @@ class OwnerApi {
   final ApiClient _client;
   final Session? _session;
 
-  bool get _useMock => AppConfig.forceMockOwnerApi || (_session?.isDemo ?? false);
+  bool get _useMock =>
+      AppConfig.allowMockData &&
+      (AppConfig.forceMockOwnerApi || (_session?.isDemo ?? false));
 
   Future<OwnerResult> get(
     String path, {

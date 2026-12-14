@@ -74,6 +74,24 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
                 padding: const EdgeInsets.fromLTRB(
                     AppSizes.pagePadding, 12, AppSizes.pagePadding, 16),
                 children: [
+                  if (async.hasError)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: Row(
+                        children: [
+                          Icon(Icons.cloud_off_rounded,
+                              size: 16, color: context.palette.warnText),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              'مقدرناش نجيب أرقامك دلوقتي. الردود تحت هتقول «مش متاح» لحد ما الاتصال يرجع.',
+                              style: context.texts.bodySmall?.copyWith(
+                                  color: context.palette.warnText),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   if (_chat.isEmpty)
                     _Intro(onAsk: (question) => _ask(question, overview)),
                   for (final exchange in _chat) ...[
@@ -107,8 +125,10 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
   }
 
   void _ask(String question, Overview? overview) {
+    final serverDown = ref.read(overviewControllerProvider).hasError;
     setState(() {
-      _chat.add(_Exchange(question, answerFor(question, overview)));
+      _chat.add(
+          _Exchange(question, answerFor(question, overview, serverDown: serverDown)));
     });
   }
 }
@@ -121,9 +141,19 @@ class _Exchange {
 
 /// The one place a question becomes an answer. Pure and testable, and the only
 /// producer of text this screen shows.
-String answerFor(String question, Overview? overview) {
+String answerFor(
+  String question,
+  Overview? overview, {
+  bool serverDown = false,
+}) {
   const missing = 'مش متاح';
-  if (overview == null) return '$missing: الإحصائيات لسه ما وصلتش. اسحب الشاشة الرئيسية للتحديث.';
+  if (overview == null) {
+    // «مفيش داتا» and «السيرفر مش راد» are different sentences: the first sends
+    // the owner to his numbers, the second to the connection.
+    return serverDown
+        ? '$missing: مقدرناش نوصل لأرقامك دلوقتي (السيرفر مش راد). جرّب تاني بعد شوية.'
+        : '$missing: الإحصائيات لسه ما وصلتش. اسحب الشاشة الرئيسية للتحديث.';
+  }
   final q = question.trim();
 
   if (q.contains('مبيعات') || q.contains('مبيعات النهاردة')) {

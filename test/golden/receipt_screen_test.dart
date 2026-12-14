@@ -148,10 +148,10 @@ void main() {
     );
   });
 
-  testWidgets('receipt settings upload buttons', (tester) async {
+  testWidgets('receipt settings coupon group', (tester) async {
     await pump(tester);
     await tester.dragUntilVisible(
-      find.text('ارفع صورة كود الدفع'),
+      find.text('الكوبون'),
       find.byType(ListView),
       const Offset(0, -260),
     );
@@ -160,14 +160,14 @@ void main() {
     }
     await expectLater(
       find.byType(MaterialApp),
-      matchesGoldenFile('goldens/receipt_settings_uploads.png'),
+      matchesGoldenFile('goldens/receipt_settings_coupon.png'),
     );
   });
 
   testWidgets('receipt settings messages group', (tester) async {
     await pump(tester);
     await tester.dragUntilVisible(
-      find.text('الرسائل'),
+      find.text('رسائل الشيك'),
       find.byType(ListView),
       const Offset(0, -260),
     );

@@ -240,6 +240,24 @@ class _ApprovalsScreenState extends ConsumerState<ApprovalsScreen> {
             onApprove: () => _decide(request, approve: true),
             onReject: () => _decide(request, approve: false),
           ),
+      // The decided list failed while the pending one loaded: say it, rather
+      // than an empty list that reads as «nothing was decided».
+      if (state.decidedUnavailable)
+        Padding(
+          padding: const EdgeInsets.only(top: 14),
+          child: Row(
+            children: [
+              Icon(Icons.cloud_off_rounded, size: 16, color: p.warnText),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  'مقدرناش نقرا الطلبات اللي اتبت فيها. دي مش معناها إن مفيش حاجة اتبت فيها.',
+                  style: context.texts.bodySmall?.copyWith(color: p.warnText),
+                ),
+              ),
+            ],
+          ),
+        ),
       if (state.decided.isNotEmpty)
         AppCard(
           margin: const EdgeInsets.only(top: AppSizes.cardGap),

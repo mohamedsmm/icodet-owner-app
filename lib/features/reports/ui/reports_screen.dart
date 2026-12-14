@@ -444,7 +444,16 @@ class _CompareChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    if (series.isEmpty) return const SizedBox(height: 120);
+    if (series.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 28),
+        child: Text(
+          context.l10n.noData,
+          textAlign: TextAlign.center,
+          style: context.texts.bodySmall,
+        ),
+      );
+    }
     final maxValue = series
         .map((point) => point.value.piastres > point.previous.piastres
             ? point.value.piastres

@@ -423,6 +423,30 @@ class _RecentAlertsCard extends ConsumerWidget {
     final async = ref.watch(alertsControllerProvider);
     final alerts = async.value?.alerts ?? const <OwnerAlert>[];
     final newest = alerts.take(3).toList(growable: false);
+    // A failed request is not «no alerts»: that would tell the owner his
+    // restaurant is quiet while the app simply could not ask.
+    if (async.hasError && newest.isEmpty) {
+      return AppCard(
+        margin: const EdgeInsets.only(top: AppSizes.cardGap),
+        child: Row(
+          children: [
+            Icon(Icons.cloud_off_rounded, size: 18, color: p.warnText),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                'مقدرناش نجيب التنبيهات. دي مش معناها إن مفيش تنبيهات.',
+                style: context.texts.bodySmall?.copyWith(color: p.warnText),
+              ),
+            ),
+            GestureDetector(
+              onTap: () => ref.read(alertsControllerProvider.notifier).refresh(),
+              behavior: HitTestBehavior.opaque,
+              child: Text('جرّب تاني', style: context.texts.labelSmall),
+            ),
+          ],
+        ),
+      );
+    }
     // Nothing to show and nothing loading: the card leaves the screen.
     if (!async.isLoading && newest.isEmpty) return const SizedBox.shrink();
 

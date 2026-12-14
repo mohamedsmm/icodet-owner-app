@@ -65,6 +65,14 @@ void main() {
     expect(answerFor('مبيعات النهاردة كام؟', null), startsWith('مش متاح'));
   });
 
+  test('a dead server and a missing number are different sentences', () {
+    final noData = answerFor('مبيعات النهاردة كام؟', null);
+    final serverDown = answerFor('مبيعات النهاردة كام؟', null, serverDown: true);
+    expect(noData, contains('لسه ما وصلتش'));
+    expect(serverDown, contains('السيرفر مش راد'));
+    expect(noData, isNot(equals(serverDown)));
+  });
+
   test('an unrelated question is refused, not answered with a guess', () {
     expect(answerFor('مين أحسن كاشير؟', _overview()), startsWith('مش متاح'));
   });

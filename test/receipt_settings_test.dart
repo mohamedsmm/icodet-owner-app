@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,10 +14,8 @@ import 'package:owner/app/theme.dart';
 import 'package:owner/core/auth/auth_controller.dart';
 import 'package:owner/core/cache/offline_cache.dart';
 import 'package:owner/core/l10n.dart';
-import 'package:owner/core/native/image_pick.dart';
 import 'package:owner/core/providers.dart';
 import 'package:owner/core/ui/tokens.dart';
-import 'package:owner/features/settings/controllers/receipt_settings_controller.dart';
 import 'package:owner/features/settings/ui/receipt_preview.dart';
 import 'package:owner/features/settings/ui/receipt_settings_screen.dart';
 
@@ -207,12 +204,10 @@ void main() {
     WidgetTester tester, {
     required SettingsApi api,
     bool owner = true,
-    Future<PickedImage?> Function()? pick,
   }) async {
     final container = ProviderContainer(overrides: [
       offlineCacheProvider.overrideWithValue(_MemoryCache()),
       settingsApiProvider.overrideWithValue(api),
-      if (pick != null) imagePickProvider.overrideWithValue(pick),
       authControllerProvider
           .overrideWith(owner ? _OwnerSession.new : _CashierSession.new),
     ]);
@@ -365,76 +360,6 @@ void main() {
         ]));
   });
 
-  group('uploading the two pictures', () {
-    const bigPng =
-        'iVBORw0KGgoAAAANSUhEUgAAASwAAAEsCAIAAAD2HxkiAAADWElEQVR4nO3TIQEAIADAMMBTE0l/SYwLtgQ3n/ueAXRWHQC/MyHETAgxE0LMhBAzIcRMCDETQsyEEDMhxEwIMRNCzIQQMyHETAgxE0LMhBAzIcRMCDETQsyEEDMhxEwIMRNCzIQQMyHETAgxE0LMhBAzIcRMCDETQsyEEDMhxEwIMRNCzIQQMyHETAgxE0LMhBAzIcRMCDETQsyEEDMhxEwIMRNCzIQQMyHETAgxE0LMhBAzIcRMCDETQsyEEDMhxEwIMRNCzIQQMyHETAgxE0LMhBAzIcRMCDETQsyEEDMhxEwIMRNCzIQQMyHETAgxE0LMhBAzIcRMCDETQsyEEDMhxEwIMRNCzIQQMyHETAgxE0LMhBAzIcRMCDETQsyEEDMhxEwIMRNCzIQQMyHETAgxE0LMhBAzIcRMCDETQsyEEDMhxEwIMRNCzIQQMyHETAgxE0LMhBAzIcRMCDETQsyEEDMhxEwIMRNCzIQQMyHETAgxE0LMhBAzIcRMCDETQsyEEDMhxEwIMRNCzIQQMyHETAgxE0LMhBAzIcRMCDETQsyEEDMhxEwIMRNCzIQQMyHETAgxE0LMhBAzIcRMCDETQsyEEDMhxEwIMRNCzIQQMyHETAgxE0LMhBAzIcRMCDETQsyEEDMhxEwIMRNCzIQQMyHETAgxE0LMhBAzIcRMCDETQsyEEDMhxEwIMRNCzIQQMyHETAgxE0LMhBAzIcRMCDETQsyEEDMhxEwIMRNCzIQQMyHETAgxE0LMhBAzIcRMCDETQsyEEDMhxEwIMRNCzIQQMyHETAgxE0LMhBAzIcRMCDETQsyEEDMhxEwIMRNCzIQQMyHETAgxE0LMhBAzIcRMCDETQsyEEDMhxEwIMRNCzIQQMyHETAgxE0LMhBAzIcRMCDETQsyEEDMhxEwIMRNCzIQQMyHETAgxE0LMhBAzIcRMCDETQsyEEDMhxEwIsQfzBAM5CFYMPwAAAABJRU5ErkJggg==';
-    const tinyPng =
-        'iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAIAAAAmkwkpAAAAFElEQVR4nGPkzUtjgAEmBiSAmwMALJ0A6cmQCMsAAAAASUVORK5CYII=';
-
-    Future<void> tapUpload(WidgetTester tester, String label) async {
-      final button = find.text(label);
-      await tester.scrollUntilVisible(button, 240,
-          scrollable: find.byType(Scrollable).first);
-      await tester.pump();
-      await tester.tap(button);
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
-      await tester.pump(const Duration(seconds: 3));
-    }
-
-    testWidgets('a good payment code is uploaded and its answer is what shows',
-        (tester) async {
-      final api = _FakeSettingsApi();
-      final container = await pumpScreen(tester, api: api,
-          pick: () async => PickedImage(
-              name: 'pay.png', bytes: base64Decode(bigPng)));
-      await tapUpload(tester, 'ارفع صورة كود الدفع');
-
-      expect(api.paymentQrUploads, 1);
-      final draft = container.read(receiptSettingsControllerProvider).value!.draft;
-      expect(draft.paymentQrUrl, api.returnedUrl);
-      expect(find.text('تم رفع كود الدفع'), findsNothing);
-    });
-
-    testWidgets('a picture over the size limit never leaves the phone',
-        (tester) async {
-      final api = _FakeSettingsApi();
-      await pumpScreen(tester, api: api,
-          pick: () async => PickedImage(
-              name: 'pay.png',
-              bytes: Uint8List(2 * 1024 * 1024 + 1)));
-      await tapUpload(tester, 'ارفع صورة كود الدفع');
-
-      expect(api.paymentQrUploads, 0);
-      expect(find.text('حجم الصورة أكبر من 2 ميجا.'), findsOneWidget);
-    });
-
-    testWidgets('a payment code under 200x200 is refused before the upload',
-        (tester) async {
-      final api = _FakeSettingsApi();
-      await pumpScreen(tester, api: api,
-          pick: () async => PickedImage(
-              name: 'pay.png', bytes: base64Decode(tinyPng)));
-      await tapUpload(tester, 'ارفع صورة كود الدفع');
-
-      expect(api.paymentQrUploads, 0);
-      expect(find.textContaining('أبعاد كود الدفع لازم تكون'), findsOneWidget);
-    });
-
-    testWidgets('a server refusal shows its own sentence and keeps the old picture',
-        (tester) async {
-      final api = _FakeSettingsApi()..uploadError = 'no branch selected';
-      final container = await pumpScreen(tester, api: api,
-          pick: () async => PickedImage(
-              name: 'pay.png', bytes: base64Decode(bigPng)));
-      await tapUpload(tester, 'ارفع صورة كود الدفع');
-
-      expect(api.paymentQrUploads, 1);
-      expect(find.text('no branch selected'), findsOneWidget);
-      final draft = container.read(receiptSettingsControllerProvider).value!.draft;
-      expect(draft.paymentQrUrl, '');
-    });
-  });
 
   testWidgets('save is off until something changes, then sends the draft',
       (tester) async {
@@ -445,14 +370,14 @@ void main() {
     expect(save, findsOneWidget);
     expect(tester.widget<FilledButton>(save).onPressed, isNull);
 
-    // The form is a lazy list: the message field exists once it is scrolled in.
+    // The form is a lazy list: the coupon field exists once it is scrolled in.
     await tester.dragUntilVisible(
-      find.text('رسالة أسفل الشيك'),
+      find.text('كود الكوبون'),
       find.byType(ListView),
       const Offset(0, -260),
     );
     await tester.pump(const Duration(milliseconds: 200));
-    await tester.enterText(find.byType(TextField).first, 'شكراً يا فندم');
+    await tester.enterText(find.byType(TextField).first, 'SAVE20');
     for (var i = 0; i < 6; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
@@ -462,7 +387,8 @@ void main() {
     for (var i = 0; i < 8; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
-    expect(api.savedBody?['footer_text'], 'شكراً يا فندم');
+    final extras = (api.savedBody?['receipt_extras'] ?? const {}) as Map;
+    expect((extras['coupon'] as Map)['code'], 'SAVE20');
     expect(tester.widget<FilledButton>(save).onPressed, isNull);
     // let the confirmation toast time out so no timer outlives the test
     await tester.pump(const Duration(seconds: 3));
@@ -473,12 +399,12 @@ void main() {
     await pumpScreen(tester, api: api);
 
     await tester.dragUntilVisible(
-      find.text('رسالة أسفل الشيك'),
+      find.text('كود الكوبون'),
       find.byType(ListView),
       const Offset(0, -260),
     );
     await tester.pump(const Duration(milliseconds: 200));
-    await tester.enterText(find.byType(TextField).first, 'نص جديد');
+    await tester.enterText(find.byType(TextField).first, 'SAVE20');
     for (var i = 0; i < 6; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }

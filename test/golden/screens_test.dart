@@ -10,6 +10,10 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:owner/api/api_error.dart';
+import 'package:owner/api/client.dart';
+import 'package:owner/api/mocks/mock_owner_api.dart';
+import 'package:owner/api/owner_api.dart';
 import 'package:owner/app/theme.dart';
 import 'package:owner/core/auth/auth_controller.dart';
 import 'package:owner/api/models/session.dart';
@@ -38,10 +42,8 @@ import 'package:owner/features/home/controllers/widget_data_controller.dart';
 import 'package:owner/features/home/ui/widget_variants.dart';
 import 'package:owner/api/alerts_api.dart';
 import 'package:owner/api/calls_api.dart';
-import 'package:owner/api/client.dart';
 import 'package:owner/api/models/calls_report.dart';
 import 'package:owner/api/models/owner_alert.dart';
-import 'package:owner/api/owner_api.dart';
 import 'package:owner/api/result.dart';
 import 'package:owner/features/calls/controllers/calls_controller.dart';
 import 'package:owner/features/calls/ui/calls_day_chart.dart';
@@ -362,6 +364,10 @@ Widget _wrap(
   return ProviderScope(
     overrides: [
       offlineCacheProvider.overrideWithValue(cache),
+      // A production build ships without the mock layer, so a golden cannot
+      // rely on a 404 falling back to sample data. The fake below answers from
+      // the same sample payloads the mock used, and is injected here only.
+      ownerApiProvider.overrideWithValue(_SampleOwnerApi()),
       if (signedIn) authControllerProvider.overrideWith(_DemoAuthController.new),
       ...overrides,
     ],
@@ -931,4 +937,49 @@ void main() {
       matchesGoldenFile('goldens/more_light.png'),
     );
   });
+}
+
+
+/// Answers every owner endpoint from the app's sample payloads.
+///
+/// The mock fallback was removed from the shipped app (mockOnMissingRoute), so
+/// a golden that wants the sample screens asks for them here instead.
+class _SampleOwnerApi extends OwnerApi {
+  _SampleOwnerApi() : super(ApiClient(), null);
+
+  OwnerResult _answer(String path, Map<String, dynamic>? query) {
+    final mock = MockOwnerApi.handle(path, query);
+    if (mock == null) {
+      throw ApiError(message: 'no_sample_for_$path', status: 404);
+    }
+    return OwnerResult(mock, mocked: true);
+  }
+
+  @override
+  Future<OwnerResult> get(
+    String path, {
+    Map<String, dynamic>? query,
+    bool allowMock = true,
+  }) async =>
+      _answer(path, query);
+
+  @override
+  Future<OwnerResult> put(
+    String path, {
+    Object? body,
+    Map<String, dynamic>? query,
+  }) async =>
+      _answer(path, query);
+
+  @override
+  Future<OwnerResult> post(
+    String path, {
+    Object? body,
+    Map<String, dynamic>? query,
+    Map<String, String>? headers,
+  }) async =>
+      _answer(path, query);
+
+  @override
+  Future<OwnerResult> delete(String path) async => _answer(path, null);
 }

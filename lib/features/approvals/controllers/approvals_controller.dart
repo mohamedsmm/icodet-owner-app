@@ -14,12 +14,18 @@ class ApprovalsState {
     required this.decided,
     required this.mocked,
     required this.fetchedAt,
+    this.decidedUnavailable = false,
   });
 
   final List<ApprovalRequest> pending;
   final List<ApprovalRequest> decided;
   final bool mocked;
   final DateTime fetchedAt;
+
+  /// True when the decided list could not be read while the pending one could.
+  /// The screen says so instead of showing an empty «تم البت فيها» list, which
+  /// would claim nothing was decided.
+  final bool decidedUnavailable;
 
   int get pendingCount => pending.length;
 
@@ -28,12 +34,14 @@ class ApprovalsState {
     List<ApprovalRequest>? decided,
     bool? mocked,
     DateTime? fetchedAt,
+    bool? decidedUnavailable,
   }) =>
       ApprovalsState(
         pending: pending ?? this.pending,
         decided: decided ?? this.decided,
         mocked: mocked ?? this.mocked,
         fetchedAt: fetchedAt ?? this.fetchedAt,
+        decidedUnavailable: decidedUnavailable ?? this.decidedUnavailable,
       );
 }
 
@@ -51,24 +59,30 @@ class ApprovalsController extends AsyncNotifier<ApprovalsState> {
     return _load();
   }
 
+  /// The two lists are read independently. The pending list is what the owner
+  /// acts on, so it decides whether the screen has failed at all; a decided list
+  /// that could not be read is said out loud instead of shown as empty.
   Future<ApprovalsState> _load() async {
     final repo = ref.read(approvalsApiProvider);
-    final results = await Future.wait([repo.pending(), repo.decided()]);
-    for (final result in results) {
-      if (result case ApiFailure<ApprovalsResult>(
-        :final message,
-        :final error
-      )) {
-        throw ApiMessage(message, error: error);
-      }
-    }
-    final pending = results[0].valueOrNull!;
-    final decided = results[1].valueOrNull!;
+    final pendingResult = await repo.pending();
+    final decidedResult = await repo.decided();
+
+    final pending = switch (pendingResult) {
+      ApiOk<ApprovalsResult>(:final value) => value,
+      ApiFailure<ApprovalsResult>(:final message, :final error) =>
+        throw ApiMessage(message, error: error),
+    };
+    final decided = switch (decidedResult) {
+      ApiOk<ApprovalsResult>(:final value) => value,
+      ApiFailure<ApprovalsResult>() => null,
+    };
+
     return ApprovalsState(
       pending: pending.requests,
-      decided: decided.requests,
-      mocked: pending.mocked || decided.mocked,
+      decided: decided?.requests ?? const <ApprovalRequest>[],
+      mocked: pending.mocked || (decided?.mocked ?? false),
       fetchedAt: DateTime.now(),
+      decidedUnavailable: decided == null,
     );
   }
 
