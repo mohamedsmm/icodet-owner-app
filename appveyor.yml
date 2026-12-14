@@ -4,12 +4,14 @@ clone_depth: 1
 
 environment:
   FLUTTER_VERSION: 3.50.3
+  FLUTTER_HOME: /home/appveyor/flutter-3.50.3
+  PATH: /home/appveyor/flutter-3.50.3/bin:$(PATH)
 
 install:
-  - git clone --depth 1 --branch $FLUTTER_VERSION https://github.com/flutter/flutter.git $HOME/flutter
-  - export PATH="$PATH:$HOME/flutter/bin"
+  - if [ ! -x "$FLUTTER_HOME/bin/flutter" ]; then git clone --depth 1 --branch $FLUTTER_VERSION https://github.com/flutter/flutter.git $FLUTTER_HOME; fi
   - flutter --version
   - flutter config --no-analytics
+  - flutter doctor -v
   - flutter pub get
   - flutter gen-l10n
 
