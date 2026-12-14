@@ -41,8 +41,20 @@ final bridgeControllerProvider =
     AsyncNotifierProvider<BridgeController, BridgeState>(BridgeController.new);
 
 class BridgeController extends AsyncNotifier<BridgeState> {
+  /// The channel handler is set once, so a rebuilt provider does not stack
+  /// listeners on the platform side.
+  static bool _listening = false;
+
   @override
   Future<BridgeState> build() async {
+    if (!_listening) {
+      _listening = true;
+      CallBridge.listen(() async {
+        // The role dialog was answered: read the state again so the screen
+        // stops saying «مش مسؤول» after the owner granted it.
+        await refresh();
+      });
+    }
     final holds = await CallBridge.holdsRole();
     final calls = await CallBridge.queue();
     return BridgeState(
@@ -128,7 +140,13 @@ class CallBridgeScreen extends ConsumerWidget {
             ),
             Expanded(
               child: switch (async) {
-                AsyncData(:final value) => ListView(
+                // Pull to read the state again: the role dialog is answered
+                // outside the app, and this is the manual way back if the
+                // platform answer never arrives.
+                AsyncData(:final value) => RefreshIndicator(
+                    onRefresh: () =>
+                        ref.read(bridgeControllerProvider.notifier).refresh(),
+                    child: ListView(
                     padding: const EdgeInsets.fromLTRB(
                         AppSizes.pagePadding, 10, AppSizes.pagePadding, 24),
                     children: [
@@ -199,9 +217,12 @@ class CallBridgeScreen extends ConsumerWidget {
                             Text(
                               value.queued == 0
                                   // A row leaves the queue only after the
-                                  // server accepts it, so an empty queue means
-                                  // everything recorded has been sent.
-                                  ? 'مفيش مكالمات في الطابور — كل اللي اتسجل اتبعت للسيرفر.'
+                                  // server accepts it. Without the role nothing
+                                  // is recorded at all, and saying «اتسجل» would
+                                  // claim work that never happened.
+                                  ? (value.holdsRole
+                                      ? 'مفيش مكالمات في الطابور — كل اللي اتسجل اتبعت للسيرفر.'
+                                      : 'مفيش مكالمات متسجلة: التطبيق مش بيشوف المكالمات غير لما تفتح الصلاحية فوق.')
                                   : '${value.queued} مكالمة في الطابور، الأحدث تحت.',
                               style: context.texts.bodySmall,
                             ),
@@ -256,6 +277,7 @@ class CallBridgeScreen extends ConsumerWidget {
                         ),
                       ),
                     ],
+                  ),
                   ),
                 AsyncError() => Center(
                     child: AppErrorCard(

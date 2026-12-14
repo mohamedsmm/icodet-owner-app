@@ -20,9 +20,15 @@ class MainActivity : FlutterFragmentActivity() {
         CallTracker.start(applicationContext)
     }
 
+    /// Kept so the activity can tell Dart when the role answer arrives.
+    private var channel: MethodChannel? = null
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL)
+        val methodChannel =
+            MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL)
+        channel = methodChannel
+        methodChannel
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     // ACTION_DIAL opens the dialer with the number filled in.
@@ -102,6 +108,15 @@ class MainActivity : FlutterFragmentActivity() {
                     else -> result.notImplemented()
                 }
             }
+    }
+
+    /// The role dialog is answered outside the app, so the result is read here
+    /// and pushed to Dart. Without this the screen kept showing the state from
+    /// before the owner answered.
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != CALL_SCREENING_REQUEST) return
+        channel?.invokeMethod("callScreeningChanged", callScreeningStatus())
     }
 
     private fun callScreeningStatus(): Boolean {

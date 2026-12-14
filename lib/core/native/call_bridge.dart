@@ -13,6 +13,20 @@ class CallBridge {
 
   static const _channel = MethodChannel('net.icodet.owner/native');
 
+  /// Listens for the answer to the system role dialog.
+  ///
+  /// The dialog is answered outside the app, so the platform pushes the new
+  /// state here; without it the screen kept the state it read before the owner
+  /// answered.
+  static void listen(Future<void> Function() onChanged) {
+    _channel.setMethodCallHandler((call) async {
+      if (call.method == 'callScreeningChanged') {
+        await onChanged();
+      }
+      return null;
+    });
+  }
+
   /// True when this app is the device's call-screening app right now.
   static Future<bool> holdsRole() async {
     try {
