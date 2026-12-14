@@ -76,21 +76,25 @@ class MoreScreen extends ConsumerWidget {
               padding: const EdgeInsets.symmetric(horizontal: 14),
               child: Column(
                 children: [
-                  ListRow(
-                    icon: Icons.point_of_sale_outlined,
-                    title: 'الشيفتات والخزنة',
-                    onTap: () => context.go('/more/shifts'),
-                  ),
-                  ListRow(
-                    icon: Icons.badge_outlined,
-                    title: 'الموظفين',
-                    onTap: () => context.go('/more/staff'),
-                  ),
-                  ListRow(
-                    icon: Icons.desktop_windows_outlined,
-                    title: 'الأجهزة',
-                    onTap: () => context.go('/more/devices'),
-                  ),
+                  // A cashier signs in only to feed the call bridge: the rest of
+                  // this menu belongs to the owner.
+                  if (session?.isOwner ?? true) ...[
+                    ListRow(
+                      icon: Icons.point_of_sale_outlined,
+                      title: 'الشيفتات والخزنة',
+                      onTap: () => context.go('/more/shifts'),
+                    ),
+                    ListRow(
+                      icon: Icons.badge_outlined,
+                      title: 'الموظفين',
+                      onTap: () => context.go('/more/staff'),
+                    ),
+                    ListRow(
+                      icon: Icons.desktop_windows_outlined,
+                      title: 'الأجهزة',
+                      onTap: () => context.go('/more/devices'),
+                    ),
+                  ],
                   ListRow(
                     icon: Icons.phone_in_talk_outlined,
                     title: 'المكالمات',
@@ -101,21 +105,23 @@ class MoreScreen extends ConsumerWidget {
                     title: 'جسر المكالمات',
                     onTap: () => context.go('/more/calls/bridge'),
                   ),
-                  ListRow(
-                    icon: Icons.notifications_none_rounded,
-                    title: 'الإشعارات',
-                    onTap: () => context.go('/more/alerts'),
-                  ),
-                  ListRow(
-                    icon: Icons.settings_outlined,
-                    title: 'الإعدادات',
-                    onTap: () => context.go('/more/settings'),
-                  ),
-                  ListRow(
-                    icon: Icons.workspace_premium_outlined,
-                    title: 'الاشتراك',
-                    onTap: () => context.go('/more/license'),
-                  ),
+                  if (session?.isOwner ?? true) ...[
+                    ListRow(
+                      icon: Icons.notifications_none_rounded,
+                      title: 'الإشعارات',
+                      onTap: () => context.go('/more/alerts'),
+                    ),
+                    ListRow(
+                      icon: Icons.settings_outlined,
+                      title: 'الإعدادات',
+                      onTap: () => context.go('/more/settings'),
+                    ),
+                    ListRow(
+                      icon: Icons.workspace_premium_outlined,
+                      title: 'الاشتراك',
+                      onTap: () => context.go('/more/license'),
+                    ),
+                  ],
                 ],
               ),
             ),
