@@ -5,18 +5,17 @@ clone_depth: 1
 environment:
   FLUTTER_VERSION: 3.50.3
   FLUTTER_HOME: /home/appveyor/flutter-3.50.3
-  PATH: /home/appveyor/flutter-3.50.3/bin:$(PATH)
 
 install:
   - if [ ! -x "$FLUTTER_HOME/bin/flutter" ]; then git clone --depth 1 --branch $FLUTTER_VERSION https://github.com/flutter/flutter.git $FLUTTER_HOME; fi
-  - flutter --version
-  - flutter config --no-analytics
-  - flutter doctor -v
-  - flutter pub get
-  - flutter gen-l10n
+  - export PATH="$FLUTTER_HOME/bin:$PATH"; flutter --version
+  - export PATH="$FLUTTER_HOME/bin:$PATH"; flutter config --no-analytics
+  - export PATH="$FLUTTER_HOME/bin:$PATH"; flutter doctor -v
+  - export PATH="$FLUTTER_HOME/bin:$PATH"; flutter pub get
+  - export PATH="$FLUTTER_HOME/bin:$PATH"; flutter gen-l10n
 
 build_script:
-  - flutter build apk --release --split-per-abi --dart-define=FLAVOR=production --dart-define=ALLOW_DEMO=false
+  - export PATH="$FLUTTER_HOME/bin:$PATH"; flutter build apk --release --split-per-abi --dart-define=FLAVOR=production --dart-define=ALLOW_DEMO=false
 
 artifacts:
   - path: build/app/outputs/flutter-apk/*.apk
