@@ -10,11 +10,38 @@ import 'package:owner/api/result.dart';
 import '../../../core/l10n.dart';
 import '../../../core/money.dart';
 import '../../../core/providers.dart';
+import '../../../core/native/device_actions.dart';
+import '../../../core/notifications/notification_bootstrap.dart';
+import '../../../core/notifications/notifications_service.dart';
+import '../../../api/alerts_api.dart';
+import '../../../api/reports_api.dart';
+import 'package:owner/api/models/sales_report.dart';
+import 'package:owner/api/models/owner_alert.dart';
 import '../../../core/ui/tokens.dart';
 import '../../../core/ui/widgets.dart';
+import '../controllers/branches_controller.dart';
 import '../controllers/overview_controller.dart';
 import '../data/widget_refresh.dart';
 import 'package:owner/api/models/overview.dart';
+
+
+/// Today's best sellers for the home screen.
+///
+/// A failure here must never disturb the home screen, so the card simply does
+/// not appear when the section is unavailable.
+final homeTopItemsProvider = FutureProvider<List<ItemRow>>((ref) async {
+  final session = await ref.watch(authControllerProvider.future);
+  if (session == null) return const [];
+  final branchId = ref.watch(selectedBranchProvider);
+  try {
+    final result =
+        await ref.read(reportsApiProvider).items(period: 'today', branchId: branchId);
+    return result.report.items.take(3).toList(growable: false);
+  } on Object catch (error) {
+    debugPrint('home top items unavailable: $error');
+    return const [];
+  }
+});
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -204,8 +231,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               _formatAgo(context, device.lastSyncAt)),
           onTap: () => _comingSoon(context),
         ),
+      if (overview.hourly.any((point) => point.sales.piastres > 0))
+        _HourlyCard(hourly: overview.hourly),
       if (ref.watch(selectedBranchProvider) == null && overview.branches.isNotEmpty)
         _BranchesCard(branches: overview.branches),
+      const _NotificationPermissionNotice(),
+      const _RecentAlertsCard(),
+      const _TopItemsCard(),
       Padding(
         padding: const EdgeInsets.only(top: 12),
         child: Row(
@@ -282,6 +314,278 @@ String _formatAgo(BuildContext context, DateTime? at) {
   return l10n.timeDays(diff.inDays);
 }
 
+
+/// The day's sales by hour, drawn as its own card so the hero stays about the
+/// number and the chart has room for labels.
+class _HourlyCard extends StatelessWidget {
+  const _HourlyCard({required this.hourly});
+
+  final List<HourPoint> hourly;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final values = hourly
+        .map((point) => point.sales.piastres.toDouble())
+        .toList(growable: false);
+    return AppCard(
+      margin: const EdgeInsets.only(top: AppSizes.cardGap),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.show_chart_rounded, size: 18, color: p.brand),
+              const SizedBox(width: 6),
+              Text('المبيعات بالساعة', style: context.texts.titleMedium),
+            ],
+          ),
+          const SizedBox(height: 12),
+          MiniBars(values: values, height: 64, color: p.brand),
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              Text('12 ص', style: context.texts.labelSmall),
+              const Spacer(),
+              Text('12 م', style: context.texts.labelSmall),
+              const Spacer(),
+              Text('11 م', style: context.texts.labelSmall),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Says plainly that notifications are off, and offers the settings page.
+class _NotificationPermissionNotice extends ConsumerWidget {
+  const _NotificationPermissionNotice();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final permission = ref.watch(notificationPermissionProvider);
+    if (permission != NotificationPermission.denied) {
+      return const SizedBox.shrink();
+    }
+    final p = context.palette;
+    return AppCard(
+      margin: const EdgeInsets.only(top: AppSizes.cardGap),
+      child: Row(
+        children: [
+          Icon(Icons.notifications_off_outlined, size: 22, color: p.warnText),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('الإشعارات مقفولة',
+                    style: context.texts.titleSmall),
+                Text(
+                  'مش هتوصلك تنبيهات الموافقات لحد ما تفتحها من إعدادات التطبيق.',
+                  style: context.texts.bodySmall?.copyWith(color: p.t2),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          GestureDetector(
+            onTap: () => DeviceActions.openNotificationSettings(),
+            behavior: HitTestBehavior.opaque,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                color: p.soft,
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(color: p.line),
+              ),
+              child: Text('افتح الإعدادات', style: context.texts.labelSmall),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The newest alerts, so a quiet day still shows what the app is watching.
+class _RecentAlertsCard extends ConsumerWidget {
+  const _RecentAlertsCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final p = context.palette;
+    final async = ref.watch(alertsControllerProvider);
+    final alerts = async.value?.alerts ?? const <OwnerAlert>[];
+    final newest = alerts.take(3).toList(growable: false);
+
+    return AppCard(
+      margin: const EdgeInsets.only(top: AppSizes.cardGap),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 10, bottom: 2),
+            child: Row(
+              children: [
+                Icon(Icons.notifications_none_rounded,
+                    size: 18, color: p.brand),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text('آخر التنبيهات',
+                      style: context.texts.titleMedium),
+                ),
+                if (alerts.isNotEmpty)
+                  GestureDetector(
+                    onTap: () => context.go('/more/alerts'),
+                    behavior: HitTestBehavior.opaque,
+                    child: Text('الكل', style: context.texts.labelSmall),
+                  ),
+              ],
+            ),
+          ),
+          if (async.isLoading && alerts.isEmpty)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 14),
+              child: SkeletonBox(height: 16),
+            )
+          else if (newest.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              child: Column(
+                children: [
+                  Icon(Icons.check_circle_outline_rounded,
+                      size: 28, color: p.t2),
+                  const SizedBox(height: 6),
+                  Text('مفيش تنبيهات جديدة',
+                      style: context.texts.titleSmall),
+                  Text(
+                    'هنبلّغك أول ما يحصل حاجة محتاجة قرارك.',
+                    textAlign: TextAlign.center,
+                    style: context.texts.bodySmall?.copyWith(color: p.t2),
+                  ),
+                ],
+              ),
+            )
+          else
+            for (final alert in newest) ...[
+              InkWell(
+                onTap: () => context.go('/more/alerts'),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 9),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 6,
+                        height: 6,
+                        margin: const EdgeInsetsDirectional.only(end: 8),
+                        decoration: BoxDecoration(
+                          color: alert.read ? p.line : p.brand,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              alert.title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: context.texts.titleSmall,
+                            ),
+                            Text(
+                              alert.body,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: context.texts.bodySmall,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              if (alert != newest.last) Divider(height: 1, color: p.line),
+            ],
+        ],
+      ),
+    );
+  }
+}
+
+
+/// The three best sellers of the day: real lines from the items report.
+class _TopItemsCard extends ConsumerWidget {
+  const _TopItemsCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final p = context.palette;
+    final items = ref.watch(homeTopItemsProvider).value ?? const <ItemRow>[];
+    if (items.isEmpty) return const SizedBox.shrink();
+    return AppCard(
+      margin: const EdgeInsets.only(top: AppSizes.cardGap),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 10, bottom: 2),
+            child: Row(
+              children: [
+                Icon(Icons.local_fire_department_outlined,
+                    size: 18, color: p.brand),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text('الأكثر مبيعاً النهاردة',
+                      style: context.texts.titleMedium),
+                ),
+                GestureDetector(
+                  onTap: () => context.go('/reports'),
+                  behavior: HitTestBehavior.opaque,
+                  child: Text('التقرير', style: context.texts.labelSmall),
+                ),
+              ],
+            ),
+          ),
+          for (final item in items) ...[
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 9),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      item.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.texts.titleSmall,
+                    ),
+                  ),
+                  AppChip(
+                    label: '\u2066${item.qty}\u2069',
+                    icon: Icons.local_dining_outlined,
+                    background: p.soft,
+                    foreground: p.t1,
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    '${item.sales.formatted} ${context.l10n.currency}',
+                    style: context.texts.labelSmall,
+                  ),
+                ],
+              ),
+            ),
+            if (item != items.last) Divider(height: 1, color: p.line),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
 class _Header extends ConsumerWidget {
   const _Header({
     required this.session,
@@ -334,10 +638,12 @@ class _Header extends ConsumerWidget {
         const SizedBox(width: 8),
         GestureDetector(
           onTap: () async {
-            if (branches.isEmpty) return;
-            final result = await showBranchPicker(
+            // The sheet loads the branches itself, so a tap always answers:
+            // a list, a spinner, or an error with retry. It used to return
+            // silently when the session carried no branches.
+            final result = await showBranchSheet(
               context: context,
-              branches: branches,
+              ref: ref,
               selectedId: selectedBranchId,
               allLabel: l10n.allBranches,
               title: l10n.switchBranch,
@@ -404,8 +710,11 @@ class _HeroSalesCard extends StatelessWidget {
     final delta = overview.vsYesterdayPct;
     final positive = delta >= 0;
     final forecast = overview.forecast.piastres;
+    // With no target set the server sends zero: the bar and the line would
+    // both read «0%» for the rest of the day, so neither is drawn.
+    final hasForecast = forecast > 0;
     final progress =
-        forecast <= 0 ? 0.0 : overview.sales.piastres / forecast;
+        !hasForecast ? 0.0 : overview.sales.piastres / forecast;
 
     return Container(
       margin: const EdgeInsets.only(top: AppSizes.cardGap),
@@ -481,39 +790,35 @@ class _HeroSalesCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 4),
-          MiniBars(
-            values: overview.hourly
-                .map((h) => h.sales.piastres.toDouble())
-                .toList(growable: false),
-          ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              const Icon(Icons.flag_outlined, size: 14, color: Colors.white),
-              const SizedBox(width: 4),
-              Expanded(
-                child: Text(
-                  l10n.forecastEndOfDay(
-                      '${overview.forecast.formatted} ${l10n.currency}'),
-                  style: context.texts.bodySmall
+          if (hasForecast) ...[
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                const Icon(Icons.flag_outlined, size: 14, color: Colors.white),
+                const SizedBox(width: 4),
+                Expanded(
+                  child: Text(
+                    l10n.forecastEndOfDay(
+                        '${overview.forecast.formatted} ${l10n.currency}'),
+                    style: context.texts.bodySmall
+                        ?.copyWith(color: Colors.white.withValues(alpha: .9)),
+                  ),
+                ),
+                Text(
+                  '${(progress * 100).clamp(0, 999).round()}%',
+                  style: context.texts.labelSmall
                       ?.copyWith(color: Colors.white.withValues(alpha: .9)),
                 ),
-              ),
-              Text(
-                '${(progress * 100).clamp(0, 999).round()}%',
-                style: context.texts.labelSmall
-                    ?.copyWith(color: Colors.white.withValues(alpha: .9)),
-              ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          AppProgressBar(
-            value: progress,
-            height: 5,
-            background: Colors.white.withValues(alpha: .25),
-            color: Colors.white,
-          ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            AppProgressBar(
+              value: progress,
+              height: 5,
+              background: Colors.white.withValues(alpha: .25),
+              color: Colors.white,
+            ),
+          ],
         ],
       ),
     );

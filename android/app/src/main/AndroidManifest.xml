@@ -30,9 +30,12 @@
         </activity>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
+        <!-- exported="true" is required: the launcher and the system deliver
+             APPWIDGET_UPDATE from outside the app. With it false the widget
+             never appears in the picker and never updates. -->
         <receiver
             android:name=".OwnerWidgetProvider"
-            android:exported="false">
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>

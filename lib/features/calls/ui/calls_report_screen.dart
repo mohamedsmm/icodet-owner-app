@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n.dart';
 import '../../../core/providers.dart';
+import '../../../core/native/device_actions.dart';
 import '../../../core/ui/tokens.dart';
 import '../../../core/ui/widgets.dart';
 import 'package:owner/api/models/calls_report.dart';
@@ -351,6 +352,29 @@ class CallsReportScreen extends ConsumerWidget {
                         background: call.calledBack ? p.okBg : p.warnBg,
                         foreground:
                             call.calledBack ? p.okText : p.warnText,
+                      ),
+                      const SizedBox(width: 6),
+                      // Opens the dialer with the number filled in: ACTION_DIAL
+                      // needs no permission, the owner presses call.
+                      GestureDetector(
+                        onTap: () => DeviceActions.dial(call.number),
+                        behavior: HitTestBehavior.opaque,
+                        child: Container(
+                          height: 30,
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                          decoration: BoxDecoration(
+                            color: p.soft,
+                            borderRadius: BorderRadius.circular(999),
+                            border: Border.all(color: p.line),
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(Icons.call_outlined, size: 14, color: p.brand),
+                              const SizedBox(width: 4),
+                              Text('اتصل', style: context.texts.labelSmall),
+                            ],
+                          ),
+                        ),
                       ),
                     ],
                   ),

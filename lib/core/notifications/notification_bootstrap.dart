@@ -12,6 +12,20 @@ import 'local_notifications.dart';
 import 'notification_payload.dart';
 import 'notifications_service.dart';
 
+/// The owner's current answer to the notification permission, so the home
+/// screen can say so instead of staying silent.
+class NotificationPermissionNotifier extends Notifier<NotificationPermission> {
+  @override
+  NotificationPermission build() => NotificationPermission.notAsked;
+
+  void set(NotificationPermission value) => state = value;
+}
+
+final notificationPermissionProvider =
+    NotifierProvider<NotificationPermissionNotifier, NotificationPermission>(
+  NotificationPermissionNotifier.new,
+);
+
 /// Starts push once, registers the device token after sign-in, and turns a
 /// tapped notification into a route (or an approve/reject decision).
 class NotificationBootstrap extends ConsumerStatefulWidget {
@@ -29,6 +43,9 @@ class _NotificationBootstrapState extends ConsumerState<NotificationBootstrap> {
   void initState() {
     super.initState();
     NotificationsService.init(onOpen: _open, onDecision: _decide);
+    // Someone already signed in when the app opened (a restored session) gets
+    // the same flow as a fresh sign-in.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _startPush());
   }
 
   void _open(NotificationPayload payload) {
@@ -84,6 +101,33 @@ class _NotificationBootstrapState extends ConsumerState<NotificationBootstrap> {
     }
   }
 
+  bool _askedThisRun = false;
+
+  /// Asks for the notification permission, then registers the device token
+  /// only if the owner said yes.
+  ///
+  /// The request waits for a frame so the activity is resumed: Android drops
+  /// a POST_NOTIFICATIONS request made before that, which is how the dialog
+  /// never appeared.
+  Future<void> _startPush() async {
+    if (!mounted || _askedThisRun) return;
+    if (ref.read(authControllerProvider).value == null) return;
+    if (!NotificationsService.ready) return;
+    _askedThisRun = true;
+
+    final status = await NotificationsService.requestPermission();
+    if (!mounted) return;
+    ref.read(notificationPermissionProvider.notifier).set(status);
+    if (!status.canRegisterToken) {
+      debugPrint('notifications not granted ($status): token not registered');
+      return;
+    }
+    await _registerToken();
+    _tokenRefresh ??= NotificationsService.tokenRefresh.listen(
+      (token) => _registerToken(token),
+    );
+  }
+
   @override
   void dispose() {
     _tokenRefresh?.cancel();
@@ -96,10 +140,7 @@ class _NotificationBootstrapState extends ConsumerState<NotificationBootstrap> {
       final wasSignedIn = previous?.value != null;
       final isSignedIn = next.value != null;
       if (!wasSignedIn && isSignedIn) {
-        _registerToken();
-        _tokenRefresh ??= NotificationsService.tokenRefresh.listen(
-          (token) => _registerToken(token),
-        );
+        _startPush();
       }
     });
     return widget.child;

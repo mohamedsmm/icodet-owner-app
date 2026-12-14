@@ -37,8 +37,6 @@ class NotificationsService {
     }
     try {
       final messaging = FirebaseMessaging.instance;
-      await messaging.requestPermission(alert: true, badge: true, sound: true);
-
       FirebaseMessaging.onMessageOpenedApp.listen((message) {
         onOpen(NotificationPayload.fromData(message.data));
       });
@@ -102,6 +100,48 @@ class NotificationsService {
     }
   }
 
+  /// Asks for the notification permission and reports what the owner chose.
+  ///
+  /// Android 13+ shows the POST_NOTIFICATIONS dialog here; below 13, and on
+  /// iOS, the same call returns the current state. It is only safe to call
+  /// once the activity is resumed, which is why the bootstrap waits for the
+  /// first frame after sign-in instead of asking at cold start.
+  static Future<NotificationPermission> requestPermission() async {
+    if (!_ready) return NotificationPermission.unavailable;
+    try {
+      final settings = await FirebaseMessaging.instance.requestPermission(
+        alert: true,
+        badge: true,
+        sound: true,
+      );
+      return _fromStatus(settings.authorizationStatus);
+    } on Object catch (error) {
+      debugPrint('notification permission failed: $error');
+      return NotificationPermission.unavailable;
+    }
+  }
+
+  /// The permission as it stands, without showing a dialog.
+  static Future<NotificationPermission> permissionStatus() async {
+    if (!_ready) return NotificationPermission.unavailable;
+    try {
+      final settings = await FirebaseMessaging.instance.getNotificationSettings();
+      return _fromStatus(settings.authorizationStatus);
+    } on Object catch (error) {
+      debugPrint('notification settings failed: $error');
+      return NotificationPermission.unavailable;
+    }
+  }
+
+  static NotificationPermission _fromStatus(AuthorizationStatus status) =>
+      switch (status) {
+        AuthorizationStatus.authorized ||
+        AuthorizationStatus.provisional =>
+          NotificationPermission.granted,
+        AuthorizationStatus.denied => NotificationPermission.denied,
+        AuthorizationStatus.notDetermined => NotificationPermission.notAsked,
+      };
+
   /// The real FCM registration token the backend sends to.
   ///
   /// The backend sends through FCM HTTP v1, which needs this registration
@@ -120,4 +160,22 @@ class NotificationsService {
   /// Called whenever FCM rotates the token, so the backend stays current.
   static Stream<String> get tokenRefresh =>
       _ready ? FirebaseMessaging.instance.onTokenRefresh : const Stream.empty();
+}
+
+/// What the owner has decided about notifications.
+enum NotificationPermission {
+  /// The dialog has not been answered yet.
+  notAsked,
+
+  /// Android or iOS said yes: a token may be registered.
+  granted,
+
+  /// Refused, or switched off in the system settings.
+  denied,
+
+  /// Push is off in this build (no Firebase, wrong platform).
+  unavailable;
+
+  /// Only a granted permission may register a device token.
+  bool get canRegisterToken => this == NotificationPermission.granted;
 }
